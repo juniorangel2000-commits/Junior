@@ -8,8 +8,8 @@
 
 - **Atualizado em:** 2026-11-27
 - **Por:** Claude Code
-- **Continuar a partir de:** `native/cpp-foundation` (V0.20).
-- **Última versão nativa:** V0.20. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
+- **Continuar a partir de:** `native/cpp-foundation` (V0.21).
+- **Última versão nativa:** V0.21. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
 - **Estado:** protótipo da Propriedade na Godot. Em C++: relógio, calendário, clima, luz, crescimento da horta, golpe nos recursos e uso/desgaste das ferramentas. Em GDScript: o resto (horta, mochila, coleta, fabricação, construção, casa, criação, pesca, máquinas, colmeia, pomar, culinária, vigor, qualidade). Histórico em `godot-teste/NATIVE.md`. Não lê os saves do jogo publicado.
 
 ## Feito nesta rodada (V0.14.3 → V0.19)
@@ -28,6 +28,12 @@ Pedidos do Junior nesta rodada: continuar o C++, mandar imagens, "ajuste tudo, d
 
 - Pedido: "coloque os outros cenários e melhore todos". Os 12 cenários externos do jogo publicado estão no vale (`scripts/vale.gd`), extraídos do próprio jogo rodando no navegador (`ferramentas/extrair_cenarios/`) e importados por `ferramentas/importar_cenarios.py`. Detalhes em `godot-teste/NATIVE.md` (seção V0.20).
 - Ainda só para explorar: sem moradores, lojas, animais, interiores, trem nem coleta fora da Propriedade. **Próximo passo sugerido:** moradores e lojas da Vila (a arte das lojas já veio no cenário).
+
+## V0.21
+
+- Cachoeira do Lago de volta (serra + queda d'água animada) e peças da Vila que faltavam.
+- **Propriedade de volta ao mapa original** a pedido do Junior. Sem ipês e frutíferas na Propriedade agora: perguntar se ele quer algumas árvores nos cantos livres ou esperar a coleta nos Campos e no Pomar.
+- Mapa do vale: `ferramentas/mapa_vale.gd` (fotos em blocos; juntar com o script Python descrito em `NATIVE.md`).
 
 ## Em andamento e próximo passo exato
 

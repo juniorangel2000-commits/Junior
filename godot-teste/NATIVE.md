@@ -121,3 +121,8 @@ Pedido do Junior: "coloque os outros cenários e melhore todos".
 - **Ainda não vieram:** moradores, animais, interiores (lojas, casas, mina), trem, pesca fora da Propriedade e coleta nos outros cenários. Os objetos dos cenários são cenário (não dão recursos).
 - Export: `cenarios/*/cenario.json` entrou no `include_filter`; o smoke do executável confere que o vale foi junto.
 - Para extrair de novo: na `main`, `npm ci` e `npx vite --host 127.0.0.1 --port 5190 --strictPort`; depois `node godot-teste/ferramentas/extrair_cenarios/extrair.cjs <área> <pasta>` e `python3 -I godot-teste/ferramentas/importar_cenarios.py <pasta> [área ...]`.
+
+
+## V0.21 — cachoeira e fazenda original
+- **Cachoeira do Lago:** a serra (`lake-ridge`) e outras peças com profundidade negativa na V51 (encostas, píer, piso da ferraria, fundos do coreto e da loja do Tobias) ficavam de fora da extração. Agora entram como "decalques" (`decal` no `cenario.json`): ficam no chão, abaixo de tudo que se ordena com o jogador. A queda d'água é desenhada por código na V51 (`CascadeFlow`); o extrator grava 32 quadros de um ciclo (~2,7 s) numa tira e `vale.gd` toca em loop (`frames`/`fps`).
+- **Propriedade de volta ao mapa original** (pedido do Junior: a fazenda refeita "ficou muito ruim"). `dados/propriedade.json` voltou a ser a cópia de `dados/propriedade-v51.json`; pontos fixos em `scripts/mapa_fazenda.gd`. `ferramentas/refazer_fazenda.py` continua no projeto, mas não é usado. Com isso saíram os ipês e as frutíferas que só existiam na fazenda refeita: a madeira nobre e as frutas ficam sem fonte na Propriedade até a coleta chegar aos Campos e ao Pomar (ou o Junior pedir para pôr algumas árvores na Propriedade original).

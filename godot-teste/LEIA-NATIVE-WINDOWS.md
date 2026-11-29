@@ -1,5 +1,5 @@
-# After Rain Native V0.20 — Windows x64
-Extraia o ZIP interno e execute After-Rain-Native-V0.20.exe, mantendo PCK e DLL nas posições originais. Build debug experimental; não lê os saves do jogo publicado.
+# After Rain Native V0.21 — Windows x64
+Extraia o ZIP interno e execute After-Rain-Native-V0.21.exe, mantendo PCK e DLL nas posições originais. Build debug experimental; não lê os saves do jogo publicado.
 
 **F1 mostra todos os controles.** Principais: WASD/setas andam; E ou clique usa o item da mão; 1–9 escolhem o espaço da barra; I abre a mochila; C fabrica e constrói (e melhora/repara ferramentas na bancada de trabalho); B abre a criação; G come o prato da mão; F5 salva. Atalhos de teste: F3 diagnóstico, F4 colisões, F6 +1 hora, F7 próximo dia, F8 horários de luz, F9 sombras.
 
