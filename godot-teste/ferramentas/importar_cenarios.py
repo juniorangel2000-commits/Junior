@@ -119,7 +119,9 @@ def import_area(src: Path) -> None:
         t["file"] = name
     shown = {}
     for o in data["objs"]:
-        shown[o["arte"]] = max(shown.get(o["arte"], 0), abs(o["w"]), abs(o["h"]))
+        # Tiras de animação (ex.: cachoeira do Lago): o tamanho mostrado é de um quadro só.
+        frames = int(o.get("frames") or 1)
+        shown[o["arte"]] = max(shown.get(o["arte"], 0), abs(o["w"]) * frames, abs(o["h"]))
     used = set(shown)
     for art in used:
         im = Image.open(src / "arte" / art)

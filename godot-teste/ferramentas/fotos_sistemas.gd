@@ -81,7 +81,7 @@ func _run() -> void:
 	while bool(core.call("rain_for_day",day)):
 		day+=1
 	sim.call("restore_clock",day,600.0)
-	# Horta com cultivos em todos os estágios (dias regados de 0 até pronto).
+	# Horta inicial com cultivos em todos os estágios (dias regados de 0 até pronto).
 	var ids:=["turnip","lettuce","carrot","bean","turnip","lettuce","carrot","bean","turnip"]
 	var x:=21
 	for id in ids:
@@ -92,14 +92,14 @@ func _run() -> void:
 		x+=1
 	farm_node.call("_rebuild")
 	await _map_shot()
-	player.global_position=Vector2(800,880)
+	player.global_position=Vector2(816,600)
 	await _shot("01-horta-manha")
 
 	# Galinheiro e curral com animais andando.
 	var husbandry=farm_node.get("husbandry")
 	var stock=farm.livestock
-	var coop:=Vector2i(17,41)
-	var barn:=Vector2i(24,42)
+	var coop:=Vector2i(33,19)
+	var barn:=Vector2i(33,26)
 	stock.add_site(coop,"coop")
 	for kind in ["chicken","chicken","chicken","duck","duck"]:
 		stock.admit(coop,kind)
@@ -108,23 +108,23 @@ func _run() -> void:
 		stock.admit(barn,kind)
 	husbandry.call("_spawn_site",coop)
 	husbandry.call("_spawn_site",barn)
-	player.global_position=Vector2(720,1430)
+	player.global_position=Vector2(1120,760)
 	await _frames(90)
 	await _shot("02-criacao")
 
 	# Máquinas no pátio da oficina, perto da ponte norte.
 	var builder=farm_node.get("builder")
-	var machines:={Vector2i(39,28):"beehive",Vector2i(36,22):"cheesePress",Vector2i(37,22):"butterChurn",Vector2i(39,22):"forge",Vector2i(36,25):"clayOven",Vector2i(38,25):"preserveKeg",Vector2i(37,28):"stoneMill"}
+	var machines:={Vector2i(37,16):"beehive",Vector2i(31,13):"cheesePress",Vector2i(33,13):"butterChurn",Vector2i(35,13):"forge",Vector2i(31,16):"clayOven",Vector2i(34,16):"preserveKeg",Vector2i(39,13):"stoneMill"}
 	for tile in machines:
 		farm.buildings[tile]={"kind":machines[tile],"rotation":0,"open":false}
 		builder.call("_spawn",tile)
-	player.global_position=Vector2(1150,760)
+	player.global_position=Vector2(1090,600)
 	farm_node.set("message","Queijeira instalada.")
 	farm_node.call("_refresh")
 	await _shot("03-maquinas")
 
 	# Fim de tarde, pôr do sol e noite na frente de casa.
-	player.global_position=Vector2(752,1230)
+	player.global_position=Vector2(816,600)
 	sim.call("restore_clock",day,1080.0)
 	await _shot("04-hora-dourada")
 	sim.call("restore_clock",day,1290.0)
@@ -148,15 +148,6 @@ func _run() -> void:
 	home.call("enter")
 	await _shot("08-casa")
 	home.call("leave")
-	# Ipê-amarelo no campo norte (madeira nobre).
-	player.global_position=Vector2(720,330)
-	await _shot("15-ipe")
-	# Pomar com macieiras, pereiras e laranjeiras.
-	player.global_position=Vector2(330,1180)
-	await _shot("14-pomar")
-	# Lago e pedreira.
-	player.global_position=Vector2(300,1700)
-	await _shot("09-lago")
 	# Pontes norte e sul.
 	player.global_position=Vector2(1300,640)
 	await _shot("10-ponte-norte")

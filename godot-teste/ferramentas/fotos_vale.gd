@@ -80,6 +80,22 @@ func _run() -> void:
 		var got:=Vale.area_at(player.global_position)
 		print("PASSAGEM %s: %s (%d,%d) %s" % [pass_data[0],got,player.global_position.x,player.global_position.y,"OK" if got==pass_data[3] else "BLOQUEADA"])
 		await _shot("passagem-"+pass_data[0])
+	# Cachoeira do Lago (base da queda, perto da serra).
+	if vale.get("available").has("fishingLake"):
+		var r_lake: Rect2=Vale.layout()["fishingLake"]
+		player.global_position=r_lake.position+Vector2(1568,700)
+		vale.call("ensure_loaded",player.global_position)
+		for i in 4:
+			await physics_frame
+		player.global_position=_free_spot(world,player.global_position)
+		# Câmera na queda d'água (o jogador fica na margem, fora do centro).
+		var cam: Camera2D=player.get_node("Camera")
+		cam.offset=r_lake.position+Vector2(1568,420)-player.global_position
+		await _frames(30)
+		await _shot("cachoeira-1")
+		await _frames(7)
+		await _shot("cachoeira-2")
+		cam.offset=Vector2.ZERO
 	for area in areas:
 		var r: Rect2=Vale.layout()[area]
 		player.global_position=r.get_center()

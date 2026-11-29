@@ -55,6 +55,8 @@ var loaded: Dictionary={}
 var available: Dictionary={}
 var current:="property"
 var _timer:=0.0
+## Objetos animados por tira de quadros (cachoeira do Lago): [sprite, quadros, fps].
+var _animated: Array=[]
 var _water_texture: Texture2D
 var _water_shader: Shader
 signal area_changed(area: String,name: String)
@@ -91,6 +93,10 @@ func ensure_loaded(p: Vector2) -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
+	var now:=Time.get_ticks_msec()/1000.0
+	for a in _animated:
+		if is_instance_valid(a[0]):
+			a[0].frame=int(now*float(a[2]))%int(a[1])
 	_timer-=delta
 	if _timer>0.0:
 		return
@@ -173,13 +179,18 @@ func _load(area: String) -> void:
 	objs.position=origin
 	objects_root.add_child(objs)
 	var sim:=get_tree().root.get_node_or_null("MundoSimulacao")
+	var decals: Array=[]
 	for o in data["objs"]:
 		var tex: Texture2D=load(base+"arte/"+str(o["arte"]))
 		if tex==null:
 			continue
 		var s:=Sprite2D.new()
 		s.texture=tex
-		var size:=tex.get_size()
+		var frames:=int(o.get("frames",1) if o.get("frames")!=null else 1)
+		if frames>1:
+			s.hframes=frames
+			_animated.append([s,frames,float(o.get("fps",12.0))])
+		var size:=tex.get_size()/Vector2(frames,1)
 		s.scale=Vector2(float(o["w"])/size.x,float(o["h"])/size.y)
 		s.flip_h=bool(o["flipX"])
 		s.flip_v=bool(o["flipY"])
@@ -195,9 +206,24 @@ func _load(area: String) -> void:
 		s.offset=(draw_center-s.position)/s.scale
 		if s.flip_h:
 			s.offset.x=-s.offset.x
+		# Decalques da V51 (profundidade negativa: serra da cachoeira, píer, encostas) ficam no
+		# chão, abaixo de tudo que se ordena com o jogador, na ordem original entre si.
+		if bool(o.get("decal",false)):
+			s.position+=origin
+			decals.append([depth,s])
+			continue
 		objs.add_child(s)
 		if sim!=null and size.y*s.scale.y>=90.0 and _casts_shadow(str(o["arte"])):
 			sim.call("register_shadow",s)
+	decals.sort_custom(func(a,b): return a[0]<b[0])
+	var decal_root:=Node2D.new()
+	decal_root.name="Decalques_"+area
+	decal_root.z_index=4  # relativo ao vale (−10): fica em −6, acima do chão e da água
+	add_child(decal_root)
+	for d in decals:
+		var sprite: Sprite2D=d[1]
+		sprite.z_index=0
+		decal_root.add_child(sprite)
 	# Colisão: bloqueio e água viram retângulos (o protótipo ainda não tem natação).
 	var body:=StaticBody2D.new()
 	body.collision_layer=2
@@ -229,7 +255,7 @@ func _load(area: String) -> void:
 				runs.erase(key)
 	for run in runs.values():
 		_add_shape(body,run)
-	loaded[area]={"root":root,"objects":objs,"body":body}
+	loaded[area]={"root":root,"objects":objs,"body":body,"decals":decal_root}
 	_update_camera()
 
 ## Na V51 a borda de cada cenário é bloqueada e a troca de mapa é um gatilho na saída. Aqui o
@@ -270,7 +296,8 @@ func _add_shape(body: StaticBody2D,run: Dictionary) -> void:
 
 func _unload(area: String) -> void:
 	var entry: Dictionary=loaded[area]
-	for key in ["root","objects","body"]:
+	_animated=_animated.filter(func(a): return is_instance_valid(a[0]) and not entry["decals"].is_ancestor_of(a[0]) and not entry["objects"].is_ancestor_of(a[0]))
+	for key in ["root","objects","body","decals"]:
 		if is_instance_valid(entry[key]):
 			entry[key].queue_free()
 	loaded.erase(area)

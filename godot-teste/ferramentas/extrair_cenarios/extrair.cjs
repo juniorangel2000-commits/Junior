@@ -19,9 +19,10 @@ const meta=await page.evaluate(()=>{
   if(!o.visible||o.alpha<=0.01||o.scrollFactorX===0||o===player)continue;
   const key=o.texture?.key??'';
   if(o.depth<=GROUND&&o.type!=='Sprite'&&o.type!=='Graphics'&&o.type!=='Container'){ground.push(o);continue;}
-  if(o.type!=='Image'||!key||/^(solar-silhouette|__WHITE|__DEFAULT|__MISSING|ambient)/.test(key)||o.depth<0){skip[o.type+':'+key.replace(/[:|].*/,'')]=(skip[o.type+':'+key.replace(/[:|].*/,'')]||0)+1;continue;}
+  if(o.type!=='Image'||!key||/^(solar-silhouette|__WHITE|__DEFAULT|__MISSING|ambient)/.test(key)){skip[o.type+':'+key.replace(/[:|].*/,'')]=(skip[o.type+':'+key.replace(/[:|].*/,'')]||0)+1;continue;}
   const f=o.frame;
-  objs.push({tex:key,frame:f.name,x:o.x,y:o.y,ox:o.originX,oy:o.originY,w:o.displayWidth,h:o.displayHeight,flipX:o.flipX,flipY:o.flipY,rot:o.rotation,alpha:o.alpha,depth:o.depth,tint:o.isTinted?o.tintTopLeft:null});
+  const decal=o.depth<0;const anim=o.getData?.('lake-cascade-flow')?'cascade':null;
+  objs.push({decal,anim,tex:key,frame:f.name,x:o.x,y:o.y,ox:o.originX,oy:o.originY,w:o.displayWidth,h:o.displayHeight,flipX:o.flipX,flipY:o.flipY,rot:o.rotation,alpha:o.alpha,depth:o.depth,tint:o.isTinted?o.tintTopLeft:null});
  }
  window.__ground=ground;window.__objs=objs;
  return {scene:sc.scene.key,W,H,objs:objs.length,ground:ground.map(o=>o.type+':'+(o.texture?.key??'')+'@'+o.depth),skip};
@@ -39,9 +40,18 @@ for(let y=0;y<meta.H;y+=1024)for(let x=0;x<meta.W;x+=1024){
 const arts=await page.evaluate(()=>{const seen={};for(const o of window.__objs){const id=o.tex+'|'+o.frame;if(seen[id])continue;
  const tex=game.textures.get(o.tex),f=tex.get(o.frame);const c=document.createElement('canvas');c.width=f.cutWidth;c.height=f.cutHeight;const g=c.getContext('2d');
  g.drawImage(f.source.image,f.cutX,f.cutY,f.cutWidth,f.cutHeight,0,0,f.cutWidth,f.cutHeight);seen[id]=c.toDataURL('image/png');}return seen;});
+// Cachoeira do Lago: a água caindo é desenhada por código (CascadeFlow); grava 32 quadros de
+// um ciclo (512 px de material a 190 px/s ≈ 2,69 s) numa tira horizontal.
+const cascade=await page.evaluate(()=>{const sc=window.__sc;let anim=null;const isAnim=v=>v&&typeof v==='object'&&v.cascade&&v.fall&&v.output;
+ const seen=new Set();const queue=[[sc,0]];while(queue.length&&!anim){const [obj,depth]=queue.shift();if(!obj||typeof obj!=='object'||seen.has(obj))continue;seen.add(obj);
+  for(const k of Object.keys(obj)){let v;try{v=obj[k];}catch{continue;}if(isAnim(v)){anim=v;break;}if(depth<3&&v&&typeof v==='object'&&!Array.isArray(v)&&!(v instanceof HTMLElement)&&k!=='sys'&&k!=='game'&&k!=='children'&&k!=='textures')queue.push([v,depth+1]);}}
+ if(!anim)return null;const {width,height}=anim.cascade;const N=32,period=512/190*1000;const c=document.createElement('canvas');c.width=width*N;c.height=height;const g=c.getContext('2d');const img=g.createImageData(width,height);
+ for(let i=0;i<N;i++){anim.cascade.update(i*period/N);img.data.set(anim.cascade.pixels);g.putImageData(img,i*width,0);}
+ return {url:c.toDataURL('image/png'),frames:N,fps:N/(period/1000),key:anim.fallKey};});
 const names={};let n=0;
+if(cascade){fs.writeFileSync(path.join(out,'arte','cascata-animada.png'),Buffer.from(cascade.url.split(',')[1],'base64'));}
 for(const [id,url] of Object.entries(arts)){const name=(id.replace(/\|__BASE$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'obj'+(n++)).slice(0,90)+'.png';names[id]=name;fs.writeFileSync(path.join(out,'arte',name),Buffer.from(url.split(',')[1],'base64'));}
-const objs=await page.evaluate(()=>window.__objs);for(const o of objs){o.arte=names[o.tex+'|'+o.frame];}
+const objs=await page.evaluate(()=>window.__objs);for(const o of objs){o.arte=names[o.tex+'|'+o.frame];if(o.anim==='cascade'&&cascade){o.arte='cascata-animada.png';o.frames=cascade.frames;o.fps=cascade.fps;}}
 // Bloqueio e água a cada 16 px (centro da célula).
 const grid=await page.evaluate(()=>{const sc=window.__sc;const W=sc.cameras.main._bounds.width,H=sc.cameras.main._bounds.height;
  const blocked=sc.movementBlockedPoint??sc.blockedPoint??(sc.movementBlockedAt?((x,y)=>sc.movementBlockedAt(Math.floor(x/32),Math.floor(y/32))):null)??(sc.blockedTile?((x,y)=>sc.blockedTile(Math.floor(x/32),Math.floor(y/32))):null);
