@@ -6,8 +6,8 @@ ferramentas/extrair_cenarios/extrair.cjs (o jogo publicado rodando no navegador)
 
 - O chão (blocos PNG de até 1024 px) vira WebP com perdas leves (q 90): a pintura do chão
   não tem transparência e fica ~10× menor no repositório.
-- As artes dos objetos ficam em PNG (têm transparência), reduzidas para no máximo 2,5× o maior
-  tamanho em que aparecem no cenário (nítidas até o zoom máximo, 3×, sem pesar o projeto).
+- As artes dos objetos viram WebP sem perdas (mantém a transparência), reduzidas para no
+  máximo 2× o maior tamanho em que aparecem no cenário (o zoom padrão do jogo é 2×).
 - cenario.json é regravado apontando para os .webp.
 """
 import json
@@ -20,6 +20,25 @@ from PIL import Image
 BASE = Path(__file__).resolve().parent.parent / "cenarios"
 # Cenários cujo chão tem clareiras em "escada" (pintadas bloco a bloco na V51).
 SMOOTH = {"forest"}
+
+
+def water_from_ground(ground: Image.Image, grid: dict) -> str:
+    """Grade de água pela cor do chão desenhado (água azul-esverdeada da V51).
+    A grade da V51 vem de swimmingPoint, que vale 0 no raso perto da margem (lá o jogador
+    anda com água na canela); rios estreitos ficavam inteiros como "chão". Aqui a água é toda
+    a parte azul: o protótipo ainda não tem natação nem vau. Tabuleiros de ponte desenhados
+    no chão não são azuis e continuam passáveis."""
+    import numpy as np
+
+    a = np.asarray(ground.convert("RGB")).astype(np.int32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    teal = (b > g * 0.78) & (b > r + 40) & (g > r + 30)
+    cols, rows = grid["cols"], grid["rows"]
+    frac = teal[: rows * 16, : cols * 16].reshape(rows, 16, cols, 16).mean(axis=(1, 3))
+    orig = np.array([int(c) for c in grid["water"]]).reshape(rows, cols)
+    wet = (frac >= 0.45) | ((orig > 0) & (frac >= 0.2))
+    out = np.where(wet, np.maximum(orig, 3), 0)
+    return "".join(str(int(v)) for v in out.ravel())
 
 
 def smooth_clearings(img: Image.Image, seed: int = 51) -> Image.Image:
@@ -92,6 +111,7 @@ def import_area(src: Path) -> None:
         ground.paste(Image.open(src / t["file"]).convert("RGB"), (t["x"], t["y"]))
     if data["area"] in SMOOTH:
         ground = smooth_clearings(ground)
+    data["grid"]["water"] = water_from_ground(ground, data["grid"])
     for t in data["ground"]:
         name = Path(t["file"]).with_suffix(".webp").name
         tile = ground.crop((t["x"], t["y"], min(data["width"], t["x"] + 1024), min(data["height"], t["y"] + 1024)))
@@ -103,11 +123,13 @@ def import_area(src: Path) -> None:
     used = set(shown)
     for art in used:
         im = Image.open(src / "arte" / art)
-        limit = max(8, round(shown[art] * 2.5))
+        limit = max(8, round(shown[art] * 2.0))
         if max(im.size) > limit:
             k = limit / max(im.size)
             im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
-        im.save(dst / "arte" / art, optimize=True)
+        im.save(dst / "arte" / Path(art).with_suffix(".webp").name, "WEBP", lossless=True, method=6)
+    for o in data["objs"]:
+        o["arte"] = Path(o["arte"]).with_suffix(".webp").name
     (dst / "cenario.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     size = sum(f.stat().st_size for f in dst.rglob("*") if f.is_file())
     print(f"{data['area']}: {len(data['objs'])} objetos, {len(used)} artes, {size / 1e6:.1f} MB")

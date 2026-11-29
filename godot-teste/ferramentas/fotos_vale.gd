@@ -23,7 +23,11 @@ func _free_spot(world: Node2D,p: Vector2) -> Vector2:
 	for r in range(0,1400,24):
 		for k in 16:
 			var q:=p+Vector2(r,0).rotated(TAU*k/16.0)
-			if world.call("terreno_livre",q,null) and not _solid(q):
+			# Folga de 40 px em volta: a foto não fica com o personagem colado na água.
+			var ok: bool=world.call("terreno_livre",q,null)
+			for d in [Vector2.ZERO,Vector2(40,0),Vector2(-40,0),Vector2(0,40),Vector2(0,-40)]:
+				ok=ok and not _solid(q+d)
+			if ok:
 				return q
 	return p
 
@@ -60,19 +64,25 @@ func _run() -> void:
 	var world: Node2D=player.call("mundo_colisoes")
 	if areas.is_empty():
 		areas=vale.get("available").keys()
-	# Passagem a pé: estrada oeste da Propriedade até a Floresta.
-	if vale.get("available").has("forest"):
-		player.global_position=Vector2(60,1690)
-		await _frames(30)
-		Input.action_press("ui_left")
+	# Passagens a pé pelas estradas da Propriedade (como no jogo publicado).
+	var passages:=[["oeste",Vector2(60,1690),"ui_left","forest"],["leste",Vector2(3010,1682),"ui_right","village"],["sul",Vector2(848,2240),"ui_down","openFields"],["norte",Vector2(2452,70),"ui_up","fishingLake"]]
+	for pass_data in passages:
+		if not vale.get("available").has(pass_data[3]):
+			continue
+		player.global_position=pass_data[1]
+		for i in 40:
+			await physics_frame
+		Input.action_press(pass_data[2])
 		for i in 150:
 			await physics_frame
-		Input.action_release("ui_left")
+		Input.action_release(pass_data[2])
 		await _frames(5)
-		print("PASSAGEM oeste: x=%d área=%s" % [player.global_position.x,Vale.area_at(player.global_position)])
-		await _shot("passagem-floresta")
+		var got:=Vale.area_at(player.global_position)
+		print("PASSAGEM %s: %s (%d,%d) %s" % [pass_data[0],got,player.global_position.x,player.global_position.y,"OK" if got==pass_data[3] else "BLOQUEADA"])
+		await _shot("passagem-"+pass_data[0])
 	for area in areas:
 		var r: Rect2=Vale.layout()[area]
+		player.global_position=r.get_center()
 		vale.call("ensure_loaded",r.get_center())
 		for i in 4:
 			await physics_frame

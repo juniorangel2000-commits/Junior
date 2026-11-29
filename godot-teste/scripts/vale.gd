@@ -14,12 +14,12 @@ const CELL:=16
 const LOAD_MARGIN:=900.0
 const UNLOAD_MARGIN:=1700.0
 const NAMES:={"property":"Propriedade Abandonada","forest":"Floresta Antiga","village":"Vila","cityForest":"Estrada da Cidade","fishingLake":"Lago da Cachoeira","openFields":"Campos Abertos","highland":"Platô da Nascente","survivorCamp":"Acampamento dos Sobreviventes","swamp":"Pântano","ruins":"Ruínas","railway":"Estação Ferroviária","coast":"Costa das Marés","orchard":"Pomar Abandonado"}
-## Posição de cada cenário no vale (cópia de VALLEY_LAYOUT; ORCHARD_NORTH_OFFSET = 0).
+## Posição de cada cenário no vale (cópia de VALLEY_LAYOUT; ORCHARD_NORTH_OFFSET = 6 blocos).
 static func layout() -> Dictionary:
 	return {
 		"property":Rect2(0,0,W,H),
 		"village":Rect2(W,0,W,H),
-		"orchard":Rect2(2*W,0,W,H),
+		"orchard":Rect2(2*W,6*T,W,H),
 		"forest":Rect2(-W,0,W,H),
 		"fishingLake":Rect2(0,-H,W,H),
 		"cityForest":Rect2(W,-H,W,H),
@@ -149,7 +149,7 @@ func _load(area: String) -> void:
 	var cols: int=int(grid["cols"])
 	var rows: int=int(grid["rows"])
 	var water: String=grid["water"]
-	var solid: String=grid["solid"]
+	var solid: String=open_edges(grid["solid"],cols,rows)
 	# Água animada por cima do chão, na forma real dos lagos e rios.
 	if water.contains("1") or water.contains("5") or water.contains("9"):
 		var img:=Image.create(cols,rows,false,Image.FORMAT_L8)
@@ -231,6 +231,28 @@ func _load(area: String) -> void:
 		_add_shape(body,run)
 	loaded[area]={"root":root,"objects":objs,"body":body}
 	_update_camera()
+
+## Na V51 a borda de cada cenário é bloqueada e a troca de mapa é um gatilho na saída. Aqui o
+## vale é contínuo: a faixa de 2 blocos na borda repete o que há logo para dentro, então dá para
+## seguir a pé por trilhas e estradas até o vizinho (que também precisa estar livre ali).
+const EDGE_CELLS:=4
+static func open_edges(solid: String,cols: int,rows: int) -> String:
+	var out:=solid.to_ascii_buffer()
+	for y in rows:
+		for x in cols:
+			var sx:=x
+			var sy:=y
+			if x<EDGE_CELLS:
+				sx=EDGE_CELLS
+			elif x>=cols-EDGE_CELLS:
+				sx=cols-EDGE_CELLS-1
+			if y<EDGE_CELLS:
+				sy=EDGE_CELLS
+			elif y>=rows-EDGE_CELLS:
+				sy=rows-EDGE_CELLS-1
+			if sx!=x or sy!=y:
+				out[y*cols+x]=solid.unicode_at(sy*cols+sx)
+	return out.get_string_from_ascii()
 
 static func _casts_shadow(art: String) -> bool:
 	for word in ["tree","pine","cypress","willow","alder","oak","ipe","palm","birch","house","shed","station","ruin","tower","wall","mill","lighthouse"]:
