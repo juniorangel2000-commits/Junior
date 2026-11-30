@@ -109,7 +109,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var farm=load("res://scripts/fazenda_estado.gd").new()
-	var tile:=Vector2i(22,21)
+	var tile:=Vector2i(14,12)
 	if farm.plant(tile,"turnip",1)!="Nabo plantado.":
 		push_error("Plant failed")
 		quit(1)
@@ -134,7 +134,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var test_farm=load("res://scripts/fazenda_estado.gd").new()
-	var other:=Vector2i(23,21)
+	var other:=Vector2i(15,12)
 	test_farm.plant(other,"turnip",1)
 	if test_farm.water(other)=="Terra regada." or test_farm.water_charges!=0:
 		push_error("Empty watering can failed")

@@ -19,7 +19,9 @@ const meta=await page.evaluate(()=>{
   if(!o.visible||o.alpha<=0.01||o.scrollFactorX===0||o===player)continue;
   const key=o.texture?.key??'';
   if(o.depth<=GROUND&&o.type!=='Sprite'&&o.type!=='Graphics'&&o.type!=='Container'){ground.push(o);continue;}
-  if(o.type!=='Image'||!key||/^(solar-silhouette|__WHITE|__DEFAULT|__MISSING|ambient)/.test(key)){skip[o.type+':'+key.replace(/[:|].*/,'')]=(skip[o.type+':'+key.replace(/[:|].*/,'')]||0)+1;continue;}
+  // Cercas, porteiras e poço são Sprites na V51 (animação de abrir/girar): entram no quadro atual.
+  const staticSprite=o.type==='Sprite'&&/^(fence-|gate-|property-well)/.test(key);
+  if((o.type!=='Image'&&!staticSprite)||!key||/^(solar-silhouette|__WHITE|__DEFAULT|__MISSING|ambient)/.test(key)){skip[o.type+':'+key.replace(/[:|].*/,'')]=(skip[o.type+':'+key.replace(/[:|].*/,'')]||0)+1;continue;}
   const f=o.frame;
   const decal=o.depth<0;const anim=o.getData?.('lake-cascade-flow')?'cascade':null;
   objs.push({decal,anim,tex:key,frame:f.name,x:o.x,y:o.y,ox:o.originX,oy:o.originY,w:o.displayWidth,h:o.displayHeight,flipX:o.flipX,flipY:o.flipY,rot:o.rotation,alpha:o.alpha,depth:o.depth,tint:o.isTinted?o.tintTopLeft:null});
@@ -48,6 +50,21 @@ const cascade=await page.evaluate(()=>{const sc=window.__sc;let anim=null;const 
  if(!anim)return null;const {width,height}=anim.cascade;const N=32,period=512/190*1000;const c=document.createElement('canvas');c.width=width*N;c.height=height;const g=c.getContext('2d');const img=g.createImageData(width,height);
  for(let i=0;i<N;i++){anim.cascade.update(i*period/N);img.data.set(anim.cascade.pixels);g.putImageData(img,i*width,0);}
  return {url:c.toDataURL('image/png'),frames:N,fps:N/(period/1000),key:anim.fallKey};});
+// Canteiros preparados da V51 (farming-art.ts): 16 formatos × 4 variações, seco e molhado.
+if(area==='property'){const url=await page.evaluate(()=>{const T=32;const sc=window.__sc;
+ const noise=(x,y,seed)=>{const n=Math.imul(x+seed*31,374761393)^Math.imul(y+seed*17,668265263);return ((Math.imul(n^(n>>>13),1274126177)^(n>>>16))>>>0)/4294967296;};
+ const atlas=document.createElement('canvas');atlas.width=16*T;atlas.height=8*T;const A=atlas.getContext('2d');
+ for(let wet=0;wet<2;wet++)for(let variant=0;variant<4;variant++)for(let mask=0;mask<16;mask++){
+  const c=document.createElement('canvas');c.width=c.height=T;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+  const src=sc.textures.get('asset-ground-soil').getSourceImage();ctx.drawImage(src,variant%3*T,Math.floor(variant/3)*T,T,T,0,0,T,T);
+  const earth=ctx.getImageData(0,0,T,T);for(let y=0;y<T;y++)for(let x=0;x<T;x++){const i=(y*T+x)*4,nz=noise(x,y,variant)*8-4,sh=wet?.66:1.06;for(let k=0;k<3;k++)earth.data[i+k]=earth.data[i+k]*sh+nz;}
+  ctx.putImageData(earth,0,0);
+  for(let row=0;row<3;row++)for(let x=2;x<30;x++){if(noise(Math.floor(x/3),row,variant+7)<.14)continue;const y=7+row*8+Math.round(Math.sin(x*.29+variant+row)*1.1);ctx.fillStyle=wet?'#392b22':'#60442d';ctx.fillRect(x,y,1,2);ctx.fillStyle=wet?'#735437':'#a17b4e';ctx.fillRect(x,y+2,1,1);}
+  for(let i=0;i<27;i++){const x=2+Math.floor(noise(i,1,variant+11)*28),y=2+Math.floor(noise(i,2,variant+11)*28);ctx.fillStyle=wet?(i%3?'#59402b':'#80613e'):(i%3?'#87613c':'#b48b57');ctx.fillRect(x,y,i%4===0?2:1,1);if(wet&&i%9===0){ctx.fillStyle='#a48c66';ctx.fillRect(x,y,1,1);}}
+  const px=ctx.getImageData(0,0,T,T);for(let y=0;y<T;y++)for(let x=0;x<T;x++){const top=mask&1?0:2+(Math.floor(x/3)+variant)%3,right=mask&2?0:2+(Math.floor(y/4)+variant)%3,bottom=mask&4?0:2+(Math.floor(x/4)+variant)%3,left=mask&8?0:2+(Math.floor(y/3)+variant)%3;if(x<left||x>=T-right||y<top||y>=T-bottom)px.data[(y*T+x)*4+3]=0;}
+  ctx.putImageData(px,0,0);A.drawImage(c,mask*T,(wet*4+variant)*T);}
+ return atlas.toDataURL('image/png');});
+ fs.writeFileSync(path.join(out,'canteiros.png'),Buffer.from(url.split(',')[1],'base64'));}
 const names={};let n=0;
 if(cascade){fs.writeFileSync(path.join(out,'arte','cascata-animada.png'),Buffer.from(cascade.url.split(',')[1],'base64'));}
 for(const [id,url] of Object.entries(arts)){const name=(id.replace(/\|__BASE$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'obj'+(n++)).slice(0,90)+'.png';names[id]=name;fs.writeFileSync(path.join(out,'arte',name),Buffer.from(url.split(',')[1],'base64'));}

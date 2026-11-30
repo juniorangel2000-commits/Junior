@@ -141,3 +141,12 @@ Pedido do Junior: "bem feia e sem naturalidade". O mapa original continua (casa,
 - **Contorno das manchas** (`ferramentas/contorno_natural.py`): o chão de mata era um retângulo enorme; a pintura entre grama, campo e mata ganhou bordas curvas com recortes (campo de distância + ruído). Só a pintura: água, areia, caminhos, horta e objetos iguais. O script lê `dados/propriedade-v51.json` e grava `dados/propriedade.json`.
 - **Shader do chão:** as bordas são lidas num ponto deslocado por ruído grande (curvas suaves, sem degrau); caminhos e areia com deslocamento pequeno (sem virar serpentina); a horta não se desloca (canteiros batem com o jogo). Grama com grama esmaece numa faixa larga. Vegetação menos saturada e menos amarelo-limão; chão de mata mais claro (sombra, não tapete escuro); variação de tom em duas escalas.
 - **Árvores:** tamanho ±12% e tom de folha levemente diferentes por árvore (hash da posição, em `montar_propriedade.gd`).
+
+
+## V0.23 — Propriedade igual à do jogo publicado
+Pedido do Junior: "melhor imitar a fazenda do jogo original". A Propriedade do Godot vinha de uma extração antiga (branch experimento/godot); o jogo publicado mudou depois (serras no alto, horta dentro do cercado, trilha em curva até a ponte, lagoa no nordeste, sem a estrada reta leste–oeste).
+- `ferramentas/importar_propriedade.py` lê a extração da área `property` (`extrair.cjs`, agora também com cercas, porteira e poço, que são Sprites na V51) e grava o chão do jogo em `cenarios/property/`, os objetos e o material de cada bloco em `dados/propriedade.json` (e `propriedade-v51.json`).
+- O montador põe o chão do jogo na cena ("Chao do jogo") e esconde o Terreno, que continua só para as regras (`material_em`). Água animada por cima do rio e das lagoas (`vale.gd`, `_add_water`).
+- **Horta:** canteiros iniciais como na V51, `START_PLOTS = (13,11) 6×5`, dentro do cercado; saves antigos guardam os canteiros que já têm. Os canteiros usam a arte da V51 (`arte/cultivos/canteiros.png`: 16 formatos × 4 variações, seco e molhado; mesmo cálculo de formato e variação de `farming-art.ts`).
+- Desfeito o que a V0.22.1 fazia na Propriedade (contorno, variação de árvores): agora vale o desenho do jogo. `contorno_natural.py` fica no projeto, sem uso.
+- Diário: página IV junto à cerca da horta nova; página V no toco perto da saída oeste.

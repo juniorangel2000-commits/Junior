@@ -41,6 +41,19 @@ func _init() -> void:
 			pintura.set_cell(Vector2i(x, y), 0, Vector2i(maxi(MATERIAIS.find(linha[x]), 0), 0))
 	raiz.add_child(pintura); pintura.owner = raiz
 	terreno.pintura = pintura
+	# Chão desenhado pelo jogo publicado (ferramentas/importar_propriedade.py). O Terreno continua
+	# na cena só para as regras (material_em: água, onde a enxada cava), sem aparecer.
+	if FileAccess.file_exists("res://cenarios/property/chao.json"):
+		var chao_dados: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://cenarios/property/chao.json"))
+		var chao_jogo := Node2D.new(); chao_jogo.name = "Chao do jogo"; chao_jogo.z_index = -10
+		raiz.add_child(chao_jogo); chao_jogo.owner = raiz
+		for bloco in chao_dados["ground"]:
+			var sp := Sprite2D.new(); sp.centered = false
+			sp.texture = load("res://cenarios/property/" + str(bloco["file"]))
+			sp.position = Vector2(bloco["x"], bloco["y"]); sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sp.name = "Chao_%d_%d" % [bloco["x"], bloco["y"]]
+			chao_jogo.add_child(sp); sp.owner = raiz
+		terreno.visible = false
 
 	var chao := Node2D.new(); chao.name = "Decoracao do chao"; chao.z_index = -5
 	var objetos := Node2D.new(); objetos.name = "Objetos"; objetos.y_sort_enabled = true
@@ -60,14 +73,6 @@ func _init() -> void:
 		s.scale = Vector2(float(o["w"]) / tam.x, float(o["h"]) / tam.y)
 		s.offset = Vector2((0.5 - float(o["ox"])) * tam.x, (0.5 - float(o["oy"])) * tam.y)
 		s.position = Vector2(o["x"], o["y"]); s.flip_h = bool(o["flip"])
-		# Árvores menos "clonadas": tamanho e tom de folha variam um pouco, sempre iguais para a
-		# mesma posição (hash), sem mexer na base nem na colisão de forma perceptível.
-		if nome.begins_with("asset-tree-") or nome.begins_with("asset-pine-"):
-			var h := absi(hash(Vector2i(int(o["x"]), int(o["y"]))))
-			var k := 0.88 + float(h % 1000) / 1000.0 * 0.24
-			s.scale *= k
-			var tom := float((h / 1000) % 1000) / 1000.0
-			s.modulate = Color(0.94 + 0.08 * tom, 0.97 + 0.05 * (1.0 - tom), 0.92 + 0.06 * tom)
 		var camada := objetos
 		if float(o["depth"]) < float(o["y"]) - 40.0: camada = chao
 		elif float(o["depth"]) > float(o["y"]) + 40.0: camada = acima

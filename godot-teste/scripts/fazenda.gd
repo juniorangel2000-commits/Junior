@@ -53,27 +53,27 @@ const TOOL_ART={"hoe":"res://arte/ferramentas/enxada.png","hatchet":"res://arte/
 const SWING=[-40,-55,-35,15,75,70,45,20,0]
 
 class SoilLayer extends Node2D:
+	## Canteiros com a arte da V51 (farming-art.ts): o formato depende dos vizinhos preparados
+	## (cima 1, direita 2, baixo 4, esquerda 8), a variação vem da posição e o molhado escurece.
 	var farm
 	var terrain: Node
+	var atlas: Texture2D=preload("res://arte/cultivos/canteiros.png")
+	static func _imul(a: int,b: int) -> int:
+		var r:=(a*b)&0xFFFFFFFF
+		return r-0x100000000 if r>=0x80000000 else r
 	func _draw() -> void:
 		if farm==null:
 			return
-		# Canteiro como leira de terra revolvida: cantos cortados, sem grade nem riscos.
-		# Terra molhada escurece; a seca fica com a cor do solo e uma borda clara de luz.
 		for tile in farm.plots:
 			var crop: Dictionary=farm.plots[tile]
 			var wet: bool=not crop.is_empty() and bool(crop["watered"])
-			var o:=Vector2(tile)*32.0
-			# Na terra de plantio do mapa a leira seca já está desenhada pelo terreno.
-			if not wet and terrain!=null and str(terrain.call("material_em",o+Vector2(16,16)))=="soil":
-				continue
-			var mound:=PackedVector2Array([o+Vector2(5,2),o+Vector2(27,2),o+Vector2(30,5),o+Vector2(30,27),o+Vector2(27,30),o+Vector2(5,30),o+Vector2(2,27),o+Vector2(2,5)])
-			draw_colored_polygon(mound,Color(0.20,0.11,0.06,0.42) if wet else Color(0.43,0.26,0.13,0.30))
-			draw_line(o+Vector2(6,3),o+Vector2(26,3),Color(0.86,0.66,0.42,0.10 if wet else 0.22),1.0)
-			draw_line(o+Vector2(6,29),o+Vector2(26,29),Color(0.12,0.06,0.03,0.22),1.0)
-			if wet:
-				for p in [Vector2(9,11),Vector2(21,9),Vector2(15,20),Vector2(24,23),Vector2(7,24)]:
-					draw_circle(o+p,1.2,Color(0.55,0.72,0.86,0.18))
+			var mask:=0
+			for k in 4:
+				if farm.plots.has(tile+[Vector2i(0,-1),Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0)][k]):
+					mask|=1<<k
+			var variant:=absi(_imul(tile.x,73856093)^_imul(tile.y,19349663))%4
+			var src:=Rect2((mask)*32,((4 if wet else 0)+variant)*32,32,32)
+			draw_texture_rect_region(atlas,Rect2(Vector2(tile)*32.0,Vector2(32,32)),src)
 
 func _ready() -> void:
 	get_node("/root/MundoSimulacao").connect("novo_dia",_day_changed)

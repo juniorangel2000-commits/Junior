@@ -83,16 +83,17 @@ func _run() -> void:
 	sim.call("restore_clock",day,600.0)
 	# Horta inicial com cultivos em todos os estágios (dias regados de 0 até pronto).
 	var ids:=["turnip","lettuce","carrot","bean","turnip","lettuce","carrot","bean","turnip"]
-	var x:=21
-	for id in ids:
+	var start: Rect2i=preload("res://scripts/mapa_fazenda.gd").START_PLOTS
+	var x:=start.position.x
+	for id in ids.slice(0,start.size.x):
 		var def: Dictionary=farm.CATALOG[id]
-		for y in range(20,25):
-			var days:=mini(int(def["days"]),int(round(float(def["days"])*float(y-20)/4.0)))
+		for y in range(start.position.y,start.end.y):
+			var days:=mini(int(def["days"]),int(round(float(def["days"])*float(y-start.position.y)/float(start.size.y-1))))
 			farm.plots[Vector2i(x,y)]={"id":id,"day":day,"days":days,"watered":(x+y)%2==0,"missed":0}
 		x+=1
 	farm_node.call("_rebuild")
 	await _map_shot()
-	player.global_position=Vector2(816,600)
+	player.global_position=Vector2(660,470)
 	await _shot("01-horta-manha")
 
 	# Galinheiro e curral com animais andando.

@@ -68,6 +68,14 @@ func setup(scene: Node2D,p: Node2D) -> void:
 	_water_texture=load("res://arte/terreno/water.png")
 	_water_shader=Shader.new()
 	_water_shader.code=WATER_SHADER
+	if FileAccess.file_exists("res://cenarios/property/chao.json"):
+		var chao: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://cenarios/property/chao.json"))
+		if chao is Dictionary:
+			var grid: Dictionary=chao["grid"]
+			var water_root:=Node2D.new()
+			water_root.name="Agua_property"
+			add_child(water_root)
+			_add_water(water_root,grid["water"],int(grid["cols"]),int(grid["rows"]))
 	for area in layout():
 		if area!="property" and FileAccess.file_exists("res://cenarios/%s/cenario.json" % area):
 			available[area]=true
@@ -157,21 +165,7 @@ func _load(area: String) -> void:
 	var water: String=grid["water"]
 	var solid: String=open_edges(grid["solid"],cols,rows)
 	# Água animada por cima do chão, na forma real dos lagos e rios.
-	if water.contains("1") or water.contains("5") or water.contains("9"):
-		var img:=Image.create(cols,rows,false,Image.FORMAT_L8)
-		for y in rows:
-			for x in cols:
-				img.set_pixel(x,y,Color(minf(1.0,float(int(water[y*cols+x]))/2.0),0,0))
-		var mat:=ShaderMaterial.new()
-		mat.shader=_water_shader
-		mat.set_shader_parameter("mask",ImageTexture.create_from_image(img))
-		mat.set_shader_parameter("water",_water_texture)
-		mat.set_shader_parameter("size",Vector2(cols*CELL,rows*CELL))
-		var rect:=ColorRect.new()
-		rect.size=Vector2(cols*CELL,rows*CELL)
-		rect.material=mat
-		rect.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		root.add_child(rect)
+	_add_water(root,water,cols,rows)
 	# Objetos: no nó de objetos da cena (ordenados com o jogador pela profundidade original).
 	var objs:=Node2D.new()
 	objs.name="Objetos_"+area
@@ -279,6 +273,24 @@ static func open_edges(solid: String,cols: int,rows: int) -> String:
 			if sx!=x or sy!=y:
 				out[y*cols+x]=solid.unicode_at(sy*cols+sx)
 	return out.get_string_from_ascii()
+
+func _add_water(parent: Node,water: String,cols: int,rows: int) -> void:
+	if not (water.contains("1") or water.contains("2") or water.contains("3") or water.contains("5") or water.contains("9")):
+		return
+	var img:=Image.create(cols,rows,false,Image.FORMAT_L8)
+	for y in rows:
+		for x in cols:
+			img.set_pixel(x,y,Color(minf(1.0,float(int(water[y*cols+x]))/2.0),0,0))
+	var mat:=ShaderMaterial.new()
+	mat.shader=_water_shader
+	mat.set_shader_parameter("mask",ImageTexture.create_from_image(img))
+	mat.set_shader_parameter("water",_water_texture)
+	mat.set_shader_parameter("size",Vector2(cols*CELL,rows*CELL))
+	var rect:=ColorRect.new()
+	rect.size=Vector2(cols*CELL,rows*CELL)
+	rect.material=mat
+	rect.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(rect)
 
 static func _casts_shadow(art: String) -> bool:
 	for word in ["tree","pine","cypress","willow","alder","oak","ipe","palm","birch","house","shed","station","ruin","tower","wall","mill","lighthouse"]:

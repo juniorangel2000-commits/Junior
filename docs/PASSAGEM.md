@@ -8,8 +8,8 @@
 
 - **Atualizado em:** 2026-11-27
 - **Por:** Claude Code
-- **Continuar a partir de:** `native/cpp-foundation` (V0.22).
-- **Última versão nativa:** V0.22. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
+- **Continuar a partir de:** `native/cpp-foundation` (V0.23).
+- **Última versão nativa:** V0.23. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
 - **Estado:** protótipo da Propriedade na Godot. Em C++: relógio, calendário, clima, luz, crescimento da horta, golpe nos recursos e uso/desgaste das ferramentas. Em GDScript: o resto (horta, mochila, coleta, fabricação, construção, casa, criação, pesca, máquinas, colmeia, pomar, culinária, vigor, qualidade). Histórico em `godot-teste/NATIVE.md`. Não lê os saves do jogo publicado.
 
 ## Feito nesta rodada (V0.14.3 → V0.19)
@@ -39,6 +39,10 @@ Pedidos do Junior nesta rodada: continuar o C++, mandar imagens, "ajuste tudo, d
 
 - História da Propriedade: Diário do primeiro colono (7 páginas, `scripts/diario.gd`), escolhas do Junior: primeira fazenda do vale, contada por páginas de diário. Ligada às Ruínas (Posto de Descanso e o sino das cheias) e aos ipês dos Campos.
 - Ideias para continuar a história (perguntar ao Junior): moradores comentando o Aurélio; o sino de verdade nas Ruínas; recompensa ao completar o diário.
+
+## V0.23
+
+- Propriedade igual à do jogo publicado (chão, serras, horta no cercado, trilha, lagoas), extraída do jogo rodando. Comparação lado a lado: idêntica no mapa geral. Detalhes em `godot-teste/NATIVE.md`.
 
 ## Em andamento e próximo passo exato
 
