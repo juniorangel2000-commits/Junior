@@ -2,8 +2,9 @@ extends SceneTree
 ## Mapa do vale inteiro (todos os cenários carregados), em blocos que depois são juntados.
 ## godot --path godot-teste --rendering-driver opengl3 --resolution 1600x900 --script res://ferramentas/mapa_vale.gd -- <pasta> --sem-save
 ## Grava <pasta>/bloco-<i>-<j>.png e <pasta>/mapa.json (área de cada bloco e posição dos cenários).
+## Com --so-propriedade: só a Propriedade, mais de perto (zoom 0,5), com as páginas do diário à mostra.
 const Vale=preload("res://scripts/vale.gd")
-const ZOOM:=0.25
+var ZOOM:=0.25
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -14,6 +15,9 @@ func _frames(n: int) -> void:
 
 func _run() -> void:
 	var out_dir:="user://mapa-vale"
+	var only_farm:="--so-propriedade" in OS.get_cmdline_user_args()
+	if only_farm:
+		ZOOM=0.5
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("--"):
 			out_dir=a
@@ -33,7 +37,11 @@ func _run() -> void:
 	# Carrega tudo e impede que o vale descarregue os cenários distantes.
 	vale.set_process(false)
 	var bounds:=Rect2(0,0,3072,2304)
-	for area in vale.get("available"):
+	if only_farm:
+		var diary: Node2D=farm_node.get("diary")
+		for m in diary.get("markers"):
+			m.visible=true
+	for area in ([] if only_farm else vale.get("available").keys()):
 		var r: Rect2=Vale.layout()[area]
 		vale.call("_load",area)
 		bounds=bounds.merge(r)
