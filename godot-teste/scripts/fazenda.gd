@@ -8,6 +8,8 @@ var ground: Node2D
 var crops: Node2D
 const Hud=preload("res://scripts/hud.gd")
 const Vale=preload("res://scripts/vale.gd")
+const Diary=preload("res://scripts/diario.gd")
+var diary: Node2D
 var vale: Node2D
 var hud: CanvasLayer
 var selected:=0
@@ -116,6 +118,8 @@ func _process(delta: float) -> void:
 		action_sprite.z_index=2
 		player.add_child(action_sprite)
 		resources.build(scene,farm,player.call("mundo_colisoes"))
+		diary=Diary.new()
+		diary.setup(scene,player,farm)
 		vale=Vale.new()
 		vale.name="Vale"
 		scene.add_child(vale)
@@ -127,6 +131,7 @@ func _process(delta: float) -> void:
 			_load()
 		resources.today=int(_clock()["day"])
 		resources.regrow_ipes(resources.today)
+		diary.refresh_markers()
 		resources.restore()
 		builder.setup(scene,player,farm)
 		home.setup(scene,player)
@@ -148,6 +153,9 @@ func _process(delta: float) -> void:
 			home.enter(loaded_home)
 		_rebuild()
 	_advance_action(delta)
+	if is_instance_valid(diary):
+		var clock:=_clock()
+		diary.update(delta,int(clock["day"]),bool(clock.get("rain",false)))
 	husbandry.update(delta,_clock())
 	fishing.update(delta)
 	machine_ui.update(delta,_clock())
@@ -218,6 +226,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					_save()
 			KEY_I:
 				_toggle_inventory()
+			KEY_J:
+				if is_instance_valid(diary):
+					diary.toggle()
 			KEY_B:
 				if not home.inside and not show_stock and not menu_open:
 					if husbandry.menu_open:
@@ -230,6 +241,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_R:
 				builder.rotation=(builder.rotation+1)%4
 			KEY_ESCAPE:
+				if is_instance_valid(diary) and diary.open:
+					diary.close()
 				husbandry.cancel()
 				if chest_open:
 					_close_chest()
@@ -250,6 +263,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_start_action(player.get_global_mouse_position(),event.shift_pressed)
 
 func _act(point: Vector2,restore: bool,item: String) -> void:
+	if is_instance_valid(diary) and builder.selected=="":
+		var page: String=diary.try_pick(point,player.global_position)
+		if page!="":
+			message=page
+			_save()
+			_refresh()
+			return
 	if builder.selected!="":
 		message=builder.place(builder.tile_at(point))
 		_refresh()
@@ -289,10 +309,14 @@ func _act(point: Vector2,restore: bool,item: String) -> void:
 	elif item=="wateringCan":
 		if _water_source(point):
 			message=farm.refill()
+			if is_instance_valid(diary) and message.begins_with("Regador"):
+				diary.flag("well")
 		else:
 			message=farm.water(tile)
 	elif item=="hand":
 		message=farm.harvest(tile)
+		if is_instance_valid(diary) and message.begins_with("Colheita"):
+			diary.flag("harvest")
 	else:
 		message="Ferramenta sem interação nesta etapa."
 	_rebuild()

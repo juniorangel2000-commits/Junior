@@ -12,6 +12,8 @@ var chest: Dictionary = {}
 var item_quality: Dictionary = {}
 var fish_records: Dictionary = {}
 var orchard: Dictionary = {}
+## Diário do primeiro colono (scripts/diario.gd): páginas achadas e marcos que liberam páginas.
+var diary: Dictionary = {}
 var tools: Dictionary = {}
 var ipes: Dictionary = {}
 const Tools=preload("res://scripts/ferramentas_estado.gd")
@@ -247,7 +249,7 @@ func stage(crop: Dictionary) -> int:
 	return 0 if growth<=0.0 else (4 if growth>=1.0 else (3 if growth>=2.0/3.0 else (2 if growth>=1.0/3.0 else 1)))
 
 func export_state() -> Dictionary:
-	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate()}
+	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true)}
 
 func import_state(data: Dictionary,today: int) -> bool:
 	var s=data.get("stock")
@@ -358,6 +360,21 @@ func import_state(data: Dictionary,today: int) -> bool:
 	for key in felled:
 		if not key is String or not felled[key] is int or felled[key]<1 or felled[key]>today:
 			return false
+	# Diário: campo opcional (saves antigos não têm).
+	var diary_data: Variant=data.get("diary",{})
+	if not diary_data is Dictionary:
+		return false
+	if not diary_data.is_empty():
+		var pages: Variant=diary_data.get("pages")
+		var flags: Variant=diary_data.get("flags")
+		if not pages is Array or not flags is Array or pages.size()>7 or flags.size()>8:
+			return false
+		for i in pages:
+			if not i is int or i<0 or i>6 or pages.count(i)>1:
+				return false
+		for f in flags:
+			if not f in ["well","harvest"]:
+				return false
 	var records: Variant=data.get("fish_records",{})
 	if not preload("res://scripts/pesca_estado.gd").valid_records(records,today):
 		return false
@@ -376,6 +393,7 @@ func import_state(data: Dictionary,today: int) -> bool:
 	orchard=picked.duplicate()
 	tools=tool_states.duplicate(true)
 	ipes=felled.duplicate()
+	diary=diary_data.duplicate(true)
 	resource_progress=resources.duplicate(true)
 	water_charges=charges
 	quickbar=slots.duplicate()

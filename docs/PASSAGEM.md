@@ -8,8 +8,8 @@
 
 - **Atualizado em:** 2026-11-27
 - **Por:** Claude Code
-- **Continuar a partir de:** `native/cpp-foundation` (V0.21).
-- **Última versão nativa:** V0.21. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
+- **Continuar a partir de:** `native/cpp-foundation` (V0.22).
+- **Última versão nativa:** V0.22. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
 - **Estado:** protótipo da Propriedade na Godot. Em C++: relógio, calendário, clima, luz, crescimento da horta, golpe nos recursos e uso/desgaste das ferramentas. Em GDScript: o resto (horta, mochila, coleta, fabricação, construção, casa, criação, pesca, máquinas, colmeia, pomar, culinária, vigor, qualidade). Histórico em `godot-teste/NATIVE.md`. Não lê os saves do jogo publicado.
 
 ## Feito nesta rodada (V0.14.3 → V0.19)
@@ -34,6 +34,11 @@ Pedidos do Junior nesta rodada: continuar o C++, mandar imagens, "ajuste tudo, d
 - Cachoeira do Lago de volta (serra + queda d'água animada) e peças da Vila que faltavam.
 - **Propriedade de volta ao mapa original** a pedido do Junior. Sem ipês e frutíferas na Propriedade agora: perguntar se ele quer algumas árvores nos cantos livres ou esperar a coleta nos Campos e no Pomar.
 - Mapa do vale: `ferramentas/mapa_vale.gd` (fotos em blocos; juntar com o script Python descrito em `NATIVE.md`).
+
+## V0.22
+
+- História da Propriedade: Diário do primeiro colono (7 páginas, `scripts/diario.gd`), escolhas do Junior: primeira fazenda do vale, contada por páginas de diário. Ligada às Ruínas (Posto de Descanso e o sino das cheias) e aos ipês dos Campos.
+- Ideias para continuar a história (perguntar ao Junior): moradores comentando o Aurélio; o sino de verdade nas Ruínas; recompensa ao completar o diário.
 
 ## Em andamento e próximo passo exato
 

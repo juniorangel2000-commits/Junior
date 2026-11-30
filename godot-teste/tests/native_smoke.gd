@@ -538,6 +538,28 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_VALE_SMOKE_OK %d" % imported)
+	# Diário do primeiro colono: páginas liberadas por condição, gravadas no save.
+	var diary_farm=load("res://scripts/fazenda_estado.gd").new()
+	var diary=load("res://scripts/diario.gd").new()
+	diary.farm=diary_farm
+	var ok_start: bool=diary.available(0) and diary.available(1) and not diary.available(2) and not diary.available(3) and not diary.available(5) and not diary.available(6)
+	diary.flag("well")
+	diary.flag("harvest")
+	diary.raining=true
+	var ok_flags: bool=diary.available(2) and diary.available(3) and diary.available(6)
+	diary_farm.diary["pages"]=[0,1,2,3]
+	var ok_four: bool=diary.available(5) and not diary.available(0)
+	var diary_clone=load("res://scripts/fazenda_estado.gd").new()
+	var saved: Dictionary=diary_farm.export_state()
+	var ok_save: bool=diary_clone.import_state(saved,1) and diary_clone.diary["pages"]==[0,1,2,3] and "well" in diary_clone.diary["flags"]
+	saved["diary"]={"pages":[9],"flags":[]}
+	var ok_reject: bool=not load("res://scripts/fazenda_estado.gd").new().import_state(saved,1)
+	diary.free()
+	if not (ok_start and ok_flags and ok_four and ok_save and ok_reject):
+		push_error("Diary rules failed: %s %s %s %s %s" % [ok_start,ok_flags,ok_four,ok_save,ok_reject])
+		quit(1)
+		return
+	print("NATIVE_DIARY_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")
