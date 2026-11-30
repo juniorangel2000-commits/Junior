@@ -78,9 +78,18 @@ vec4 cor(int id, vec2 p) {
 	vec4 c = amostra(id, espelhado((p + floor(sorteio(v1) * 192.0)) / 96.0)) * w.x
 		+ amostra(id, espelhado((p + floor(sorteio(v2) * 192.0)) / 96.0)) * w.y
 		+ amostra(id, espelhado((p + floor(sorteio(v3) * 192.0)) / 96.0)) * w.z;
-	// Variação de tom em manchas grandes: quebra a uniformidade sem mudar a paleta.
-	float tom = n(p, 700.0, vec2(0.13, 0.42));
-	c.rgb *= 0.92 + 0.16 * tom;
+	// Variação de tom em manchas grandes e médias: quebra a uniformidade sem mudar a paleta.
+	float tom = n(p, 700.0, vec2(0.13, 0.42)) * 0.6 + n(p, 230.0, vec2(0.83, 0.57)) * 0.4;
+	c.rgb *= 0.86 + 0.20 * tom;
+	// Vegetação menos berrante: tira um pouco do amarelo-limão e da saturação da grama,
+	// puxando para um verde mais natural, levemente frio nas manchas escuras.
+	if (id == 0 || id == 2 || id == 1 || id == 7) {
+		float luz = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+		c.rgb = mix(c.rgb, vec3(luz), id == 1 ? 0.10 : 0.22);
+		c.rgb *= vec3(0.96, 0.99, 0.95 + 0.06 * (1.0 - tom));
+		// Chão de mata: sombra, não um tapete escuro. Clareia para ficar perto da grama.
+		if (id == 1) c.rgb = c.rgb * 1.16 + vec3(0.012, 0.018, 0.0);
+	}
 	return c;
 }
 
@@ -111,8 +120,20 @@ void fragment() {
 	// p em pixels inteiros: mantém a pixel art nítida.
 	vec2 p = floor(UV * tamanho_mapa * bloco);
 	vec2 g = p / bloco - 0.5;
-	vec2 i = floor(g);
-	vec2 f = fract(g);
+	// Bordas orgânicas: o chão firme é lido num ponto deslocado por ruído em escala grande
+	// (até ~2,5 blocos), então as fronteiras grama/mata/caminho viram curvas em vez de
+	// retângulos e os caminhos retos ondulam. A água (e a colisão) usa o ponto real, g.
+	vec2 torto = vec2(n(p, 640.0, vec2(0.23, 0.61)), n(p, 640.0, vec2(0.71, 0.09))) - 0.5;
+	vec2 gt = g + torto * 5.0;
+	// Caminhos e areia são estreitos: curva grande vira serpentina. Lá a curva é bem menor.
+	int m_real = material_bloco(floor(g + 0.5));
+	int m_torto = material_bloco(floor(gt + 0.5));
+	if (m_real == 3 || m_real == 4 || m_real == 6 || m_torto == 3 || m_torto == 4 || m_torto == 6) gt = g + torto * 1.1;
+	// A horta (terra de plantio) é jogo: os canteiros precisam bater com o desenho. Onde o
+	// ponto real ou o deslocado é horta, usa o ponto real.
+	if (m_real == 5 || m_torto == 5) gt = g;
+	vec2 i = floor(gt);
+	vec2 f = fract(gt);
 	f = f * f * (3.0 - 2.0 * f);
 	int ids[4] = int[4](material_bloco(i), material_bloco(i + vec2(1.0, 0.0)), material_bloco(i + vec2(0.0, 1.0)), material_bloco(i + vec2(1.0, 1.0)));
 	float ws[4] = float[4]((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
@@ -152,7 +173,10 @@ void fragment() {
 	if (segundo > -9.0 && id_segundo != melhor) {
 		// Esmaecimento: na fronteira os dois materiais se misturam meio a meio e o vizinho vai
 		// sumindo aos poucos numa faixa larga (cerca de um bloco de cada lado).
-		float t = smoothstep(0.0, 0.55, margem);
+		// Grama com grama (campo, mata, musgo) se mistura numa faixa bem larga, como na natureza;
+		// com terra ou caminho, a faixa é mais curta para o caminho continuar legível.
+		float faixa = (vegetal(melhor) && vegetal(id_segundo)) ? 1.6 : 0.55;
+		float t = smoothstep(0.0, faixa, margem);
 		c = mix(cor(id_segundo, p), c, 0.5 + 0.5 * t);
 	}
 

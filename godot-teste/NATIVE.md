@@ -134,3 +134,10 @@ Pedido do Junior: "melhorar essa fazenda pra fazer parte da história do jogo". 
 - **Onde e quando:** I na porta de casa e II na casinha do cachorro desde o início; III no poço depois de encher o regador; IV na horta depois da primeira colheita; V no toco velho perto da saída oeste depois de derrubar 3 árvores; VI na cabeceira da ponte norte depois de achar 4 páginas; VII na trilha perto da ponte sul, só em dia de chuva.
 - **Jogo:** folha brilhando no chão, ordenada com o cenário; E ou clique pega e abre o diário na página; J abre e fecha; o diário mostra "???" nas páginas que faltam e dá a pista das condições.
 - **Save:** campo opcional `diary` = {pages, flags}; saves antigos começam sem páginas. Teste `NATIVE_DIARY_SMOKE_OK`; fotos em `ferramentas/fotos_diario.gd`.
+
+
+## V0.22.1 — Propriedade mais natural (mesmo mapa)
+Pedido do Junior: "bem feia e sem naturalidade". O mapa original continua (casa, rio, estradas, árvores e colisão nos mesmos lugares); mudou como o chão e as árvores são desenhados.
+- **Contorno das manchas** (`ferramentas/contorno_natural.py`): o chão de mata era um retângulo enorme; a pintura entre grama, campo e mata ganhou bordas curvas com recortes (campo de distância + ruído). Só a pintura: água, areia, caminhos, horta e objetos iguais. O script lê `dados/propriedade-v51.json` e grava `dados/propriedade.json`.
+- **Shader do chão:** as bordas são lidas num ponto deslocado por ruído grande (curvas suaves, sem degrau); caminhos e areia com deslocamento pequeno (sem virar serpentina); a horta não se desloca (canteiros batem com o jogo). Grama com grama esmaece numa faixa larga. Vegetação menos saturada e menos amarelo-limão; chão de mata mais claro (sombra, não tapete escuro); variação de tom em duas escalas.
+- **Árvores:** tamanho ±12% e tom de folha levemente diferentes por árvore (hash da posição, em `montar_propriedade.gd`).

@@ -60,6 +60,14 @@ func _init() -> void:
 		s.scale = Vector2(float(o["w"]) / tam.x, float(o["h"]) / tam.y)
 		s.offset = Vector2((0.5 - float(o["ox"])) * tam.x, (0.5 - float(o["oy"])) * tam.y)
 		s.position = Vector2(o["x"], o["y"]); s.flip_h = bool(o["flip"])
+		# Árvores menos "clonadas": tamanho e tom de folha variam um pouco, sempre iguais para a
+		# mesma posição (hash), sem mexer na base nem na colisão de forma perceptível.
+		if nome.begins_with("asset-tree-") or nome.begins_with("asset-pine-"):
+			var h := absi(hash(Vector2i(int(o["x"]), int(o["y"]))))
+			var k := 0.88 + float(h % 1000) / 1000.0 * 0.24
+			s.scale *= k
+			var tom := float((h / 1000) % 1000) / 1000.0
+			s.modulate = Color(0.94 + 0.08 * tom, 0.97 + 0.05 * (1.0 - tom), 0.92 + 0.06 * tom)
 		var camada := objetos
 		if float(o["depth"]) < float(o["y"]) - 40.0: camada = chao
 		elif float(o["depth"]) > float(o["y"]) + 40.0: camada = acima
