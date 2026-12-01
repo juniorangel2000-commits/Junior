@@ -150,3 +150,11 @@ Pedido do Junior: "melhor imitar a fazenda do jogo original". A Propriedade do G
 - **Horta:** canteiros iniciais como na V51, `START_PLOTS = (13,11) 6×5`, dentro do cercado; saves antigos guardam os canteiros que já têm. Os canteiros usam a arte da V51 (`arte/cultivos/canteiros.png`: 16 formatos × 4 variações, seco e molhado; mesmo cálculo de formato e variação de `farming-art.ts`).
 - Desfeito o que a V0.22.1 fazia na Propriedade (contorno, variação de árvores): agora vale o desenho do jogo. `contorno_natural.py` fica no projeto, sem uso.
 - Diário: página IV junto à cerca da horta nova; página V no toco perto da saída oeste.
+
+
+## V0.24 — sombras mais bonitas
+Pedido do Junior: "melhorar esse sistema de sombras". A projeção continua a mesma (silhueta real de cada sprite deitada no chão, oposta ao sol); mudou como ela é pintada.
+- **Máscara única** (`shaders/sombra_mascara.gdshader`, num SubViewport que acompanha a câmera): todas as silhuetas e as sombras de contato são somadas e limitadas a 1, então sombras cruzadas não escurecem em dobro (antes cada sprite era pintado por cima do outro).
+- **Composição** (`shaders/sombra_composicao.gdshader`, multiplica o chão): penumbra que cresce com a distância ao pé (nítida no tronco, macia na ponta); frestas de luz que se mexem devagar nas copas; cor da sombra que acompanha o sol (azulada de dia, arroxeada na hora dourada).
+- **Sombra de contato** (oclusão no pé): elipse macia sob árvores (só o tronco), construções, pedras e o personagem, presente até à noite e na chuva, mais leve.
+- O antigo `shaders/sombra_projetada.gdshader` ficou sem uso. F9 continua ligando e desligando as sombras. Fotos de conferência: `ferramentas/fotos_sombras.gd`.
