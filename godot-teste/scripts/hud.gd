@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Visual da V51 (moldura de madeira e papel); substitui o texto de depuração do canto.
 const Tema=preload("res://scripts/tema_ui.gd")
 const TOAST_SECONDS:=3.2
-const CONTROLS=[["WASD / setas","Andar"],["E ou clique","Usar o item na mão"],["Shift + E","Desfazer canteiro vazio, recolher construção"],["1 a 9","Escolher espaço da barra"],["Q","Trocar a semente do espaço"],["I","Mochila"],["J","Diário do primeiro colono"],["C","Fabricar e construir"],["B","Criação de animais"],["G","Comer o prato da mão"],["+ / −","Aproximar e afastar"],["F5","Salvar"],["F3 / F4","Diagnóstico e colisões"]]
+const CONTROLS=[["WASD / setas","Andar"],["E ou clique","Usar o item na mão"],["Shift + E","Desfazer canteiro vazio, recolher construção"],["1 a 9","Escolher espaço da barra"],["Q","Trocar a semente do espaço"],["I","Mochila"],["J","Diário do primeiro colono"],["N","Missões e conquistas"],["C","Fabricar e construir"],["B","Criação de animais"],["G","Comer o prato da mão"],["+ / −","Aproximar e afastar"],["F5","Salvar"],["F3 / F4","Diagnóstico e colisões"]]
 
 var _toast: PanelContainer
 var _toast_label: Label

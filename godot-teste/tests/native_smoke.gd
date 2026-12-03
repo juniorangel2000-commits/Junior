@@ -648,6 +648,40 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_SERVICES_SMOKE_OK")
+	# Missões (V51): todos os testes existem, primeira colheita dá conquista e abre o próximo
+	# capítulo e o paralelo "Anos no vale", registro só cresce e vai no save.
+	var Missions=load("res://scripts/missoes.gd")
+	var ms=Missions.new()
+	var ms_all:=true
+	var ms_count:=0
+	for ch in ms.chapters:
+		for m in ch["missions"]:
+			ms_count+=1
+			if not ms.tests.has(ch["id"]+"/"+m["id"]):
+				ms_all=false
+				push_error("Missão sem teste: %s/%s" % [ch["id"],m["id"]])
+	var ms_farm=load("res://scripts/fazenda_estado.gd").new()
+	var ms_none: bool=ms.track(ms_farm,1,"property").is_empty()
+	for e in ["plant","fill","water","harvest"]:
+		Missions.mark(ms_farm,e)
+	var ms_earned: Array=ms.track(ms_farm,3,"village")
+	var ms_views: Array=ms.views(ms_farm,3)
+	var ms_first: bool=ms_earned.size()==1 and ms_earned[0]["id"]=="primeira-colheita" and int(ms_farm.missions["achievements"]["primeira-colheita"])==3
+	var ms_open: bool=ms_views.size()==2 and ms_views[0]["chapter"]["id"]=="maos-a-obra" and ms_views[1]["chapter"]["id"]=="anos" and ms_views[1]["missions"][0]["progress"]==[3,29]
+	ms_farm.transact({},{"branch":1,"fiber":1,"stone":1})
+	ms.track(ms_farm,3,"property")
+	ms_farm.transact({"branch":1,"fiber":1,"stone":1},{})
+	var ms_kept: bool="maos-a-obra/collect" in ms_farm.missions["done"] and "village" in ms_farm.missions["areas"]
+	var ms_clone=load("res://scripts/fazenda_estado.gd").new()
+	var ms_save: bool=ms_clone.import_state(ms_farm.export_state(),3) and ms_clone.missions["achievements"].has("primeira-colheita")
+	var ms_old: Dictionary=ms_farm.export_state()
+	ms_old.erase("missions")
+	ms_save=ms_save and ms_clone.import_state(ms_old,3) and ms_clone.missions.is_empty()
+	if not (ms_all and ms_count==269 and ms_none and ms_first and ms_open and ms_kept and ms_save):
+		push_error("Missions failed: %s %d %s %s %s %s %s" % [ms_all,ms_count,ms_none,ms_first,ms_open,ms_kept,ms_save])
+		quit(1)
+		return
+	print("NATIVE_MISSIONS_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")

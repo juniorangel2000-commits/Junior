@@ -1,0 +1,1687 @@
+{
+"chapters": [
+{
+"id": "primeira-colheita",
+"title": "Primeira colheita",
+"achievement": "Mãos na terra",
+"description": "Plantou, regou e colheu pela primeira vez.",
+"after": [],
+"side": false,
+"missions": [
+{
+"id": "plant",
+"text": "Plantar uma semente da estação · E"
+},
+{
+"id": "can",
+"text": "Pegar o regador em casa"
+},
+{
+"id": "fill",
+"text": "Encher o regador no poço ou na água"
+},
+{
+"id": "water",
+"text": "Regar a plantinha · regador + E"
+},
+{
+"id": "harvest",
+"text": "Colher a primeira plantação · mãos vazias + E"
+}
+]
+},
+{
+"id": "maos-a-obra",
+"title": "Mãos à obra",
+"achievement": "Primeiro teto",
+"description": "Fez as ferramentas e a primeira construção.",
+"after": [
+"primeira-colheita"
+],
+"side": false,
+"missions": [
+{
+"id": "collect",
+"text": "Recolher galhos, fibras e pedras"
+},
+{
+"id": "tools",
+"text": "Fabricar machadinha, picareta e martelo"
+},
+{
+"id": "cut",
+"text": "Cortar uma árvore e minerar"
+},
+{
+"id": "planks",
+"text": "Transformar tronco em tábuas"
+},
+{
+"id": "bench",
+"text": "Colocar a bancada de trabalho"
+},
+{
+"id": "saw",
+"text": "Serrar tábuas na bancada"
+},
+{
+"id": "shelter",
+"text": "Concluir sua primeira construção da fazenda"
+}
+]
+},
+{
+"id": "terra-nova",
+"title": "Terra nova",
+"achievement": "Enxada afiada",
+"description": "Fez a primeira enxada e abriu canteiros novos.",
+"after": [
+"maos-a-obra"
+],
+"side": false,
+"missions": [
+{
+"id": "hoe",
+"text": "Fabricar uma enxada · C"
+},
+{
+"id": "prepare",
+"text": "Preparar um canteiro novo · enxada + E"
+},
+{
+"id": "plantNew",
+"text": "Plantar num canteiro que você abriu"
+},
+{
+"id": "prepare5",
+"text": "Preparar 5 canteiros novos"
+},
+{
+"id": "water5",
+"text": "Regar 5 plantas no mesmo dia"
+},
+{
+"id": "restore",
+"text": "Devolver um canteiro à grama · Shift + E"
+}
+]
+},
+{
+"id": "vizinhos",
+"title": "Bom dia, vizinhos",
+"achievement": "Rosto conhecido",
+"description": "Conheceu a vila e quem mora nela.",
+"after": [
+"terra-nova"
+],
+"side": false,
+"missions": [
+{
+"id": "village",
+"text": "Chegar à Vila, pela estrada a leste"
+},
+{
+"id": "meet3",
+"text": "Conversar com 3 moradores"
+},
+{
+"id": "seeds",
+"text": "Comprar uma semente nova com a Rosa"
+},
+{
+"id": "coins",
+"text": "Juntar 500 coroas"
+},
+{
+"id": "meet10",
+"text": "Conhecer os 10 moradores da vila"
+},
+{
+"id": "rumor",
+"text": "Ouvir os rumores na pousada da Helena"
+}
+]
+},
+{
+"id": "raizes",
+"title": "Raízes",
+"achievement": "Horta de verdade",
+"description": "A horta passou a dar de comer e a render.",
+"after": [
+"vizinhos"
+],
+"side": false,
+"missions": [
+{
+"id": "plants15",
+"text": "Ter 15 plantas na horta ao mesmo tempo"
+},
+{
+"id": "three",
+"text": "Colher nabo, alface e cenoura"
+},
+{
+"id": "fert",
+"text": "Aprender adubo com a Rosa ou comprar fertilizante"
+},
+{
+"id": "good",
+"text": "Colher algo de qualidade excelente"
+},
+{
+"id": "plants30",
+"text": "Ter 30 plantas na horta ao mesmo tempo"
+}
+]
+},
+{
+"id": "primeiro-anzol",
+"title": "Primeiro anzol",
+"achievement": "Linha na água",
+"description": "Aprendeu a pescar com o Damião.",
+"after": [
+"raizes"
+],
+"side": false,
+"missions": [
+{
+"id": "rod",
+"text": "Ganhar ou comprar uma vara de pesca"
+},
+{
+"id": "fish1",
+"text": "Registrar o primeiro peixe no diário · J"
+},
+{
+"id": "fish3",
+"text": "Registrar 3 espécies diferentes"
+},
+{
+"id": "lake",
+"text": "Pescar no Lago da Cachoeira"
+},
+{
+"id": "roast",
+"text": "Assar um peixe na fogueira"
+}
+]
+},
+{
+"id": "a-corda",
+"title": "A corda",
+"achievement": "Pastor do vale",
+"description": "Trouxe os primeiros animais para a fazenda.",
+"after": [
+"primeiro-anzol"
+],
+"side": false,
+"missions": [
+{
+"id": "cord",
+"text": "Trançar uma corda vegetal · C"
+},
+{
+"id": "first",
+"text": "Trazer um animal para a propriedade com a corda"
+},
+{
+"id": "coop",
+"text": "Concluir um galinheiro"
+},
+{
+"id": "hen",
+"text": "Ter uma galinha ou um pato morando no galinheiro"
+},
+{
+"id": "egg",
+"text": "Recolher um ovo"
+}
+]
+},
+{
+"id": "fogao",
+"title": "Fogão a lenha",
+"achievement": "Cheiro de comida",
+"description": "Começou a cozinhar em casa.",
+"after": [
+"a-corda"
+],
+"side": false,
+"missions": [
+{
+"id": "learn1",
+"text": "Aprender uma receita com a Helena"
+},
+{
+"id": "cook1",
+"text": "Cozinhar um prato"
+},
+{
+"id": "learn5",
+"text": "Conhecer 5 receitas"
+},
+{
+"id": "cook5",
+"text": "Cozinhar 5 pratos diferentes"
+}
+]
+},
+{
+"id": "vida-na-vila",
+"title": "Vida na vila",
+"achievement": "Parte da vila",
+"description": "Entrou no ritmo da vila.",
+"after": [
+"fogao"
+],
+"side": false,
+"missions": [
+{
+"id": "gift",
+"text": "Dar um presente a um morador"
+},
+{
+"id": "contract",
+"text": "Aceitar um contrato de colheita da Rosa"
+},
+{
+"id": "deliver",
+"text": "Entregar a colheita do contrato"
+},
+{
+"id": "board",
+"text": "Cumprir um pedido do quadro de pedidos"
+},
+{
+"id": "inn",
+"text": "Passar uma noite na pousada"
+},
+{
+"id": "dish",
+"text": "Vender o prato do dia à Helena"
+},
+{
+"id": "boards4",
+"text": "Cumprir pedidos do Tobias, da Amélia, da Helena e do Bento"
+}
+]
+},
+{
+"id": "curral",
+"title": "Curral e aprisco",
+"achievement": "Leite e lã",
+"description": "A criação cresceu para vacas, cabras e ovelhas.",
+"after": [
+"vida-na-vila"
+],
+"side": false,
+"missions": [
+{
+"id": "barn",
+"text": "Concluir um curral"
+},
+{
+"id": "cow",
+"text": "Ter uma vaca no curral"
+},
+{
+"id": "milk",
+"text": "Ordenhar a vaca · balde de ordenha"
+},
+{
+"id": "aprisco",
+"text": "Concluir um aprisco"
+},
+{
+"id": "goat",
+"text": "Ter uma cabra no aprisco"
+},
+{
+"id": "sheep",
+"text": "Ter uma ovelha no aprisco"
+},
+{
+"id": "wool",
+"text": "Tosquiar lã · tesoura de tosquia"
+}
+]
+},
+{
+"id": "explorador",
+"title": "Pelos caminhos do vale",
+"achievement": "Pés na estrada",
+"description": "Conheceu os cenários em volta da fazenda.",
+"after": [
+"curral"
+],
+"side": false,
+"missions": [
+{
+"id": "forest",
+"text": "Entrar na Floresta Antiga"
+},
+{
+"id": "fields",
+"text": "Chegar aos Campos Abertos"
+},
+{
+"id": "swamp",
+"text": "Atravessar até o Pântano"
+},
+{
+"id": "coast",
+"text": "Pisar na areia da Costa das Marés"
+},
+{
+"id": "orchard",
+"text": "Encontrar o Pomar Abandonado"
+},
+{
+"id": "city",
+"text": "Seguir pela Estrada da Cidade"
+},
+{
+"id": "all",
+"text": "Visitar os 8 cenários perto da fazenda"
+}
+]
+},
+{
+"id": "coletor",
+"title": "Coletor",
+"achievement": "Bolsos cheios",
+"description": "Recolheu o que o vale dá de graça.",
+"after": [
+"explorador"
+],
+"side": false,
+"missions": [
+{
+"id": "shell",
+"text": "Recolher uma concha na Costa"
+},
+{
+"id": "iris",
+"text": "Colher uma íris azul no Pântano"
+},
+{
+"id": "fruit",
+"text": "Colher uma fruta do Pomar"
+},
+{
+"id": "mushroom",
+"text": "Achar cogumelos"
+},
+{
+"id": "herb",
+"text": "Achar uma erva rara"
+},
+{
+"id": "sand",
+"text": "Recolher areia na praia"
+},
+{
+"id": "fruits3",
+"text": "Colher maçã, pera e laranja"
+},
+{
+"id": "grass",
+"text": "Cortar capim com a foice nos Campos"
+},
+{
+"id": "hardwood",
+"text": "Tirar madeira nobre de um ipê"
+},
+{
+"id": "tree",
+"text": "Plantar uma árvore (bolota ou semente de pinheiro)"
+},
+{
+"id": "campfire",
+"text": "Montar uma fogueira portátil no chão"
+}
+]
+},
+{
+"id": "cavalo",
+"title": "Cavalo selvagem",
+"achievement": "Crina ao vento",
+"description": "Ganhou a confiança do cavalo dos Campos.",
+"after": [
+"coletor"
+],
+"side": false,
+"missions": [
+{
+"id": "basket",
+"text": "Deixar uma cesta para o cavalo nos Campos Abertos"
+},
+{
+"id": "trust",
+"text": "Chegar a 4 de confiança"
+},
+{
+"id": "tame",
+"text": "Domar o cavalo e dar um nome a ele"
+},
+{
+"id": "ride",
+"text": "Montar no cavalo · V"
+},
+{
+"id": "stable",
+"text": "Concluir o estábulo"
+}
+]
+},
+{
+"id": "estacoes",
+"title": "Quatro estações",
+"achievement": "Roda do ano",
+"description": "Plantou e colheu em todas as estações.",
+"after": [
+"cavalo"
+],
+"side": false,
+"missions": [
+{
+"id": "spring",
+"text": "Colher uma planta de primavera"
+},
+{
+"id": "summer",
+"text": "Colher tomate, milho ou melancia no verão"
+},
+{
+"id": "autumn",
+"text": "Colher abóbora, batata-doce ou camomila no outono"
+},
+{
+"id": "winter",
+"text": "Colher couve ou repolho no inverno"
+},
+{
+"id": "melon",
+"text": "Colher uma melancia"
+},
+{
+"id": "plants50",
+"text": "Ter 50 plantas na horta ao mesmo tempo"
+}
+]
+},
+{
+"id": "bichos-felizes",
+"title": "Bichos felizes",
+"achievement": "Coração de fazendeiro",
+"description": "Cuidou dos animais até eles darem o melhor.",
+"after": [
+"estacoes"
+],
+"side": false,
+"missions": [
+{
+"id": "bond10",
+"text": "Chegar a amizade 10 com um animal"
+},
+{
+"id": "silo",
+"text": "Concluir um silo"
+},
+{
+"id": "hay",
+"text": "Ter palha na mochila"
+},
+{
+"id": "duck",
+"text": "Recolher um ovo de pata"
+},
+{
+"id": "pig",
+"text": "Ter um porco no chiqueiro"
+},
+{
+"id": "manure",
+"text": "Recolher esterco"
+},
+{
+"id": "bond25",
+"text": "Chegar a amizade 25 com um animal"
+}
+]
+},
+{
+"id": "oficina",
+"title": "Oficina caseira",
+"achievement": "Mãos de artesão",
+"description": "Transformou o que a fazenda produz.",
+"after": [
+"bichos-felizes"
+],
+"side": false,
+"missions": [
+{
+"id": "cheesePress",
+"text": "Montar uma queijeira"
+},
+{
+"id": "cheese",
+"text": "Fazer queijo"
+},
+{
+"id": "churn",
+"text": "Montar uma batedeira de manteiga"
+},
+{
+"id": "butter",
+"text": "Fazer manteiga"
+},
+{
+"id": "mill",
+"text": "Montar um moinho de pedra"
+},
+{
+"id": "flour",
+"text": "Moer farinha, fubá ou aveia"
+}
+]
+},
+{
+"id": "oficio",
+"title": "Ofícios da vila",
+"achievement": "Aprendiz de tudo",
+"description": "Aprendeu os ofícios que os moradores ensinam.",
+"after": [
+"oficina"
+],
+"side": false,
+"missions": [
+{
+"id": "tailor",
+"text": "Aprender costura com a Celina"
+},
+{
+"id": "outfit",
+"text": "Trocar de roupa com a Celina"
+},
+{
+"id": "boots",
+"text": "Fazer botas ou a mochila reforçada"
+},
+{
+"id": "medicine",
+"text": "Aprender os preparados da Amélia"
+},
+{
+"id": "infusion",
+"text": "Fazer ou encomendar uma infusão de cogumelos"
+},
+{
+"id": "scrap",
+"text": "Separar sucata com o Ícaro"
+},
+{
+"id": "repair",
+"text": "Mandar o Bento reparar uma ferramenta"
+},
+{
+"id": "basket",
+"text": "Preparar uma cesta de colheita com a Helena"
+}
+]
+},
+{
+"id": "diario-cheio",
+"title": "Diário cheio",
+"achievement": "Mestre do anzol",
+"description": "Encheu o diário de pesca.",
+"after": [
+"oficio"
+],
+"side": false,
+"missions": [
+{
+"id": "fish6",
+"text": "Registrar as 6 espécies do diário"
+},
+{
+"id": "rare",
+"text": "Pescar uma truta ou um dourado"
+},
+{
+"id": "task",
+"text": "Entregar o peixe raro ao Damião"
+},
+{
+"id": "rod1",
+"text": "Melhorar a vara para a vara reforçada"
+},
+{
+"id": "bait",
+"text": "Aprender as novas iscas"
+},
+{
+"id": "rod2",
+"text": "Chegar à vara equilibrada"
+},
+{
+"id": "order",
+"text": "Entregar a encomenda de pesca do dia"
+},
+{
+"id": "sell",
+"text": "Vender capturas registradas ao Damião"
+}
+]
+},
+{
+"id": "rede",
+"title": "Rede e marés",
+"achievement": "Gente do mar",
+"description": "Aprendeu os segredos da Costa.",
+"after": [
+"diario-cheio"
+],
+"side": false,
+"missions": [
+{
+"id": "net",
+"text": "Comprar a rede de pesca"
+},
+{
+"id": "crab",
+"text": "Pegar um caranguejo com a rede"
+},
+{
+"id": "stew",
+"text": "Fazer uma caranguejada"
+},
+{
+"id": "glass",
+"text": "Fundir vidro com o Bento"
+}
+]
+},
+{
+"id": "luz-no-escuro",
+"title": "Luz no escuro",
+"achievement": "Lampião aceso",
+"description": "Desceu pela primeira vez à Mina Antiga.",
+"after": [
+"rede"
+],
+"side": false,
+"missions": [
+{
+"id": "lantern",
+"text": "Ter uma lanterna"
+},
+{
+"id": "mine",
+"text": "Entrar na Mina Antiga"
+},
+{
+"id": "shard",
+"text": "Achar um fragmento de ferro"
+},
+{
+"id": "ingot",
+"text": "Fundir um lingote de ferro"
+},
+{
+"id": "quest",
+"text": "Concluir um pedido do diário da mina · L"
+},
+{
+"id": "bento",
+"text": "Ir à mina junto com o Bento"
+}
+]
+},
+{
+"id": "agua",
+"title": "Água que não acaba",
+"achievement": "Engenhoca",
+"description": "Pôs as invenções do Ícaro para trabalhar.",
+"after": [
+"luz-no-escuro"
+],
+"side": false,
+"missions": [
+{
+"id": "pump",
+"text": "Instalar um aspersor automático"
+},
+{
+"id": "lamp",
+"text": "Instalar uma luminária exterior"
+},
+{
+"id": "pump4",
+"text": "Ter 4 aspersores na propriedade"
+},
+{
+"id": "forge",
+"text": "Montar a forja própria"
+}
+]
+},
+{
+"id": "colmeia",
+"title": "Colmeia",
+"achievement": "Zumbido doce",
+"description": "Trouxe as abelhas para perto.",
+"after": [
+"agua"
+],
+"side": false,
+"missions": [
+{
+"id": "hive",
+"text": "Comprar uma colmeia vazia com o Augusto"
+},
+{
+"id": "place",
+"text": "Colocar a colmeia junto a um ipê nos Campos"
+},
+{
+"id": "swarm",
+"text": "Ter uma colmeia povoada"
+},
+{
+"id": "honey",
+"text": "Colher mel"
+},
+{
+"id": "wax",
+"text": "Recolher cera de abelha"
+},
+{
+"id": "candle",
+"text": "Fazer uma vela na prensa de cera"
+},
+{
+"id": "flowerHoney",
+"text": "Colher mel de margarida e mel de girassol"
+}
+]
+},
+{
+"id": "amizades",
+"title": "Amizades",
+"achievement": "Gente boa",
+"description": "Fez amigos na vila.",
+"after": [
+"colmeia"
+],
+"side": false,
+"missions": [
+{
+"id": "a20",
+"text": "Chegar a amizade 20 com um morador"
+},
+{
+"id": "a20x3",
+"text": "Amizade 20 com 3 moradores"
+},
+{
+"id": "story",
+"text": "Ouvir a primeira parte de uma história pessoal"
+},
+{
+"id": "a50",
+"text": "Chegar a amizade 50 com um morador"
+},
+{
+"id": "a20x6",
+"text": "Amizade 20 com 6 moradores"
+},
+{
+"id": "visit",
+"text": "Receber a visita de um morador na propriedade"
+},
+{
+"id": "outing",
+"text": "Encontrar um morador passeando e ganhar um presente"
+},
+{
+"id": "marina",
+"text": "Acolher a Marina na propriedade"
+},
+{
+"id": "rui",
+"text": "Acolher o Rui na propriedade"
+}
+]
+},
+{
+"id": "casinha",
+"title": "Casinha dos companheiros",
+"achievement": "Lar dos bichos",
+"description": "Arrumou a casinha para receber companheiros.",
+"after": [
+"amizades"
+],
+"side": false,
+"missions": [
+{
+"id": "base",
+"text": "Preparar a base da casinha"
+},
+{
+"id": "roof",
+"text": "Reparar a estrutura e o telhado"
+},
+{
+"id": "done",
+"text": "Terminar a casinha · camas e potes"
+},
+{
+"id": "wood",
+"text": "Encomendar as peças de madeira ao Tobias"
+},
+{
+"id": "cloth",
+"text": "Encomendar os tecidos à Celina"
+},
+{
+"id": "metal",
+"text": "Encomendar os fixadores ao Ícaro"
+}
+]
+},
+{
+"id": "primeira-expedicao",
+"title": "Primeira expedição",
+"achievement": "Volta para casa",
+"description": "Foi à cidade e voltou com um amigo.",
+"after": [
+"casinha"
+],
+"side": false,
+"missions": [
+{
+"id": "road",
+"text": "Chegar à placa da Estrada da Cidade"
+},
+{
+"id": "square",
+"text": "Sobreviver aos 15 minutos da Praça Central Abandonada"
+},
+{
+"id": "pet1",
+"text": "Resgatar um companheiro durante uma expedição"
+},
+{
+"id": "attr",
+"text": "Treinar um atributo do personagem"
+},
+{
+"id": "petAttr",
+"text": "Treinar um atributo do companheiro"
+},
+{
+"id": "walk",
+"text": "Passear com um companheiro que traga um achado"
+}
+]
+},
+{
+"id": "lar",
+"title": "Lar, doce lar",
+"achievement": "Casa de família",
+"description": "Ampliou a casa com o Tobias.",
+"after": [
+"primeira-expedicao"
+],
+"side": false,
+"missions": [
+{
+"id": "home1",
+"text": "Obra da casa: sala maior"
+},
+{
+"id": "furniture",
+"text": "Ter 10 móveis em casa"
+},
+{
+"id": "home2",
+"text": "Obra da casa: quarto"
+},
+{
+"id": "home3",
+"text": "Obra da casa: cozinha nova"
+},
+{
+"id": "style",
+"text": "Trocar o piso ou a parede da casa · H"
+}
+]
+},
+{
+"id": "ferro",
+"title": "Ferro",
+"achievement": "Forjado no ferro",
+"description": "Trocou as ferramentas de pedra pelas de ferro.",
+"after": [
+"lar"
+],
+"side": false,
+"missions": [
+{
+"id": "pick",
+"text": "Ter a picareta de ferro"
+},
+{
+"id": "axe",
+"text": "Ter a machadinha de ferro"
+},
+{
+"id": "hoe",
+"text": "Ter a enxada de ferro"
+},
+{
+"id": "sickle",
+"text": "Ter uma foice"
+},
+{
+"id": "gold",
+"text": "Achar um fragmento de ouro"
+},
+{
+"id": "quests3",
+"text": "Concluir 3 pedidos do diário da mina"
+},
+{
+"id": "shovel",
+"text": "Ter uma pá"
+}
+]
+},
+{
+"id": "artesao",
+"title": "Artesão",
+"achievement": "Fio a fio",
+"description": "Dominou as máquinas mais trabalhosas.",
+"after": [
+"ferro"
+],
+"side": false,
+"missions": [
+{
+"id": "wheel",
+"text": "Montar uma roca"
+},
+{
+"id": "yarn",
+"text": "Fiar um novelo"
+},
+{
+"id": "loom",
+"text": "Montar um tear"
+},
+{
+"id": "cloth",
+"text": "Tecer um tecido de lã"
+},
+{
+"id": "keg",
+"text": "Montar um barril de conservas"
+},
+{
+"id": "jam",
+"text": "Fazer geleia"
+},
+{
+"id": "oven",
+"text": "Montar um forno de barro"
+},
+{
+"id": "compost",
+"text": "Montar uma composteira"
+}
+]
+},
+{
+"id": "receitas",
+"title": "Receitas da Helena",
+"achievement": "Mão de cozinheira",
+"description": "Aprendeu quase tudo da cozinha da pousada.",
+"after": [
+"artesao"
+],
+"side": false,
+"missions": [
+{
+"id": "learn10",
+"text": "Conhecer 10 receitas"
+},
+{
+"id": "bread",
+"text": "Assar um pão caseiro"
+},
+{
+"id": "cook10",
+"text": "Cozinhar 10 pratos diferentes"
+},
+{
+"id": "pie",
+"text": "Fazer uma torta de morango ou de maçã"
+},
+{
+"id": "learn18",
+"text": "Conhecer 18 receitas"
+}
+]
+},
+{
+"id": "longe",
+"title": "Longe de casa",
+"achievement": "Andarilho",
+"description": "Chegou aos cantos mais distantes do vale.",
+"after": [
+"receitas"
+],
+"side": false,
+"missions": [
+{
+"id": "highland",
+"text": "Subir ao Platô da Nascente"
+},
+{
+"id": "ruins",
+"text": "Chegar às Ruínas"
+},
+{
+"id": "railway",
+"text": "Chegar à Estação Ferroviária"
+},
+{
+"id": "camp",
+"text": "Encontrar o Acampamento dos Sobreviventes"
+},
+{
+"id": "all",
+"text": "Visitar os 14 cenários do vale"
+}
+]
+},
+{
+"id": "ruinas",
+"title": "Segredos das Ruínas",
+"achievement": "Selo de bronze",
+"description": "Desvendou o mistério das Ruínas.",
+"after": [
+"longe"
+],
+"side": false,
+"missions": [
+{
+"id": "map",
+"text": "Encontrar o mapa das Ruínas"
+},
+{
+"id": "clues",
+"text": "Investigar 3 pistas"
+},
+{
+"id": "seal",
+"text": "Achar o selo de bronze no porão"
+},
+{
+"id": "nilo",
+"text": "Levar o selo ao Nilo"
+},
+{
+"id": "oldMap",
+"text": "Ter o mapa antigo"
+}
+]
+},
+{
+"id": "sobreviventes",
+"title": "Sobreviventes",
+"achievement": "Abrigo para todos",
+"description": "Acolheu os sobreviventes na vila.",
+"after": [
+"ruinas"
+],
+"side": false,
+"missions": [
+{
+"id": "recruit1",
+"text": "Recrutar um sobrevivente no acampamento"
+},
+{
+"id": "center1",
+"text": "Começar a reforma da casa comunitária"
+},
+{
+"id": "center3",
+"text": "Terminar a casa comunitária"
+},
+{
+"id": "recruit4",
+"text": "Ter 4 aliados morando na casa comunitária"
+},
+{
+"id": "recruit8",
+"text": "Ter 8 aliados morando na casa comunitária"
+},
+{
+"id": "rumor",
+"text": "Ouvir na pousada o rumor sobre o acampamento"
+},
+{
+"id": "sword",
+"text": "Fabricar uma espada para se defender"
+},
+{
+"id": "plan",
+"text": "Encomendar ao Tobias o projeto da base dos sobreviventes"
+}
+]
+},
+{
+"id": "hordas",
+"title": "Hordas da cidade",
+"achievement": "Rodada 50",
+"description": "Enfrentou as 50 rodadas do Estacionamento.",
+"after": [
+"sobreviventes"
+],
+"side": false,
+"missions": [
+{
+"id": "mall",
+"text": "Vencer as 50 rodadas do Estacionamento de Shopping"
+},
+{
+"id": "pet3",
+"text": "Ter 3 companheiros resgatados"
+},
+{
+"id": "square3",
+"text": "Sobreviver 3 vezes à Praça Central"
+},
+{
+"id": "attr10",
+"text": "Somar 10 pontos de atributo no personagem"
+},
+{
+"id": "petAttr5",
+"text": "Somar 5 pontos de atributo num companheiro"
+}
+]
+},
+{
+"id": "horta-farta",
+"title": "Horta farta",
+"achievement": "Celeiro cheio",
+"description": "Plantou de tudo o que o vale conhece.",
+"after": [
+"hordas"
+],
+"side": false,
+"missions": [
+{
+"id": "plants100",
+"text": "Ter 100 plantas na horta ao mesmo tempo"
+},
+{
+"id": "flowers",
+"text": "Colher margarida e girassol"
+},
+{
+"id": "cotton",
+"text": "Colher algodão"
+},
+{
+"id": "excellent5",
+"text": "Colher 5 plantas diferentes em qualidade excelente"
+},
+{
+"id": "all",
+"text": "Colher as 19 plantas da horta"
+}
+]
+},
+{
+"id": "ouro",
+"title": "Ouro",
+"achievement": "Brilho de ouro",
+"description": "Chegou às ferramentas de ouro.",
+"after": [
+"horta-farta"
+],
+"side": false,
+"missions": [
+{
+"id": "ingot",
+"text": "Fundir um lingote de ouro"
+},
+{
+"id": "pick",
+"text": "Ter a picareta de ouro"
+},
+{
+"id": "axe",
+"text": "Ter a machadinha de ouro"
+},
+{
+"id": "hoe",
+"text": "Ter a enxada de ouro"
+},
+{
+"id": "quests5",
+"text": "Concluir 5 pedidos do diário da mina"
+}
+]
+},
+{
+"id": "escondidas",
+"title": "Receitas escondidas",
+"achievement": "Caderno secreto",
+"description": "Achou as três receitas que ninguém ensina.",
+"after": [
+"ouro"
+],
+"side": false,
+"missions": [
+{
+"id": "miner",
+"text": "Aprender o caldo do mineiro, na Mina"
+},
+{
+"id": "survivor",
+"text": "Aprender o ensopado de peixe, com os sobreviventes"
+},
+{
+"id": "honeyCake",
+"text": "Aprender o bolo de mel, no mapa antigo"
+},
+{
+"id": "cook20",
+"text": "Cozinhar 20 pratos diferentes"
+}
+]
+},
+{
+"id": "fazenda-cheia",
+"title": "Fazenda cheia",
+"achievement": "Arca do vale",
+"description": "Encheu a fazenda de bichos bem cuidados.",
+"after": [
+"escondidas"
+],
+"side": false,
+"missions": [
+{
+"id": "animals10",
+"text": "Ter 10 animais na fazenda"
+},
+{
+"id": "kinds",
+"text": "Ter galinha, pato, vaca, cabra, ovelha e porco"
+},
+{
+"id": "bond25x3",
+"text": "Amizade 25 com 3 animais"
+},
+{
+"id": "animals20",
+"text": "Ter 20 animais na fazenda"
+}
+]
+},
+{
+"id": "historias",
+"title": "Histórias do vale",
+"achievement": "Ouvido atento",
+"description": "Ouviu a vida de cada morador.",
+"after": [
+"fazenda-cheia"
+],
+"side": false,
+"missions": [
+{
+"id": "one",
+"text": "Concluir uma história pessoal"
+},
+{
+"id": "three",
+"text": "Concluir 3 histórias pessoais"
+},
+{
+"id": "a80",
+"text": "Chegar a amizade 80 com um morador"
+},
+{
+"id": "six",
+"text": "Concluir 6 histórias pessoais"
+},
+{
+"id": "all",
+"text": "Concluir as histórias de todos os moradores"
+}
+]
+},
+{
+"id": "estufa",
+"title": "Estufa",
+"achievement": "Verão sem fim",
+"description": "Plantou fora de estação na estufa.",
+"after": [
+"historias"
+],
+"side": false,
+"missions": [
+{
+"id": "build",
+"text": "Obra grande: estufa"
+},
+{
+"id": "plant",
+"text": "Plantar na estufa"
+},
+{
+"id": "full",
+"text": "Encher os 24 canteiros da estufa"
+},
+{
+"id": "expand",
+"text": "Ampliar a estufa"
+},
+{
+"id": "full48",
+"text": "Encher os 48 canteiros da estufa"
+}
+]
+},
+{
+"id": "vale",
+"title": "O Vale se reergue",
+"achievement": "Mãos do Vale",
+"description": "Pagou as quatro obras do Vale.",
+"after": [
+"estufa"
+],
+"side": false,
+"missions": [
+{
+"id": "mill",
+"text": "Obra do Vale: moinho"
+},
+{
+"id": "bridge",
+"text": "Obra do Vale: ponte da Floresta da Cidade"
+},
+{
+"id": "lighthouse",
+"text": "Obra do Vale: farol da Costa"
+},
+{
+"id": "station",
+"text": "Obra do Vale: Estação"
+},
+{
+"id": "grind",
+"text": "Moer grãos no moinho da vila"
+},
+{
+"id": "train",
+"text": "Viajar no trem do Vale"
+},
+{
+"id": "night",
+"text": "Pescar na Costa à noite com o farol aceso"
+}
+]
+},
+{
+"id": "novos-vizinhos",
+"title": "Novos vizinhos",
+"achievement": "Vila crescida",
+"description": "Trouxe novos moradores para a vila.",
+"after": [
+"vale"
+],
+"side": false,
+"missions": [
+{
+"id": "lucia",
+"text": "Reformar a casa leste para a Lúcia"
+},
+{
+"id": "jonas",
+"text": "Reformar a casa sul para o Jonas"
+},
+{
+"id": "breed",
+"text": "Ter um animal de raça do Jonas"
+},
+{
+"id": "bakery",
+"text": "Vender ingredientes à Lúcia"
+},
+{
+"id": "bread",
+"text": "Comprar algo na padaria da Lúcia"
+}
+]
+},
+{
+"id": "metal-negro",
+"title": "Metal negro",
+"achievement": "Coração da montanha",
+"description": "Chegou ao fundo da mina e ao melhor metal do vale.",
+"after": [
+"novos-vizinhos"
+],
+"side": false,
+"missions": [
+{
+"id": "shard",
+"text": "Achar um fragmento de metal negro"
+},
+{
+"id": "ingot",
+"text": "Fundir um lingote de metal negro"
+},
+{
+"id": "tool",
+"text": "Ter uma ferramenta de metal negro"
+},
+{
+"id": "quests7",
+"text": "Concluir os 7 pedidos do diário da mina"
+},
+{
+"id": "pick",
+"text": "Ter a picareta de metal negro"
+}
+]
+},
+{
+"id": "veterano",
+"title": "Veterano das ruas",
+"achievement": "Lenda da cidade",
+"description": "Dominou as expedições e reuniu os companheiros mais raros.",
+"after": [
+"metal-negro"
+],
+"side": false,
+"missions": [
+{
+"id": "species",
+"text": "Ter 3 companheiros de espécies diferentes (a casinha abriga 3)"
+},
+{
+"id": "rare",
+"text": "Resgatar um companheiro de variação rara"
+},
+{
+"id": "mall3",
+"text": "Vencer 3 vezes o Estacionamento"
+},
+{
+"id": "square5",
+"text": "Sobreviver 5 vezes à Praça Central"
+},
+{
+"id": "attr30",
+"text": "Somar 30 pontos de atributo no personagem"
+},
+{
+"id": "petAttr15",
+"text": "Somar 15 pontos de atributo num companheiro"
+}
+]
+},
+{
+"id": "anos",
+"title": "Anos no vale",
+"achievement": "Raiz funda",
+"description": "Ficou no vale por três anos.",
+"after": [
+"primeira-colheita"
+],
+"side": true,
+"missions": [
+{
+"id": "season",
+"text": "Completar a primeira estação"
+},
+{
+"id": "year1",
+"text": "Completar o primeiro ano"
+},
+{
+"id": "year2",
+"text": "Completar o segundo ano"
+},
+{
+"id": "year3",
+"text": "Completar o terceiro ano"
+}
+]
+},
+{
+"id": "festas",
+"title": "Festas do vale",
+"achievement": "Alma da festa",
+"description": "Participou das quatro festas do ano.",
+"after": [
+"vizinhos"
+],
+"side": true,
+"missions": [
+{
+"id": "seeds",
+"text": "Concurso da Feira das Sementes · Primavera 14"
+},
+{
+"id": "beach",
+"text": "Concurso da Festa da Praia · Verão 14"
+},
+{
+"id": "harvest",
+"text": "Concurso da Festa da Colheita · Outono 21"
+},
+{
+"id": "lanterns",
+"text": "Troca de presentes da Noite das Lanternas · Inverno 21"
+}
+]
+},
+{
+"id": "economias",
+"title": "Economias",
+"achievement": "Cofre cheio",
+"description": "Juntou um bom dinheiro.",
+"after": [
+"vizinhos"
+],
+"side": true,
+"missions": [
+{
+"id": "c1k",
+"text": "Ter 1.000 coroas"
+},
+{
+"id": "c10k",
+"text": "Ter 10.000 coroas"
+},
+{
+"id": "c50k",
+"text": "Ter 50.000 coroas"
+},
+{
+"id": "c100k",
+"text": "Ter 100.000 coroas"
+}
+]
+},
+{
+"id": "vale-renasceu",
+"title": "O Vale Renasceu",
+"achievement": "O Vale Renasceu",
+"description": "Fez tudo o que o vale tinha para oferecer.",
+"after": [
+"primeira-colheita",
+"maos-a-obra",
+"terra-nova",
+"vizinhos",
+"raizes",
+"primeiro-anzol",
+"a-corda",
+"fogao",
+"vida-na-vila",
+"curral",
+"explorador",
+"coletor",
+"cavalo",
+"estacoes",
+"bichos-felizes",
+"oficina",
+"oficio",
+"diario-cheio",
+"rede",
+"luz-no-escuro",
+"agua",
+"colmeia",
+"amizades",
+"casinha",
+"primeira-expedicao",
+"lar",
+"ferro",
+"artesao",
+"receitas",
+"longe",
+"ruinas",
+"sobreviventes",
+"hordas",
+"horta-farta",
+"ouro",
+"escondidas",
+"fazenda-cheia",
+"historias",
+"estufa",
+"vale",
+"novos-vizinhos",
+"metal-negro",
+"veterano",
+"anos",
+"festas",
+"economias"
+],
+"side": false,
+"missions": [
+{
+"id": "all",
+"text": "Ganhar todas as outras conquistas"
+}
+]
+}
+]
+}

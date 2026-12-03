@@ -10,6 +10,10 @@ const Hud=preload("res://scripts/hud.gd")
 const Vale=preload("res://scripts/vale.gd")
 const Diary=preload("res://scripts/diario.gd")
 const People=preload("res://scripts/moradores.gd")
+const Missions=preload("res://scripts/missoes.gd")
+const MissionsUI=preload("res://scripts/missoes_ui.gd")
+var missions
+var missions_ui
 var people: Node2D
 var diary: Node2D
 var vale: Node2D
@@ -132,6 +136,10 @@ func _process(delta: float) -> void:
 		people.setup(scene,player,farm,vale)
 		people.icon_for=Callable(inventory_ui,"icon_for")
 		people.connect("message",func(m): if m=="save": _save())
+		missions=Missions.new()
+		missions_ui=MissionsUI.new()
+		add_child(missions_ui)
+		missions_ui.setup(missions,farm,player)
 		initialized=true
 		if _saves_enabled():
 			_load()
@@ -172,6 +180,7 @@ func _process(delta: float) -> void:
 	last_food_update+=delta
 	if last_food_update>=0.5:
 		last_food_update=0.0
+		_track_missions()
 		_refresh()
 	if not home.inside and builder.selected!="":
 		builder.update_preview(player.get_global_mouse_position())
@@ -185,6 +194,16 @@ func _process(delta: float) -> void:
 	if elapsed>=30.0:
 		elapsed=0.0
 		_save()
+
+## Missões (como a V51, reavaliadas no máximo duas vezes por segundo).
+func _track_missions() -> void:
+	if missions==null:
+		return
+	var day: int=int(_clock()["day"])
+	var earned: Array=missions.track(farm,day,"property" if home.inside else vale.current)
+	missions_ui.refresh(day)
+	for ch in earned:
+		missions_ui.celebrate(ch)
 
 func _clock() -> Dictionary:
 	return get_node("/root/MundoSimulacao").call("snapshot")
@@ -241,6 +260,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_J:
 				if is_instance_valid(diary):
 					diary.toggle()
+			KEY_N:
+				if missions_ui!=null:
+					missions_ui.toggle()
 			KEY_B:
 				if not home.inside and not show_stock and not menu_open:
 					if husbandry.menu_open:
@@ -320,19 +342,29 @@ func _act(point: Vector2,restore: bool,item: String) -> void:
 			message="Solo indisponível."
 		else:
 			message=farm.prepare(tile,restore)
+			if message=="Solo restaurado.":
+				Missions.mark(farm,"restore-soil")
 	elif farm.crop_for_seed(item)!="":
 		message=farm.plant(tile,farm.crop_for_seed(item),int(_clock()["day"]))
+		if message.ends_with(" plantado."):
+			Missions.mark(farm,"plant")
 	elif item=="wateringCan":
 		if _water_source(point):
 			message=farm.refill()
-			if is_instance_valid(diary) and message.begins_with("Regador"):
-				diary.flag("well")
+			if message.begins_with("Regador"):
+				Missions.mark(farm,"fill")
+				if is_instance_valid(diary):
+					diary.flag("well")
 		else:
 			message=farm.water(tile)
+			if message=="Terra regada.":
+				Missions.mark(farm,"water")
 	elif item=="hand":
 		message=farm.harvest(tile)
-		if is_instance_valid(diary) and message.begins_with("Colheita"):
-			diary.flag("harvest")
+		if message.begins_with("Colheita"):
+			Missions.mark(farm,"harvest")
+			if is_instance_valid(diary):
+				diary.flag("harvest")
 	else:
 		message="Ferramenta sem interação nesta etapa."
 	_rebuild()

@@ -1,5 +1,5 @@
-# After Rain Native V0.27 — Windows x64
-Extraia o ZIP interno e execute After-Rain-Native-V0.27.exe, mantendo PCK e DLL nas posições originais. Build debug experimental; não lê os saves do jogo publicado.
+# After Rain Native V0.28 — Windows x64
+Extraia o ZIP interno e execute After-Rain-Native-V0.28.exe, mantendo PCK e DLL nas posições originais. Build debug experimental; não lê os saves do jogo publicado.
 
 **F1 mostra todos os controles.** Principais: WASD/setas andam; E ou clique usa o item da mão; 1–9 escolhem o espaço da barra; I abre a mochila; C fabrica e constrói (e melhora/repara ferramentas na bancada de trabalho); B abre a criação; G come o prato da mão; F5 salva. Atalhos de teste: F3 diagnóstico, F4 colisões, F6 +1 hora, F7 próximo dia, F8 horários de luz, F9 sombras.
 
@@ -10,3 +10,4 @@ V0.22: a história da Propriedade. Ela foi a primeira fazenda do vale. O diário
 V0.25: os 10 moradores da Vila. Eles trabalham na frente das lojas, almoçam na praça, passeiam na folga e somem à noite (em casa ou na pousada). Chegue perto e aperte E para conversar: responda (uma vez por dia), dê um presente (um por dia) e siga a história de cada um. A amizade sobe e traz presentes aos níveis 8, 15 e 25.
 V0.26: coroas e lojas. Você começa com 100 C (aparece ao lado do vigor). Na conversa com um morador em horário de trabalho, "Loja" abre Comprar e Vender com os preços do jogo publicado; produtos bons e excelentes valem mais.
 V0.27: serviços. Na conversa, "Serviços" mostra o que cada morador faz por você: o Bento funde lingotes e melhora ferramentas por encomenda, a Helena hospeda, ensina receitas e compra o prato do dia, o Ícaro separa sucata, a Rosa oferece contrato de colheita, e cada um ensina os projetos das máquinas. Há também o quadro de pedidos de Tobias, Helena, Amélia e Bento.
+V0.28: missões e conquistas, as mesmas 47 do jogo publicado. N abre o painel (canto superior esquerdo) com o capítulo atual e os paralelos; a aba Conquistas mostra as medalhas. Missões que dependem de partes que ainda não vieram para o nativo aparecem como "em breve no nativo".

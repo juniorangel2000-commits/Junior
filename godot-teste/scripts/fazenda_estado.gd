@@ -22,6 +22,8 @@ var recipes: Array = []
 ## Serviços (scripts/servicos.gd): contrato da Rosa, encomendas do Bento, sucata do Ícaro,
 ## quadro de pedidos (morador -> ciclo concluído), prato do dia vendido e aulas de pesca.
 var contract: Dictionary = {}
+## Registro das missões e conquistas (scripts/missoes.gd).
+var missions: Dictionary = {}
 var orders: Array = []
 var order_seq: int = 0
 var scrap_job: Dictionary = {}
@@ -304,7 +306,7 @@ static func valid_services(v: Variant,today: int) -> bool:
 	return int(v.get("fishing_skill",0))<=2
 
 func export_state() -> Dictionary:
-	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill}}
+	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill},"missions":missions.duplicate(true)}
 
 func import_state(data: Dictionary,today: int) -> bool:
 	var s=data.get("stock")
@@ -450,6 +452,9 @@ func import_state(data: Dictionary,today: int) -> bool:
 			return false
 	if not coins_data is int or coins_data<0 or coins_data>999999999 or not recipes_data is Array or recipes_data.size()>200:
 		return false
+	var mlog: Variant=data.get("missions",{})
+	if not preload("res://scripts/missoes.gd").valid(mlog):
+		return false
 	var serv: Variant=data.get("services",{})
 	if not valid_services(serv,today):
 		return false
@@ -476,6 +481,7 @@ func import_state(data: Dictionary,today: int) -> bool:
 	stories=stories_data.duplicate()
 	coins=coins_data
 	recipes=recipes_data.duplicate()
+	missions=mlog.duplicate(true)
 	contract=serv.get("contract",{}).duplicate()
 	orders=serv.get("orders",[]).duplicate(true)
 	order_seq=int(serv.get("order_seq",0))

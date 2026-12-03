@@ -580,6 +580,7 @@ func service(id: String,sid: String) -> String:
 	var sim: Node=get_node_or_null("/root/MundoSimulacao")
 	var msg: String=services.run(farm,sid,id,day,minute,sim)
 	if msg!="":
+		preload("res://scripts/missoes.gd").mark(farm,"service:"+("request-"+id if sid=="request" else sid))
 		message.emit("save")
 	return msg if msg!="" else "✗ "+services.last_error
 
@@ -638,6 +639,7 @@ func _trade(id: String,item: String,qty: int) -> void:
 	_shop_qty.erase(_shop_side+":"+item)
 	_open_shop(id,_shop_side,str(r["message"]))
 	if r["ok"]:
+		preload("res://scripts/missoes.gd").mark(farm,"shop:%s:%s" % [_shop_side,item])
 		message.emit("save")
 
 # ---------- utilidades ----------

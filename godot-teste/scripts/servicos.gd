@@ -95,6 +95,7 @@ func offers(farm,npc: String,day: int,minute: float) -> Array:
 		"augusto":
 			out.append(["buy-empty-hive","Colmeia vazia","120 Coroas. Coloque nos Campos Abertos, junto a um ipê: a cada 5 dias um enxame pode ocupá-la."])
 		"helena":
+			out.append(["inn-rumor","Ouvir os rumores","Conheça pistas sobre a floresta e o acampamento de sobreviventes."])
 			out.append(["inn-rest","Hospedar até as 08:00","40 Coroas. Recupera todo o vigor e avança até a manhã seguinte."])
 			var dish: String=dish_of_day(day)
 			out.append(["dish-of-day","Prato do dia: "+_n(dish),"A Helena paga o dobro por 1 unidade do prato do dia, uma vez por dia."])
@@ -313,6 +314,8 @@ func run(farm,id: String,npc: String,day: int,minute: float,sim: Node=null) -> S
 		"buy-empty-hive":
 			if not _pay(farm,120,{},{"emptyHive":1}): return ""
 			return "Você comprou uma colmeia vazia."
+		"inn-rumor":
+			return "Helena conta, baixinho: na Floresta Antiga há uma clareira com um lago escondido, e gente que fugiu da cidade montou um acampamento de sobreviventes a noroeste, depois da floresta."
 		"inn-rest":
 			if not _pay(farm,40): return ""
 			farm.nutrition.restore()

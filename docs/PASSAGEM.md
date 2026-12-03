@@ -8,25 +8,26 @@
 
 - **Atualizado em:** 2026-12-03
 - **Por:** Claude Code
-- **Continuar a partir de:** `native/cpp-foundation` (V0.27).
-- **Última versão nativa:** V0.27. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
+- **Continuar a partir de:** `native/cpp-foundation` (V0.28).
+- **Última versão nativa:** V0.28. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
 - **Estado:** a Propriedade e os 12 cenários do vale na Godot, com os 10 moradores da Vila, lojas e serviços. Em C++: relógio, calendário, clima, luz, crescimento da horta, golpe nos recursos e desgaste das ferramentas. Em GDScript: o resto. Histórico em `godot-teste/NATIVE.md`. Não lê os saves do jogo publicado.
 
-## Feito nesta rodada (V0.24 → V0.27)
+## Feito nesta rodada (V0.24 → V0.28)
 
 Pedido do Junior: "vamos fazer tudo" — deixar o nativo igual ao jogo publicado, por etapas:
-1. moradores ✅ (V0.25); 2. coroas, lojas e serviços ✅ (V0.26, V0.27); 3. missões e conquistas; 4. coleta e animais nos outros cenários, corda e cavalo; 5. interiores, mina, festivais, obras, trem, título e som.
+1. moradores ✅ (V0.25); 2. coroas, lojas e serviços ✅ (V0.26, V0.27); 3. missões e conquistas ✅ (V0.28); 4. coleta e animais nos outros cenários, corda e cavalo; 5. interiores, mina, festivais, obras, trem, título e som.
 
 - **V0.24:** sombras numa máscara única (sem escurecer em dobro), penumbra, frestas nas copas, cor pela hora.
 - **V0.25:** os 10 moradores (`scripts/moradores.gd`, dados em `dados/moradores.json` exportados por `ferramentas/exportar_moradores/`).
 - **V0.26:** coroas e lojas (`scripts/loja.gd`).
-- **V0.27:** serviços dos moradores (`scripts/servicos.gd`), projetos das máquinas e receitas da Helena aprendidos na Vila, encomendas do Bento, quadro de pedidos. Detalhes em `godot-teste/NATIVE.md`.
+- **V0.27:** serviços dos moradores (`scripts/servicos.gd`), projetos das máquinas e receitas da Helena aprendidos na Vila, encomendas do Bento, quadro de pedidos.
+- **V0.28:** missões e conquistas (`scripts/missoes.gd`, `scripts/missoes_ui.gd`, `dados/missoes.json`), tecla N. Detalhes em `godot-teste/NATIVE.md`.
 
 ## Em andamento e próximo passo exato
 
-1. Conferir o CI de Windows da V0.27 (marcador novo `NATIVE_SERVICES_SMOKE_OK`).
-2. Etapa 3: missões e conquistas. Fonte: `src/data/missions.ts` (46 capítulos) e o sistema de conquistas da V51 na `main`. Exportar os dados como em `ferramentas/exportar_moradores/` (esbuild nos módulos TS → JSON) e criar `scripts/missoes.gd` com painel próprio e save opcional.
-3. Depois: etapas 4 e 5.
+1. Conferir o CI de Windows da V0.27 e V0.28 (marcadores novos `NATIVE_SERVICES_SMOKE_OK` e `NATIVE_MISSIONS_SMOKE_OK`).
+2. Etapa 4: coleta e animais nos outros cenários (conchas e areia na Costa, íris no Pântano, frutas no Pomar, cogumelos e ervas na Floresta, capim e ipês nos Campos), corda para trazer animais, cavalo selvagem (cesta, confiança, nome, montar com V). Ao fazer cada parte, tirar a missão correspondente de `UNAVAILABLE` em `scripts/missoes.gd`.
+3. Depois: etapa 5.
 
 ## Como testar aqui (Linux, sem Windows)
 
@@ -63,6 +64,6 @@ A Godot 4.4 para Linux sai de `https://github.com/godotengine/godot/releases/dow
 
 ## Testes
 
-- Linux x64, Godot 4.4, extensão C++ carregada: todos os marcadores do CI (incluindo `NATIVE_PEOPLE_SMOKE_OK`, `NATIVE_SHOP_SMOKE_OK` e `NATIVE_SERVICES_SMOKE_OK`) e `NATIVE_EXPORT_SMOKE_OK`: TESTES NATIVOS OK.
+- Linux x64, Godot 4.4, extensão C++ carregada: todos os marcadores do CI (incluindo `NATIVE_PEOPLE_SMOKE_OK`, `NATIVE_SHOP_SMOKE_OK`, `NATIVE_SERVICES_SMOKE_OK` e `NATIVE_MISSIONS_SMOKE_OK`) e `NATIVE_EXPORT_SMOKE_OK`: TESTES NATIVOS OK.
 - Sorteio da sucata conferido contra o código da V51 (mesmos resultados para os mesmos dias).
 - Este branch não altera o jogo em Phaser.

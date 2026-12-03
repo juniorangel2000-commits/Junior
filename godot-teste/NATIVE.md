@@ -183,3 +183,12 @@ Pedido do Junior: "melhorar esse sistema de sombras". A projeção continua a me
 - Quadro de pedidos: Tobias 20 madeiras → 90 C (3 dias), Helena 10 nabos → 100 C (3 dias), Amélia 12 ervas → 80 C (4 dias), Bento 15 sucatas → 120 C (4 dias).
 - Save: campo opcional `services` (contrato, encomendas, sucata, pedidos, prato do dia, aulas de pesca); saves antigos carregam. Teste `NATIVE_SERVICES_SMOKE_OK`.
 - Ainda não: serviços que dependem de sistemas que faltam (obras, mina, sobreviventes, trem, Lúcia/Jonas, moinho da Vila, registro do Damião). A técnica de pesca fica salva, mas a pesca ainda não usa.
+
+
+## V0.28 — missões e conquistas (etapa 3)
+- `dados/missoes.json`: os 47 capítulos e 269 missões da V51 (`src/data/missions.ts`), exportados por `ferramentas/exportar_missoes/` (textos, conquista, ordem, paralelos).
+- `scripts/missoes.gd`: o registro da V51 (`mission-checks.ts`/`missions.ts`): cenários visitados, itens que já passaram pela mochila, itens excelentes, maior saldo, eventos (`plant`, `water`, `fill`, `harvest`, `restore-soil`, `shop:buy:<item>`, `service:<id>`), missões cumpridas e conquistas com o dia. Só cresce. Cada missão tem seu teste com o mesmo id da V51; as que dependem de sistemas que ainda faltam (mina, expedições, festas, obras, cavalo, estufa, Ruínas, sobreviventes...) aparecem com "em breve no nativo".
+- Trilha principal: cada capítulo abre quando o anterior termina; "Anos no vale", "Festas" e "Economias" correm em paralelo; "O Vale Renasceu" fecha tudo.
+- `scripts/missoes_ui.gd`: painel no canto superior esquerdo (N), abas Missões e Conquistas, redesenho só quando muda (2×/s). Conquista: aviso dourado com a medalha e efeito no personagem (anel, luz, estrelas e medalha subindo), como `achievement-fx.ts`.
+- Helena ganhou "Ouvir os rumores" (V51: `inn-rumor`).
+- Save: campo opcional `missions`; saves antigos carregam e recebem na hora as conquistas do que já tinham. Teste `NATIVE_MISSIONS_SMOKE_OK` (inclui conferir que as 269 missões têm teste). Fotos: `ferramentas/fotos_missoes.gd`.
