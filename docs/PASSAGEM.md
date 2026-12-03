@@ -8,14 +8,14 @@
 
 - **Atualizado em:** 2026-12-03
 - **Por:** Claude Code
-- **Continuar a partir de:** `native/cpp-foundation` (V0.30).
-- **Última versão nativa:** V0.30. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
+- **Continuar a partir de:** `native/cpp-foundation` (V0.31).
+- **Última versão nativa:** V0.31. Não há tag nem Release: o executável sai como artefato do workflow `After Rain Native - Windows x64` (`.github/workflows/native-windows.yml`), que roda a cada push neste branch que mexa em `godot-teste/`.
 - **Estado:** a Propriedade e os 12 cenários do vale na Godot, com os 10 moradores da Vila, lojas e serviços. Em C++: relógio, calendário, clima, luz, crescimento da horta, golpe nos recursos e desgaste das ferramentas. Em GDScript: o resto. Histórico em `godot-teste/NATIVE.md`. Não lê os saves do jogo publicado.
 
-## Feito nesta rodada (V0.24 → V0.30)
+## Feito nesta rodada (V0.24 → V0.31)
 
 Pedido do Junior: "vamos fazer tudo" — deixar o nativo igual ao jogo publicado, por etapas:
-1. moradores ✅ (V0.25); 2. coroas, lojas e serviços ✅ (V0.26, V0.27); 3. missões e conquistas ✅ (V0.28); 4. coleta ✅ e animais com corda ✅ (V0.29), cavalo ✅ (V0.30), colmeia no ipê e plantio de árvores; 5. interiores, mina, festivais, obras, trem, título e som.
+1. moradores ✅ (V0.25); 2. coroas, lojas e serviços ✅ (V0.26, V0.27); 3. missões e conquistas ✅ (V0.28); 4. coleta ✅ e animais com corda ✅ (V0.29), cavalo ✅ (V0.30), colmeia no ipê e plantio de árvores ✅ (V0.31); 5. interiores, mina, festivais, obras, trem, título e som.
 
 - **V0.24:** sombras numa máscara única (sem escurecer em dobro), penumbra, frestas nas copas, cor pela hora.
 - **V0.25:** os 10 moradores (`scripts/moradores.gd`, dados em `dados/moradores.json` exportados por `ferramentas/exportar_moradores/`).
@@ -24,12 +24,13 @@ Pedido do Junior: "vamos fazer tudo" — deixar o nativo igual ao jogo publicado
 - **V0.28:** missões e conquistas (`scripts/missoes.gd`, `scripts/missoes_ui.gd`, `dados/missoes.json`), tecla N. Detalhes em `godot-teste/NATIVE.md`.
 - **V0.29:** coleta nos cenários do vale (`scripts/recursos_mundo.gd`, `dados/coleta.json`), foice e pá, animais soltos e corda (`scripts/animais_vale.gd`). Saves ganham `forage` e `wild` (opcionais).
 - **V0.30:** cavalo dos Campos (`scripts/cavalo.gd`): cesta, confiança, nome, corda até o estábulo, montaria com V. Save ganha `horse` (opcional).
+- **V0.31:** colmeias nos ipês (`scripts/colmeias_ipe.gd`) e árvores plantadas (`scripts/arvores.gd`). Saves ganham `bees` e `trees` (opcionais).
 
 ## Em andamento e próximo passo exato
 
-1. Conferir o CI de Windows da V0.28 e V0.29 (marcadores novos `NATIVE_FORAGE_SMOKE_OK`, `NATIVE_WILD_SMOKE_OK` e `NATIVE_HORSE_SMOKE_OK`).
-2. Etapa 4, partes que faltam: coelhos dos Campos, colmeia vazia perto dos ipês (enxame a cada 5 dias) e plantio de árvores (`oakSeed`/`pineSeed`, `tree-growth.ts`). Tirar de `UNAVAILABLE` em `scripts/missoes.gd` as missões que ficarem possíveis (`coletor/tree`).
-3. Depois: etapa 5.
+1. Conferir o CI de Windows da V0.28 a V0.31 (marcadores novos `NATIVE_FORAGE_SMOKE_OK`, `NATIVE_WILD_SMOKE_OK`, `NATIVE_HORSE_SMOKE_OK`, `NATIVE_HIVES_TREES_SMOKE_OK`).
+2. Etapa 4 está feita (falta só o coelho dos Campos, que na V51 é decorativo).
+3. Etapa 5, nesta ordem: mina (lanterna, minérios, diário da mina, expedição do Bento); pesca completa (6 espécies, peixe raro, rede e caranguejo, aulas do Damião); interiores das casas da Vila; festas (4); obras (ampliação da casa, móveis, estufa, obras do vale, casas da Lúcia e do Jonas); trem e estação; mistério das Ruínas; acampamento e sobreviventes; expedições à cidade e pets; visitas e passeios dos moradores; roupas da Celina; lâmpada e bomba; vidro; tela de título, música e sons; nado. Ao fazer cada parte, tirar de `UNAVAILABLE` em `scripts/missoes.gd` as missões que ficarem possíveis.
 
 ## Como testar aqui (Linux, sem Windows)
 

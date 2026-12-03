@@ -210,3 +210,9 @@ Pedido do Junior: "melhorar esse sistema de sombras". A projeção continua a me
 - Montaria (V): perto do cavalo no estábulo; o desenho do cavaleiro sentado da V51 (8 direções) sobre o cavalo, subindo e descendo com o lombo (`dados/cavalo.json`, de `horse-rider-lift.json`); 1,9× mais rápido. Ao entrar em casa você desce e ele volta ao estábulo.
 - Missões do capítulo "Cavalo selvagem" agora contam (`cesta`, confiança 4, domar, montar).
 - Save: campo opcional `horse` (validado como na V51; montado só com o cavalo na propriedade). Teste `NATIVE_HORSE_SMOKE_OK`. Fotos: `ferramentas/fotos_cavalo.gd`.
+
+## V0.31 — colmeia no ipê e árvores plantadas (etapa 4, parte 4)
+- `scripts/colmeias_ipe.gd` (V51 `beekeeping.ts`): a colmeia vazia do Augusto vai a até 2 passos de um ipê em pé dos Campos (uma por ipê, até 6). A cada 5 dias, 40% de chance de enxame, com o mesmo sorteio da V51 (teste compara). Mão + E recolhe: com enxame vira colmeia povoada (abelhas voando em volta); vazia volta para a mochila. A receita provisória de colmeia povoada na bancada saiu.
+- `scripts/arvores.gd` (V51 `tree-growth.ts`): bolota ou semente de pinheiro na Propriedade ou no Bosque; broto, muda (1 dia), jovem (3) e adulta (7), com a arte de `tree-stages-refined.png` da V51 (`arte/arvores/`). Muda nova sai com 1 golpe e devolve a semente; adulta dá 2 toras, 3 galhos e 1 semente e vira toco.
+- Missões "Colocar a colmeia junto a um ipê" e "Plantar uma árvore" passam a contar.
+- Save: campos opcionais `bees` e `trees`, validados. Teste `NATIVE_HIVES_TREES_SMOKE_OK`. Fotos: `ferramentas/fotos_colmeia_arvores.gd`.

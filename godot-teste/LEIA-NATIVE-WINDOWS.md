@@ -1,5 +1,5 @@
-# After Rain Native V0.30 — Windows x64
-Extraia o ZIP interno e execute After-Rain-Native-V0.30.exe, mantendo PCK e DLL nas posições originais. Build debug experimental; não lê os saves do jogo publicado.
+# After Rain Native V0.31 — Windows x64
+Extraia o ZIP interno e execute After-Rain-Native-V0.31.exe, mantendo PCK e DLL nas posições originais. Build debug experimental; não lê os saves do jogo publicado.
 
 **F1 mostra todos os controles.** Principais: WASD/setas andam; E ou clique usa o item da mão; 1–9 escolhem o espaço da barra; I abre a mochila; C fabrica e constrói (e melhora/repara ferramentas na bancada de trabalho); B abre a criação; G come o prato da mão; F5 salva. Atalhos de teste: F3 diagnóstico, F4 colisões, F6 +1 hora, F7 próximo dia, F8 horários de luz, F9 sombras.
 
@@ -15,3 +15,5 @@ V0.28: missões e conquistas, as mesmas 47 do jogo publicado. N abre o painel (c
 V0.29: coleta nos outros cenários (conchas e areia na Costa, íris no Pântano, frutas do Pomar na estação, capim alto com a foice e ipês nos Campos, ervas, cogumelos e minério no Bosque) e animais soltos no vale: com uma corda, mão + E prende o animal e ele segue você até o abrigo certo na propriedade.
 
 V0.30: cavalo selvagem dos Campos. Deixe uma cesta de colheita no chão e afaste-se; sete dias seguidos e ele confia em você. Dê um nome, leve-o com corda ao estábulo e monte com V.
+
+V0.31: colmeia vazia junto aos ipês dos Campos (a cada 5 dias um enxame pode ocupá-la) e plantio de árvores com bolota ou semente de pinheiro, que crescem em sete dias.

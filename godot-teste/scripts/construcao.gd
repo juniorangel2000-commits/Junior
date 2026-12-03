@@ -12,7 +12,6 @@ const RECIPES={
 "composter":{"name":"Composteira","cost":{"board":6,"peg":4,"stone":6,"nails":4},"out":{"composter":1},"station":"workbench","tool":"hammer","seconds":3},
 "stoneMill":{"name":"Moinho de pedra","cost":{"stone":20,"ironIngot":2,"board":6,"metalPart":1,"gear":2},"out":{"stoneMill":1},"station":"workbench","tool":"hammer","seconds":3},
 "forge":{"name":"Forja própria","cost":{"stone":15,"wood":8,"scrap":6},"out":{"forge":1},"station":"workbench"},
-"beehive":{"name":"Colmeia povoada (provisória)","cost":{"board":6,"peg":4,"fiber":6},"out":{"beehive":1},"station":"workbench","tool":"hammer","seconds":3},
 "native-fishing-rod":{"name":"Vara de bambu (provisória)","cost":{"branch":3,"cord":1},"out":{"fishingRod":1}},
 "native-bait":{"name":"Iscas (preparo provisório)","cost":{"fiber":2,"herb":1},"out":{"bait":3}},
 "milkPail":{"name":"Balde de ordenha","cost":{"board":4,"ironShard":2},"out":{"milkPail":1},"station":"workbench","tool":"hammer","seconds":2.0},

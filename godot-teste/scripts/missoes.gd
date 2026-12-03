@@ -125,7 +125,7 @@ func planted_on_new_bed() -> bool:
 	return false
 
 ## Missões que o nativo ainda não tem como cumprir.
-const UNAVAILABLE:=["oficio/outfit","diario-cheio/fish6","diario-cheio/rare","diario-cheio/task","diario-cheio/rod1","diario-cheio/bait","diario-cheio/rod2","diario-cheio/order","diario-cheio/sell","rede/crab","rede/stew","rede/glass","luz-no-escuro/mine","luz-no-escuro/quest","luz-no-escuro/bento","agua/pump","agua/lamp","agua/pump4","colmeia/flowerHoney","amizades/visit","amizades/outing","amizades/marina","amizades/rui","casinha/base","casinha/roof","casinha/done","primeira-expedicao/square","primeira-expedicao/pet1","primeira-expedicao/attr","primeira-expedicao/petAttr","primeira-expedicao/walk","lar/home1","lar/furniture","lar/home2","lar/home3","lar/style","ferro/quests3","longe/all","ruinas/map","ruinas/clues","ruinas/seal","ruinas/nilo","ruinas/oldMap","sobreviventes/recruit1","sobreviventes/center1","sobreviventes/center3","sobreviventes/recruit4","sobreviventes/recruit8","sobreviventes/plan","hordas/mall","hordas/pet3","hordas/square3","hordas/attr10","hordas/petAttr5","ouro/quests5","escondidas/miner","escondidas/survivor","escondidas/honeyCake","estufa/build","estufa/plant","estufa/full","estufa/expand","estufa/full48","vale/mill","vale/bridge","vale/lighthouse","vale/station","vale/grind","vale/train","vale/night","novos-vizinhos/lucia","novos-vizinhos/jonas","novos-vizinhos/breed","novos-vizinhos/bakery","novos-vizinhos/bread","metal-negro/quests7","veterano/species","veterano/rare","veterano/mall3","veterano/square5","veterano/attr30","veterano/petAttr15","festas/seeds","festas/beach","festas/harvest","festas/lanterns","coletor/tree"]
+const UNAVAILABLE:=["oficio/outfit","diario-cheio/fish6","diario-cheio/rare","diario-cheio/task","diario-cheio/rod1","diario-cheio/bait","diario-cheio/rod2","diario-cheio/order","diario-cheio/sell","rede/crab","rede/stew","rede/glass","luz-no-escuro/mine","luz-no-escuro/quest","luz-no-escuro/bento","agua/pump","agua/lamp","agua/pump4","colmeia/flowerHoney","amizades/visit","amizades/outing","amizades/marina","amizades/rui","casinha/base","casinha/roof","casinha/done","primeira-expedicao/square","primeira-expedicao/pet1","primeira-expedicao/attr","primeira-expedicao/petAttr","primeira-expedicao/walk","lar/home1","lar/furniture","lar/home2","lar/home3","lar/style","ferro/quests3","longe/all","ruinas/map","ruinas/clues","ruinas/seal","ruinas/nilo","ruinas/oldMap","sobreviventes/recruit1","sobreviventes/center1","sobreviventes/center3","sobreviventes/recruit4","sobreviventes/recruit8","sobreviventes/plan","hordas/mall","hordas/pet3","hordas/square3","hordas/attr10","hordas/petAttr5","ouro/quests5","escondidas/miner","escondidas/survivor","escondidas/honeyCake","estufa/build","estufa/plant","estufa/full","estufa/expand","estufa/full48","vale/mill","vale/bridge","vale/lighthouse","vale/station","vale/grind","vale/train","vale/night","novos-vizinhos/lucia","novos-vizinhos/jonas","novos-vizinhos/breed","novos-vizinhos/bakery","novos-vizinhos/bread","metal-negro/quests7","veterano/species","veterano/rare","veterano/mall3","veterano/square5","veterano/attr30","veterano/petAttr15","festas/seeds","festas/beach","festas/harvest","festas/lanterns"]
 
 static func _t(d: Dictionary,key: String,fn: Callable) -> void:
 	d[key]=fn
@@ -206,7 +206,7 @@ static func _build_tests() -> Dictionary:
 	_t(d,"coletor/fruits3",func(c): return c.count(["apple","pear","orange"].filter(func(i): return c.seen(i)).size(),3))
 	_t(d,"coletor/grass",func(c): return c.seen("freshGrass"))
 	_t(d,"coletor/hardwood",func(c): return c.seen("hardwood"))
-	_t(d,"coletor/tree",func(c): return false)
+	_t(d,"coletor/tree",func(c): return int(c.f.trees.get("seq",0))>0)
 	_t(d,"coletor/campfire",func(c): return c.machine("campfire"))
 	_t(d,"cavalo/basket",func(c): return int(c.f.horse.get("trust",0))>0 or bool(c.f.horse.get("tamed",false)))
 	_t(d,"cavalo/trust",func(c): return true if bool(c.f.horse.get("tamed",false)) else c.count(int(c.f.horse.get("trust",0)),4))
@@ -258,7 +258,7 @@ static func _build_tests() -> Dictionary:
 	_t(d,"agua/pump4",func(c): return c.count(0,4))
 	_t(d,"agua/forge",func(c): return c.machine("forge") or c.seen("forge"))
 	_t(d,"colmeia/hive",func(c): return c.seen_any(["emptyHive","beehive"]))
-	_t(d,"colmeia/place",func(c): return c.seen("beehive"))
+	_t(d,"colmeia/place",func(c): return not c.f.bees.get("traps",[]).is_empty() or c.seen("beehive"))
 	_t(d,"colmeia/swarm",func(c): return c.seen("beehive"))
 	_t(d,"colmeia/honey",func(c): return c.seen_any(["honey","daisyHoney","sunflowerHoney"]))
 	_t(d,"colmeia/wax",func(c): return c.seen("beeswax"))

@@ -832,6 +832,35 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_HORSE_SMOKE_OK")
+	# Colmeias nos ipês (V51 beekeeping.ts: mesmo sorteio de enxame) e árvores plantadas (tree-growth.ts).
+	var HivesScript=load("res://scripts/colmeias_ipe.gd")
+	var bee_same: bool=HivesScript.swarm_day({"id":1,"ipe":"ipe-0","x":1240,"y":470,"day":3},200)==13 and HivesScript.swarm_day({"id":2,"ipe":"ipe-1","x":1700,"y":745,"day":10},200)==15 and HivesScript.swarm_day({"id":7,"ipe":"ipe-3","x":790,"y":1400,"day":41},200)==51 and HivesScript.swarm_day({"id":1,"ipe":"ipe-0","x":1240,"y":470,"day":3},12)==0
+	var TreesScript=load("res://scripts/arvores.gd")
+	var tree_row:={"id":"growth-1","x":20,"y":30,"species":"oak","planted":1440.0,"phase":"growing","hits":0}
+	var tree_stages: bool=TreesScript.stage(tree_row,1440.0)==0 and TreesScript.stage(tree_row,2880.0)==1 and TreesScript.stage(tree_row,1440.0*4)==2 and TreesScript.stage(tree_row,1440.0*8)==3
+	var bt=load("res://scripts/fazenda_estado.gd").new()
+	bt.bees={"next_id":2,"traps":[{"id":1,"ipe":"ipe-0","x":1240,"y":470,"day":3}]}
+	bt.trees={"seq":1,"list":[tree_row]}
+	var btc=load("res://scripts/fazenda_estado.gd").new()
+	var bt_save: bool=btc.import_state(bt.export_state(),20) and btc.bees["traps"].size()==1 and btc.trees["list"][0]["species"]=="oak"
+	var bt_old: Dictionary=bt.export_state()
+	bt_old.erase("bees")
+	bt_old.erase("trees")
+	bt_save=bt_save and btc.import_state(bt_old,20) and btc.bees.is_empty() and btc.trees.is_empty()
+	bt_old["bees"]={"next_id":3,"traps":[{"id":1,"ipe":"ipe-0","x":1,"y":1,"day":3},{"id":2,"ipe":"ipe-0","x":1,"y":1,"day":3}]}
+	bt_save=bt_save and not btc.import_state(bt_old,20)
+	bt_old.erase("bees")
+	bt_old["trees"]={"seq":1,"list":[tree_row,tree_row]}
+	bt_save=bt_save and not btc.import_state(bt_old,20)
+	var bt_missions=load("res://scripts/missoes.gd").new()
+	bt_missions.f=bt
+	bt_missions.log=load("res://scripts/missoes.gd").new_log()
+	var bt_mission: bool=bt_missions.tests["coletor/tree"].call(bt_missions) and bt_missions.tests["colmeia/place"].call(bt_missions)
+	if not (bee_same and tree_stages and bt_save and bt_mission):
+		push_error("Hives/trees failed: %s %s %s %s" % [bee_same,tree_stages,bt_save,bt_mission])
+		quit(1)
+		return
+	print("NATIVE_HIVES_TREES_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")

@@ -51,6 +51,10 @@ const Wild=preload("res://scripts/animais_vale.gd")
 var wild: Node2D
 const Horse=preload("res://scripts/cavalo.gd")
 var horse_ctl: Node2D
+const Hives=preload("res://scripts/colmeias_ipe.gd")
+var hives: Node2D
+const Trees=preload("res://scripts/arvores.gd")
+var trees: Node2D
 const Fishing=preload("res://scripts/pesca.gd")
 var fishing: Node2D
 const MachinesUI=preload("res://scripts/maquinas.gd")
@@ -138,6 +142,10 @@ func _process(delta: float) -> void:
 		wild.connect("message",func(m):
 			message=m
 			_refresh())
+		hives=Hives.new()
+		scene.add_child(hives)
+		trees=Trees.new()
+		scene.add_child(trees)
 		horse_ctl=Horse.new()
 		horse_ctl.name="Cavalo"
 		scene.add_child(horse_ctl)
@@ -147,13 +155,17 @@ func _process(delta: float) -> void:
 		vale.connect("area_loaded",func(area,objs):
 			resources.register_area(area,objs)
 			wild.area_loaded(area,objs)
-			horse_ctl.area_loaded(area,objs))
+			horse_ctl.area_loaded(area,objs)
+			hives.area_loaded(area,objs))
 		vale.connect("area_unloaded",func(area):
 			resources.unregister_area(area)
 			wild.area_unloaded(area)
-			horse_ctl.area_unloaded(area))
+			horse_ctl.area_unloaded(area)
+			hives.area_unloaded(area))
 		wild.setup(farm,player,vale,null)
 		horse_ctl.setup(farm,player,vale,wild)
+		hives.setup(farm,player,vale)
+		trees.setup(farm,player,vale,player.call("mundo_colisoes"),scene.get_node("Terreno"),scene.get_node("Objetos"))
 		scene.add_child(vale)
 		vale.setup(scene,player)
 		player.call("mundo_colisoes").set("vale",vale)
@@ -177,6 +189,10 @@ func _process(delta: float) -> void:
 		if is_instance_valid(vale) and vale.loaded.has("openFields"):
 			horse_ctl.area_loaded("openFields",vale.loaded["openFields"]["objects"])
 		horse_ctl.restore()
+		hives.new_day(resources.today)
+		var clock0: Dictionary=_clock()
+		trees.now=float(int(clock0["day"])-1)*1440.0+float(clock0["minute"])
+		trees.refresh()
 		diary.refresh_markers()
 		resources.restore()
 		builder.setup(scene,player,farm)
@@ -211,6 +227,8 @@ func _process(delta: float) -> void:
 	husbandry.update(delta,_clock())
 	wild.update(delta)
 	horse_ctl.update(delta)
+	var tclock: Dictionary=_clock()
+	trees.update(delta,float(int(tclock["day"])-1)*1440.0+float(tclock["minute"]))
 	if home.inside and bool(farm.horse.get("riding",false)):
 		horse_ctl.dismount()
 		message="Você desceu para entrar. O cavalo voltou para o estábulo."
@@ -257,6 +275,7 @@ func _day_changed(day: int,_rain: bool) -> void:
 	resources.refresh_all()
 	wild.new_day(day)
 	horse_ctl.new_day(day)
+	hives.new_day(day)
 	if initialized:
 		_rebuild()
 		_save()
@@ -365,6 +384,21 @@ func _act(point: Vector2,restore: bool,item: String) -> void:
 		message=builder.place(builder.tile_at(point))
 		_refresh()
 		return
+	if item in ["oakSeed","pineSeed"]:
+		message=trees.plant(item,point)
+		_refresh()
+		return
+	if item=="emptyHive":
+		hives.today=int(_clock()["day"])
+		message=hives.place(point)
+		_refresh()
+		return
+	if item=="hatchet":
+		var grown: Dictionary=trees.target(point)
+		if not grown.is_empty():
+			message=trees.hit(grown,item)
+			_refresh()
+			return
 	if item=="harvestBasket":
 		resources.today=int(_clock()["day"])
 		horse_ctl.today=resources.today
@@ -372,6 +406,11 @@ func _act(point: Vector2,restore: bool,item: String) -> void:
 		_refresh()
 		return
 	if item=="hand":
+		var hive_message: String=hives.interact(point)
+		if hive_message!="":
+			message=hive_message
+			_refresh()
+			return
 		var horse_message: String=horse_ctl.interact(point)
 		if horse_message!="" or horse_ctl.dialog_open():
 			message=horse_message
