@@ -560,6 +560,32 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_DIARY_SMOKE_OK")
+	# Moradores (V51): rotina, presentes e amizade, gravados no save.
+	var people_farm=load("res://scripts/fazenda_estado.gd").new()
+	var people=load("res://scripts/moradores.gd").new()
+	people.data=JSON.parse_string(FileAccess.get_file_as_string("res://dados/moradores.json"))
+	people.farm=people_farm
+	# Rosa: folga no dia da estação %7==0 (dia 7); almoço 12:40–13:30; fecha às 18h.
+	var pp_routine: bool=people.place("rosa",2,600.0,false)=="work" and people.place("rosa",2,770.0,false)=="plaza" and people.place("rosa",2,770.0,true)=="inn" and people.place("rosa",2,1200.0,false) in ["home","inn"] and people.place("rosa",7,600.0,false)=="stroll" and people.place("helena",7,1300.0,false)=="work"
+	people.day=3
+	people_farm.transact({},{"sunflower":1,"manure":1})
+	var pp_rel: Dictionary=people.rel("rosa")
+	pp_rel["giftDay"]=-1
+	var t_loved: String=people.taste("rosa","sunflower")
+	people_farm.transact({"sunflower":1},{})
+	people._add_affinity("rosa",int(people.data["gift_affinity"][t_loved]))
+	var pp_gift: bool=t_loved=="loved" and people.affinity("rosa")==4 and people.level_label(4)=="À vontade"
+	people._add_affinity("rosa",5)
+	var pp_rewards: Array=people._claim_rewards("rosa")
+	var pp_reward: bool=pp_rewards.size()==1 and int(people.rel("rosa")["rewards"])==1
+	var social_clone=load("res://scripts/fazenda_estado.gd").new()
+	var pp_save: bool=social_clone.import_state(people_farm.export_state(),3) and int(social_clone.social["rosa"]["affinity"])==9 and social_clone.coins==100
+	people.free()
+	if not (pp_routine and pp_gift and pp_reward and pp_save):
+		push_error("Village people rules failed: %s %s %s %s" % [pp_routine,pp_gift,pp_reward,pp_save])
+		quit(1)
+		return
+	print("NATIVE_PEOPLE_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")

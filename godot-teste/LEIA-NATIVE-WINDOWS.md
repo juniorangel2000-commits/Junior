@@ -1,5 +1,5 @@
-# After Rain Native V0.24 — Windows x64
-Extraia o ZIP interno e execute After-Rain-Native-V0.24.exe, mantendo PCK e DLL nas posições originais. Build debug experimental; não lê os saves do jogo publicado.
+# After Rain Native V0.25 — Windows x64
+Extraia o ZIP interno e execute After-Rain-Native-V0.25.exe, mantendo PCK e DLL nas posições originais. Build debug experimental; não lê os saves do jogo publicado.
 
 **F1 mostra todos os controles.** Principais: WASD/setas andam; E ou clique usa o item da mão; 1–9 escolhem o espaço da barra; I abre a mochila; C fabrica e constrói (e melhora/repara ferramentas na bancada de trabalho); B abre a criação; G come o prato da mão; F5 salva. Atalhos de teste: F3 diagnóstico, F4 colisões, F6 +1 hora, F7 próximo dia, F8 horários de luz, F9 sombras.
 
@@ -7,3 +7,4 @@ O que há na Propriedade: casa no centro da margem oeste, horta, pomar (maçã n
 
 V0.20: o vale inteiro. Saia da Propriedade a pé pelas estradas (oeste: Floresta Antiga; leste: Vila; sul: Campos Abertos; norte: Lago da Cachoeira) e siga para os outros cenários: Estrada da Cidade, Ruínas, Estação, Pomar, Costa, Acampamento, Pântano e Platô. Cada cenário carrega quando você se aproxima. Por enquanto são só para explorar: moradores, lojas, animais e coleta fora da Propriedade ainda não vieram.
 V0.22: a história da Propriedade. Ela foi a primeira fazenda do vale. O diário do primeiro colono, Aurélio Matos, se espalhou pela fazenda na Grande Chuva: procure folhas de papel brilhando no chão e pegue com E. J abre o diário. Algumas páginas só aparecem depois de encher o regador no poço, colher pela primeira vez ou derrubar três árvores, e a última só em dia de chuva.
+V0.25: os 10 moradores da Vila. Eles trabalham na frente das lojas, almoçam na praça, passeiam na folga e somem à noite (em casa ou na pousada). Chegue perto e aperte E para conversar: responda (uma vez por dia), dê um presente (um por dia) e siga a história de cada um. A amizade sobe e traz presentes aos níveis 8, 15 e 25.

@@ -1,0 +1,11 @@
+import {VILLAGE_NPCS} from '/home/user/v51/src/data/village';
+import {NPC_CONVERSATIONS} from '/home/user/v51/src/data/npc-conversations';
+import {NPC_TASTES,GIFT_AFFINITY,FRIENDSHIP_LEVELS,FRIENDSHIP_REWARD_LEVELS,FRIENDSHIP_REWARDS,NOT_GIFTABLE} from '/home/user/v51/src/data/npc-gifts';
+import {NPC_STORIES,STORY_AFFINITY} from '/home/user/v51/src/data/npc-stories';
+import {NPC_ANSWERS,ANSWER_AFFINITY} from '/home/user/v51/src/data/npc-answers';
+import {MERCHANT_LUNCHES} from '/home/user/v51/src/data/merchant-lunches';
+import {REST_WEEKDAY,INN_GUESTS,INN_EVENING,STROLL} from '/home/user/v51/src/data/village-schedule';
+import {MERCHANT_DAILY_PLAN} from '/home/user/v51/src/systems/merchant-routine';
+import {MERCHANTS} from '/home/user/v51/src/data/village-commerce';
+import {ITEM_NAMES} from '/home/user/v51/src/data/items';
+console.log(JSON.stringify({VILLAGE_NPCS,NPC_CONVERSATIONS,NPC_TASTES,GIFT_AFFINITY,FRIENDSHIP_LEVELS,FRIENDSHIP_REWARD_LEVELS,FRIENDSHIP_REWARDS,NOT_GIFTABLE:[...NOT_GIFTABLE],NPC_STORIES,STORY_AFFINITY,NPC_ANSWERS,ANSWER_AFFINITY,MERCHANT_LUNCHES,REST_WEEKDAY,INN_GUESTS,INN_EVENING,STROLL,MERCHANT_DAILY_PLAN,MERCHANTS,ITEM_NAMES}));

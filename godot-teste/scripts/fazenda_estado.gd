@@ -14,6 +14,11 @@ var fish_records: Dictionary = {}
 var orchard: Dictionary = {}
 ## Diário do primeiro colono (scripts/diario.gd): páginas achadas e marcos que liberam páginas.
 var diary: Dictionary = {}
+## Moradores (scripts/moradores.gd): amizade por morador, histórias, coroas e receitas aprendidas.
+var social: Dictionary = {}
+var stories: Dictionary = {}
+var coins: int = 100
+var recipes: Array = []
 var tools: Dictionary = {}
 var ipes: Dictionary = {}
 const Tools=preload("res://scripts/ferramentas_estado.gd")
@@ -249,7 +254,7 @@ func stage(crop: Dictionary) -> int:
 	return 0 if growth<=0.0 else (4 if growth>=1.0 else (3 if growth>=2.0/3.0 else (2 if growth>=1.0/3.0 else 1)))
 
 func export_state() -> Dictionary:
-	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true)}
+	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate()}
 
 func import_state(data: Dictionary,today: int) -> bool:
 	var s=data.get("stock")
@@ -375,6 +380,22 @@ func import_state(data: Dictionary,today: int) -> bool:
 		for f in flags:
 			if not f in ["well","harvest"]:
 				return false
+	# Moradores: campos opcionais (saves antigos começam com 100 coroas, como a V51).
+	var social_data: Variant=data.get("social",{})
+	var stories_data: Variant=data.get("stories",{})
+	var coins_data: Variant=data.get("coins",100)
+	var recipes_data: Variant=data.get("recipes",[])
+	if not social_data is Dictionary or social_data.size()>32 or not stories_data is Dictionary or stories_data.size()>32:
+		return false
+	for k in social_data:
+		var r: Variant=social_data[k]
+		if not k is String or not r is Dictionary or not r.get("affinity",0) is int or absi(int(r.get("affinity",0)))>100:
+			return false
+	for k in stories_data:
+		if not k is String or not stories_data[k] is int or stories_data[k]<0 or stories_data[k]>3:
+			return false
+	if not coins_data is int or coins_data<0 or coins_data>999999999 or not recipes_data is Array or recipes_data.size()>200:
+		return false
 	var records: Variant=data.get("fish_records",{})
 	if not preload("res://scripts/pesca_estado.gd").valid_records(records,today):
 		return false
@@ -394,6 +415,10 @@ func import_state(data: Dictionary,today: int) -> bool:
 	tools=tool_states.duplicate(true)
 	ipes=felled.duplicate()
 	diary=diary_data.duplicate(true)
+	social=social_data.duplicate(true)
+	stories=stories_data.duplicate()
+	coins=coins_data
+	recipes=recipes_data.duplicate()
 	resource_progress=resources.duplicate(true)
 	water_charges=charges
 	quickbar=slots.duplicate()

@@ -9,6 +9,8 @@ var crops: Node2D
 const Hud=preload("res://scripts/hud.gd")
 const Vale=preload("res://scripts/vale.gd")
 const Diary=preload("res://scripts/diario.gd")
+const People=preload("res://scripts/moradores.gd")
+var people: Node2D
 var diary: Node2D
 var vale: Node2D
 var hud: CanvasLayer
@@ -126,6 +128,9 @@ func _process(delta: float) -> void:
 		vale.setup(scene,player)
 		player.call("mundo_colisoes").set("vale",vale)
 		vale.connect("area_changed",func(_area,area_name): hud.call("toast",area_name))
+		people=People.new()
+		people.setup(scene,player,farm,vale)
+		people.connect("message",func(m): if m=="save": _save())
 		initialized=true
 		if _saves_enabled():
 			_load()
@@ -153,6 +158,8 @@ func _process(delta: float) -> void:
 			home.enter(loaded_home)
 		_rebuild()
 	_advance_action(delta)
+	if is_instance_valid(people):
+		people.update(delta,_clock())
 	if is_instance_valid(diary):
 		var clock:=_clock()
 		diary.update(delta,int(clock["day"]),bool(clock.get("rain",false)))
@@ -191,6 +198,10 @@ func _day_changed(day: int,_rain: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not initialized:
+		return
+	if is_instance_valid(people) and people.talking!="":
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+			people.close_talk()
 		return
 	if kitchen_ui.open:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
@@ -254,6 +265,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_E:
 				if not show_stock and not menu_open and not chest_open and not husbandry.menu_open:
 					var direction: Vector2=player.call("facing_vector")
+					if is_instance_valid(people) and people.try_talk(player.global_position+direction*32.0,player.global_position):
+						return
 					_start_action(player.global_position+direction*32.0,event.shift_pressed)
 			_:
 				return
@@ -263,6 +276,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_start_action(player.get_global_mouse_position(),event.shift_pressed)
 
 func _act(point: Vector2,restore: bool,item: String) -> void:
+	if is_instance_valid(people) and builder.selected=="" and people.try_talk(point,player.global_position):
+		return
 	if is_instance_valid(diary) and builder.selected=="":
 		var page: String=diary.try_pick(point,player.global_position)
 		if page!="":

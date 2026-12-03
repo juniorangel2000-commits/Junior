@@ -158,3 +158,10 @@ Pedido do Junior: "melhorar esse sistema de sombras". A projeção continua a me
 - **Composição** (`shaders/sombra_composicao.gdshader`, multiplica o chão): penumbra que cresce com a distância ao pé (nítida no tronco, macia na ponta); frestas de luz que se mexem devagar nas copas; cor da sombra que acompanha o sol (azulada de dia, arroxeada na hora dourada).
 - **Sombra de contato** (oclusão no pé): elipse macia sob árvores (só o tronco), construções, pedras e o personagem, presente até à noite e na chuva, mais leve.
 - O antigo `shaders/sombra_projetada.gdshader` ficou sem uso. F9 continua ligando e desligando as sombras. Fotos de conferência: `ferramentas/fotos_sombras.gd`.
+
+
+## V0.25 — moradores da Vila (etapa 1 de "fazer tudo")
+- `scripts/moradores.gd` com os dados exportados da V51 (`dados/moradores.json`, `ferramentas/exportar_moradores/`) e os atlas de cada morador (`arte/moradores/*.webp`, 8 direções + caminhada, tamanho e âncora iguais ao jogo).
+- Rotina: trabalho das 8h ao fechamento de cada um, no ponto da loja; almoço na praça (chuva: pousada); folga semanal passeando pela praça 9h–18h (chuva: pousada); depois de fechar, 3 hóspedes por noite na pousada até 21h. Sem interiores ainda: casa e pousada = some da rua. Caminham entre os pontos.
+- Conversa (E): apresentação na primeira vez, depois conversas sorteadas sem repetir; respostas 1×/dia (+2/+1/−2); presente 1×/dia (adora +4, gosta +2, tanto faz +1, não gosta −2; pratos agradam todos); reação fica conhecida; presentes de amizade aos 8/15/25; histórias em 3 partes (entrega itens, recompensa, +3).
+- Save: `social`, `stories`, `coins` (começa com 100, como a V51) e `recipes`; saves antigos carregam. Teste `NATIVE_PEOPLE_SMOKE_OK`.
