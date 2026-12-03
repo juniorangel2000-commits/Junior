@@ -172,4 +172,14 @@ Pedido do Junior: "melhorar esse sistema de sombras". A projeção continua a me
 - Venda com qualidade (melhores unidades primeiro, fator 1/1,25/1,5); saldo máximo da V51.
 - Loja abre pela conversa, só com o morador no horário de trabalho. Saldo de coroas no HUD.
 - Save aceita todos os itens da V51 (`v51_items`) e guarda `shop_stock`. Teste `NATIVE_SHOP_SMOKE_OK`.
-- Ainda não: serviços dos moradores (aulas, fundição, obras, receitas da Helena), quadro de pedidos.
+- Serviços vieram na V0.27.
+
+
+## V0.27 — serviços dos moradores (etapa 2, parte 2)
+- `scripts/servicos.gd`: serviços de `src/systems/village-services.ts` e `economy.ts` da V51 com os valores exportados (`dados/moradores.json`, `services_data`). Botão "Serviços" na conversa.
+- Amélia: preparados medicinais (1 erva rara), infusão de cogumelos (aprender e encomendar por 8 C). Rosa: adubo (20 C + 4 fibras) e contrato de 10 nabos em 3 dias (220 C, entregas parciais). Celina: costura (30 C + 6 fibras) e tecidos (20 C + 8 fibras → 4 tecidos, 2 cordas). Tobias: peças de carpintaria (30 C + 2 troncos + 6 madeiras → 6 tábuas, 6 cavilhas). Ícaro: luminária, aspersor, fixadores e separação de sucata (até 10/dia, 5 C cada, peças na manhã seguinte com o mesmo sorteio da V51). Augusto: colmeia vazia (120 C). Helena: hospedagem até 8h (40 C, vigor cheio), prato do dia (paga o dobro, 1×/dia, mesma tabela de 336 dias), receitas uma por vez na ordem da V51, cesta de colheita. Damião: duas aulas de pesca (30 C; 60 C + 3 peixes).
+- Projetos das máquinas: aprendidos com quem ensina na V51 (Bento, Tobias, Ícaro, Helena) pelo preço da V51; a bancada só monta o que foi aprendido. Pratos da Helena no fogão só depois de aprender com ela.
+- Bento: fundição por encomenda (9 fragmentos ou 1 minério; ferro 25 C/30 min, ouro 90 C/90 min, metal negro 500 C/240 min), reparo (20 C) e melhoria de ferramentas (lingotes + 2 madeiras/tábuas, metal negro 9 + 4 de ouro; mão de obra da V51; 1/2/4 dias). Depois de retirar, a bancada também faz aquele nível. O custo da bancada passou a ser o da V51 (com madeira/tábua).
+- Quadro de pedidos: Tobias 20 madeiras → 90 C (3 dias), Helena 10 nabos → 100 C (3 dias), Amélia 12 ervas → 80 C (4 dias), Bento 15 sucatas → 120 C (4 dias).
+- Save: campo opcional `services` (contrato, encomendas, sucata, pedidos, prato do dia, aulas de pesca); saves antigos carregam. Teste `NATIVE_SERVICES_SMOKE_OK`.
+- Ainda não: serviços que dependem de sistemas que faltam (obras, mina, sobreviventes, trem, Lúcia/Jonas, moinho da Vila, registro do Damião). A técnica de pesca fica salva, mas a pesca ainda não usa.

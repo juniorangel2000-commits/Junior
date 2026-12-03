@@ -3,8 +3,8 @@ extends RefCounted
 ## Nível 0 pedra, 1 ferro, 2 ouro, 3 metal negro. Cada golpe gasta 1 de durabilidade; com zero,
 ## a ferramenta não trabalha até ser reparada. A eficiência dá o dano por golpe, guardando a
 ## fração para o golpe seguinte (ferro 1,5 = golpes de 1 e 2 alternados).
-## Na V51 a melhoria é feita pelo Bento (lingotes + mão de obra em coroas); aqui, sem a vila e
-## sem dinheiro, ela é feita na bancada de trabalho só com os lingotes (provisório).
+## Como na V51, a primeira melhoria de cada nível é encomendada ao Bento (scripts/servicos.gd:
+## lingotes + madeira/tábua + mão de obra em coroas); depois a bancada de trabalho também faz.
 const TOOLS:=["hatchet","pickaxe","hoe"]
 const NAMES:={"hatchet":"Machadinha","pickaxe":"Picareta","hoe":"Enxada"}
 const TIER_NAMES:=["de pedra","de ferro","de ouro","de metal negro"]
@@ -41,13 +41,20 @@ static func use(farm,tool: String) -> int:
 	return int(floor(total))
 
 static func worn_message(tool: String) -> String:
-	return "%s gasta. Repare na bancada de trabalho (C)." % NAMES[tool]
+	return "%s gasta. Repare na bancada de trabalho (C) ou com o Bento, na Vila." % NAMES[tool]
 
 static func upgrade_cost(farm,tool: String) -> Dictionary:
 	var tier: int=int(state(farm,tool)["tier"])
 	if tier>=3:
 		return {}
-	return {INGOT_ITEM[tier+1]:int(INGOTS[tool][tier+1])}
+	if tier==2:
+		return {"blackMetalIngot":9,"goldIngot":4}
+	return {INGOT_ITEM[tier+1]:int(INGOTS[tool][tier+1]),("board" if tier==1 else "wood"):2}
+
+## Nível já aprendido com o Bento (pode ser feito na bancada).
+static func learned(farm,tool: String) -> bool:
+	var tier: int=int(state(farm,tool)["tier"])+1
+	return tier<=3 and ("upgrade:%s:%d" % [tool,tier]) in farm.recipes
 
 static func upgrade(farm,tool: String) -> String:
 	if int(farm.stock.get(tool,0))<1:
@@ -57,7 +64,7 @@ static func upgrade(farm,tool: String) -> String:
 	if cost.is_empty():
 		return "%s já está no último nível." % NAMES[tool]
 	if not farm.transact(cost,{}):
-		return "Faltam lingotes para melhorar."
+		return "Faltam lingotes ou madeira para melhorar."
 	s["tier"]=int(s["tier"])+1
 	s["durability"]=DURABILITY[int(s["tier"])]
 	s["work"]=0.0

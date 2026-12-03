@@ -45,12 +45,25 @@ var _shop_qty: Dictionary={}
 ## Ícone de um item (a mochila fornece: arte/itens, cultivos, máquinas...).
 var icon_for: Callable
 const Shop=preload("res://scripts/loja.gd")
+const Services=preload("res://scripts/servicos.gd")
+var services
+static var _teachers: Dictionary={}
+
+## Morador que ensina o projeto de uma máquina ("" = receita livre).
+static func teacher(recipe: String) -> String:
+	if _teachers.is_empty() and FileAccess.file_exists("res://dados/moradores.json"):
+		var d: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://dados/moradores.json"))
+		if d is Dictionary:
+			for id in d["services_data"]["machines"]:
+				_teachers[id]=str(d["npcs"][d["services_data"]["machines"][id]["npc"]]["name"])
+	return str(_teachers.get(recipe,""))
 
 func setup(scene: Node2D,p: Node2D,inventory,valley: Node) -> void:
 	player=p
 	farm=inventory
 	vale=valley
 	data=JSON.parse_string(FileAccess.get_file_as_string("res://dados/moradores.json"))
+	services=Services.new(data)
 	y_sort_enabled=true
 	scene.get_node("Objetos").add_child(self)
 	for id in data["npcs"]:
@@ -346,6 +359,8 @@ func _rebuild_buttons(id: String) -> void:
 	if merchant!="" and data["merchants"].has(merchant):
 		var at_work: bool=people[id]["state"]=="work"
 		_button("Loja: %s" % data["merchants"][merchant]["shop"] if at_work else "Loja fechada agora (volta ao trabalho)",func(): _open_shop(id,"buy"),at_work)
+	if not services.offers(farm,id,day,minute).is_empty():
+		_button("Serviços",func(): _open_services(id))
 	var st:=story_status(id)
 	if not st.is_empty():
 		_button(st["label"],func(): _story(id),true)
@@ -518,6 +533,58 @@ func _open_shop(id: String,side: String,note: String="") -> void:
 	_button("Comprar" if side!="buy" else "▸ Comprar",func(): _open_shop(id,"buy"),side!="buy")
 	_button("Vender" if side!="sell" else "▸ Vender",func(): _open_shop(id,"sell"),side!="sell")
 	_button("Voltar",func(): _show(id,_greeting(id)))
+
+## Serviços (scripts/servicos.gd): lista com descrição e botão de pedir.
+func _open_services(id: String,note: String="") -> void:
+	_set_shop_mode(true)
+	for c in _shop.get_children():
+		_shop.remove_child(c)
+		c.queue_free()
+	var head:=Label.new()
+	head.text="Serviços de %s\nSaldo: %d C%s" % [data["npcs"][id]["name"],int(farm.coins),("\n"+note) if note!="" else ""]
+	head.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_shop.add_child(head)
+	for offer in services.offers(farm,id,day,minute):
+		var row:=HBoxContainer.new()
+		row.add_theme_constant_override("separation",8)
+		var box:=VBoxContainer.new()
+		box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		box.add_theme_constant_override("separation",0)
+		var title:=Label.new()
+		title.text=offer[1]
+		title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		title.add_theme_color_override("font_color",Tema.WOOD)
+		box.add_child(title)
+		var desc:=Label.new()
+		desc.text=offer[2]
+		desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		desc.add_theme_font_size_override("font_size",13)
+		desc.add_theme_color_override("font_color",Tema.INK_SOFT)
+		box.add_child(desc)
+		row.add_child(box)
+		var b:=Button.new()
+		b.text="Pedir"
+		b.focus_mode=Control.FOCUS_NONE
+		b.custom_minimum_size=Vector2(78,0)
+		b.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		var sid: String=offer[0]
+		b.disabled=offer[1].ends_with("(feito)") or offer[1].ends_with("(ainda trabalhando)")
+		b.pressed.connect(func(): _service(id,sid))
+		row.add_child(b)
+		_shop.add_child(row)
+		_shop.add_child(HSeparator.new())
+	_clear_buttons()
+	_button("Voltar",func(): _show(id,_greeting(id)))
+
+func service(id: String,sid: String) -> String:
+	var sim: Node=get_node_or_null("/root/MundoSimulacao")
+	var msg: String=services.run(farm,sid,id,day,minute,sim)
+	if msg!="":
+		message.emit("save")
+	return msg if msg!="" else "✗ "+services.last_error
+
+func _service(id: String,sid: String) -> void:
+	_open_services(id,service(id,sid))
 
 func _shop_row(id: String,item: String,price: int) -> Control:
 	var row:=HBoxContainer.new()

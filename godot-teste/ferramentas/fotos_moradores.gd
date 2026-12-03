@@ -59,6 +59,27 @@ func _run() -> void:
 	people.call("_trade","rosa","carrotSeeds",3)
 	await _shot("7-loja-comprar")
 	people.call("close_talk")
+	# Serviços: Bento (fundição e melhoria de ferramenta) e Helena (pousada e receitas).
+	farm_node.farm.coins=600
+	farm_node.farm.transact({},{"ironShard":9,"ironIngot":4,"wood":4,"scrap":6})
+	var bento: Array=data["npcs"]["bento"]["pos"]
+	player.global_position=Vector2(bento[0]+40,bento[1]+40)
+	vale.call("ensure_loaded",player.global_position)
+	await _frames(30)
+	people.call("open_talk","bento")
+	people.call("_open_services","bento")
+	await _shot("8-servicos-bento")
+	people.call("_service","bento","smelt:iron")
+	await _shot("9-bento-encomenda")
+	people.call("close_talk")
+	people.call("open_talk","helena")
+	people.call("_open_services","helena")
+	await _shot("10-servicos-helena")
+	people.call("close_talk")
+	people.call("open_talk","icaro")
+	people.call("_service","icaro","scrap-sort")
+	await _shot("11-icaro-sucata")
+	people.call("close_talk")
 	# Almoço: moradores na praça.
 	sim.call("restore_clock",day,12*60+45)
 	player.global_position=Vector2(3072+46.5*32,40.5*32)

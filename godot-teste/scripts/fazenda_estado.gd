@@ -19,6 +19,15 @@ var social: Dictionary = {}
 var stories: Dictionary = {}
 var coins: int = 100
 var recipes: Array = []
+## Serviços (scripts/servicos.gd): contrato da Rosa, encomendas do Bento, sucata do Ícaro,
+## quadro de pedidos (morador -> ciclo concluído), prato do dia vendido e aulas de pesca.
+var contract: Dictionary = {}
+var orders: Array = []
+var order_seq: int = 0
+var scrap_job: Dictionary = {}
+var requests: Dictionary = {}
+var dish_day: int = 0
+var fishing_skill: int = 0
 ## Estoque do Bento já comprado neste ciclo (item -> {cycle, remaining}).
 var shop_stock: Dictionary = {}
 var tools: Dictionary = {}
@@ -263,8 +272,39 @@ func stage(crop: Dictionary) -> int:
 	var growth:=float(crop["days"])/float(CATALOG[crop["id"]]["days"])
 	return 0 if growth<=0.0 else (4 if growth>=1.0 else (3 if growth>=2.0/3.0 else (2 if growth>=1.0/3.0 else 1)))
 
+## Serviços salvos: campo opcional (saves antigos não têm).
+static func valid_services(v: Variant,today: int) -> bool:
+	if not v is Dictionary:
+		return false
+	var c: Variant=v.get("contract",{})
+	if not c is Dictionary or (not c.is_empty() and (not c.get("day") is int or not c.get("due") is int or not c.get("delivered") is int or not c.get("completed") is bool or int(c["delivered"])<0 or int(c["delivered"])>10)):
+		return false
+	var o: Variant=v.get("orders",[])
+	if not o is Array or o.size()>32:
+		return false
+	for e in o:
+		if not e is Dictionary or not e.get("id") is int or not e.get("kind") in ["smelt","tool"] or not (e.get("ready") is float or e.get("ready") is int):
+			return false
+		if e["kind"]=="smelt" and (not e.get("metal") in ["iron","gold","blackMetal"] or not e.get("qty") is int):
+			return false
+		if e["kind"]=="tool" and (not e.get("tool") in ["hatchet","pickaxe","hoe"] or not e.get("tier") is int or int(e["tier"])<1 or int(e["tier"])>3):
+			return false
+	var sj: Variant=v.get("scrap_job",{})
+	if not sj is Dictionary or (not sj.is_empty() and (not sj.get("day") is int or not sj.get("count") is int or int(sj["count"])<1 or int(sj["count"])>10 or int(sj["day"])>today)):
+		return false
+	var rq: Variant=v.get("requests",{})
+	if not rq is Dictionary or rq.size()>16:
+		return false
+	for k in rq:
+		if not k is String or not rq[k] is int:
+			return false
+	for k in ["order_seq","dish_day","fishing_skill"]:
+		if not v.get(k,0) is int or int(v.get(k,0))<0:
+			return false
+	return int(v.get("fishing_skill",0))<=2
+
 func export_state() -> Dictionary:
-	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true)}
+	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill}}
 
 func import_state(data: Dictionary,today: int) -> bool:
 	var s=data.get("stock")
@@ -410,6 +450,9 @@ func import_state(data: Dictionary,today: int) -> bool:
 			return false
 	if not coins_data is int or coins_data<0 or coins_data>999999999 or not recipes_data is Array or recipes_data.size()>200:
 		return false
+	var serv: Variant=data.get("services",{})
+	if not valid_services(serv,today):
+		return false
 	var records: Variant=data.get("fish_records",{})
 	if not preload("res://scripts/pesca_estado.gd").valid_records(records,today):
 		return false
@@ -433,6 +476,13 @@ func import_state(data: Dictionary,today: int) -> bool:
 	stories=stories_data.duplicate()
 	coins=coins_data
 	recipes=recipes_data.duplicate()
+	contract=serv.get("contract",{}).duplicate()
+	orders=serv.get("orders",[]).duplicate(true)
+	order_seq=int(serv.get("order_seq",0))
+	scrap_job=serv.get("scrap_job",{}).duplicate()
+	requests=serv.get("requests",{}).duplicate()
+	dish_day=int(serv.get("dish_day",0))
+	fishing_skill=int(serv.get("fishing_skill",0))
 	var stock_data: Variant=data.get("shop_stock",{})
 	shop_stock=stock_data.duplicate(true) if stock_data is Dictionary and stock_data.size()<=8 else {}
 	resource_progress=resources.duplicate(true)

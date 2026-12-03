@@ -74,6 +74,9 @@ func refresh() -> void:
 		var dish: Dictionary=Model.DISHES[id]
 		if dish["station"]!=station:
 			continue
+		if dish["source"]=="helena" and not id in farm.recipes:
+			button("%s · aprenda com a Helena, na pousada" % dish["name"],func(): pass).disabled=true
+			continue
 		var ingredients: Dictionary=Model.cost(id)
 		var parts: Array[String]=[]
 		var can_cook: bool=true

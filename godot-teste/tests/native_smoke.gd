@@ -433,7 +433,7 @@ func _run() -> void:
 		push_error("Tool test needs the C++ core")
 		quit(1)
 		return
-	tool_farm.transact({},{"ironIngot":4})
+	tool_farm.transact({},{"ironIngot":4,"wood":2})
 	if Tools.upgrade(tool_farm,"hatchet")!="Machadinha de ferro pronta!" or tool_farm.stock.get("ironIngot",0)!=0 or tool_farm.tools["hatchet"]["durability"]!=250:
 		push_error("Tool upgrade failed")
 		quit(1)
@@ -607,6 +607,47 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_SHOP_SMOKE_OK")
+	# Serviços (V51): aprender projeto, contrato da Rosa, sucata do Ícaro (mesmo sorteio da V51),
+	# encomenda de lingote e de melhoria ao Bento, quadro de pedidos e save compatível.
+	var Services=load("res://scripts/servicos.gd")
+	var sv=Services.new(shop_data)
+	var sv_farm=load("res://scripts/fazenda_estado.gd").new()
+	sv_farm.coins=1000
+	var sv_learn: bool=sv.run(sv_farm,"learn-machine:cheesePress","bento",2,600.0)!="" and "cheesePress" in sv_farm.recipes and sv_farm.coins==940
+	sv_farm.transact({},{"turnip":6})
+	sv.run(sv_farm,"contract-accept","rosa",2,600.0)
+	sv.run(sv_farm,"contract-deliver","rosa",2,600.0)
+	var sv_partial: bool=int(sv_farm.contract["delivered"])==6 and sv_farm.coins==940
+	sv_farm.transact({},{"turnip":4})
+	sv.run(sv_farm,"contract-deliver","rosa",3,600.0)
+	var sv_contract: bool=sv_partial and bool(sv_farm.contract["completed"]) and sv_farm.coins==1160
+	var sv_scrap: bool=Services.sort_scrap(3,10)=={"nails":5,"gear":2,"hinge":1,"spring":1} and Services.sort_scrap(120,10)=={"spring":1,"gear":4,"nails":3,"hinge":1}
+	sv_farm.transact({},{"scrap":12})
+	sv.run(sv_farm,"scrap-sort","icaro",3,600.0)
+	var sv_wait: bool=sv.run(sv_farm,"scrap-sort","icaro",3,700.0)=="" and int(sv_farm.stock.get("scrap",0))==2 and sv_farm.coins==1110
+	sv.run(sv_farm,"scrap-sort","icaro",4,480.0)
+	sv_scrap=sv_scrap and sv_wait and int(sv_farm.stock.get("nails",0))==5 and int(sv_farm.stock.get("gear",0))==2 and sv_farm.scrap_job.is_empty()
+	sv_farm.transact({},{"ironShard":9,"ironIngot":4,"wood":2})
+	sv.run(sv_farm,"smelt:iron","bento",4,500.0)
+	var sv_smelt_early: bool=sv.run(sv_farm,"collect:1","bento",4,520.0)==""
+	var sv_smelt: bool=sv_smelt_early and sv.run(sv_farm,"collect:1","bento",4,530.0)!="" and int(sv_farm.stock.get("ironIngot",0))==5 and sv_farm.coins==1085
+	var Tools2=load("res://scripts/ferramentas_estado.gd")
+	sv.run(sv_farm,"upgrade:hatchet","bento",4,600.0)
+	var sv_order: bool=sv_farm.orders.size()==1 and sv_farm.coins==1005 and int(sv_farm.stock.get("ironIngot",0))==1 and not Tools2.learned(sv_farm,"hatchet")
+	var sv_clone=load("res://scripts/fazenda_estado.gd").new()
+	var sv_save: bool=sv_clone.import_state(sv_farm.export_state(),5) and sv_clone.orders.size()==1 and bool(sv_clone.contract["completed"]) and "cheesePress" in sv_clone.recipes
+	sv.run(sv_farm,"collect:2","bento",5,600.0)
+	var sv_tool: bool=int(Tools2.state(sv_farm,"hatchet")["tier"])==1 and "upgrade:hatchet:1" in sv_farm.recipes and sv_farm.orders.is_empty()
+	sv_farm.transact({},{"wood":20})
+	var sv_request: bool=sv.run(sv_farm,"request","tobias",5,600.0)!="" and sv_farm.coins==1095 and sv.run(sv_farm,"request","tobias",6,600.0)=="" and sv.run(sv_farm,"request","tobias",7,600.0)==""
+	var old_save: Dictionary=sv_farm.export_state()
+	old_save.erase("services")
+	var sv_old: bool=sv_clone.import_state(old_save,7) and sv_clone.orders.is_empty() and sv_clone.contract.is_empty()
+	if not (sv_learn and sv_contract and sv_scrap and sv_smelt and sv_order and sv_save and sv_tool and sv_request and sv_old):
+		push_error("Village services failed: %s %s %s %s %s %s %s %s %s / %s" % [sv_learn,sv_contract,sv_scrap,sv_smelt,sv_order,sv_save,sv_tool,sv_request,sv_old,sv.last_error])
+		quit(1)
+		return
+	print("NATIVE_SERVICES_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")

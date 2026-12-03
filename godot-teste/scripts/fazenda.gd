@@ -575,12 +575,17 @@ func _craft_request(id: String) -> void:
 		var tool: String=id.get_slice(":",1)
 		if not builder.near_station("workbench"):
 			message="Aproxime-se da bancada de trabalho."
+		elif id.begins_with("upgrade:") and not Tools.learned(farm,tool):
+			message="Encomende esta melhoria ao Bento, na Vila. Depois você também sabe fazer aqui."
 		else:
 			message=Tools.upgrade(farm,tool) if id.begins_with("upgrade:") else Tools.repair(farm,tool)
 			build_ui.call("refresh_tools",farm)
 	elif Build.RECIPES.has(id):
 		var rule: Dictionary=Build.RECIPES[id]
-		if not builder.near_station(rule.get("station","")):
+		var teacher: String=People.teacher(id)
+		if teacher!="" and not id in farm.recipes:
+			message="Aprenda o projeto com %s, na Vila." % teacher
+		elif not builder.near_station(rule.get("station","")):
 			message="Aproxime-se da bancada correta."
 		elif rule.get("seconds",0.0)>0.0:
 			craft_job={"id":id}

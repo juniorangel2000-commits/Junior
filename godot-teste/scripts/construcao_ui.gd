@@ -67,6 +67,10 @@ func _refresh() -> void:
 		b.text="%s | %s" % [def["name"],", ".join(parts)]
 		if def.has("station"):
 			b.text+=" | "+("Bancada de trabalho" if def["station"]=="workbench" else "Bancada de construção")
+		var teacher: String=preload("res://scripts/moradores.gd").teacher(id) if mode==0 else ""
+		if teacher!="" and tool_farm!=null and not id in tool_farm.recipes:
+			b.text="%s | aprenda o projeto com %s, na Vila" % [def["name"],teacher]
+			b.disabled=true
 		b.pressed.connect(func():
 			if mode==0:
 				recipe.emit(id)
@@ -99,6 +103,9 @@ func _tool_rows() -> void:
 			var up:=Button.new()
 			up.focus_mode=Control.FOCUS_NONE
 			up.text="Melhorar para %s | %s" % [Tools.TIER_NAMES[tier+1],", ".join(parts)]
+			if not Tools.learned(tool_farm,tool):
+				up.text="Melhorar para %s | encomende primeiro ao Bento, na Vila" % Tools.TIER_NAMES[tier+1]
+				up.disabled=true
 			up.pressed.connect(func(): recipe.emit("upgrade:"+tool))
 			list.add_child(up)
 		if int(s["durability"])<Tools.DURABILITY[tier]:
