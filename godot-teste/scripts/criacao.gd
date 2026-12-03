@@ -265,14 +265,12 @@ func _refresh() -> void:
 				model.silo_hay-=n
 			_refresh())
 		return
-	for kind in rule["kinds"]:
-		_button("Alojar %s (corda necessária; provisório)" % Model.KINDS[kind],func():
-			if farm.stock.get("cord",0)>0 and model.admit(active_tile,kind):
-				_spawn_animal(active_tile,site["animals"][-1])
-				message.text="Animal alojado."
-			else:
-				message.text="Precisa de corda e espaço no abrigo."
-			_refresh())
+	if not rule["kinds"].is_empty() and site["animals"].size()<int(rule["capacity"]):
+		var hint:=Label.new()
+		hint.text="Novos animais vêm do vale: com uma corda na mochila, mão + E num animal solto e traga-o até este abrigo."
+		hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size.x=360
+		list.add_child(hint)
 	_button("Abastecer cocho",func(): message.text=model.fill(active_tile,farm); _refresh())
 	_button("Carinho diário",func(): message.text=model.pet(active_tile); _refresh())
 	_button("Recolher produção (ovos %d, pato %d, esterco %d)" % [site["eggs"],site["duckEggs"],site["manure"]],func(): message.text=model.collect(active_tile,farm); _refresh())

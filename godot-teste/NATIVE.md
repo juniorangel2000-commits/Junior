@@ -192,3 +192,14 @@ Pedido do Junior: "melhorar esse sistema de sombras". A projeção continua a me
 - `scripts/missoes_ui.gd`: painel no canto superior esquerdo (N), abas Missões e Conquistas, redesenho só quando muda (2×/s). Conquista: aviso dourado com a medalha e efeito no personagem (anel, luz, estrelas e medalha subindo), como `achievement-fx.ts`.
 - Helena ganhou "Ouvir os rumores" (V51: `inn-rumor`).
 - Save: campo opcional `missions`; saves antigos carregam e recebem na hora as conquistas do que já tinham. Teste `NATIVE_MISSIONS_SMOKE_OK` (inclui conferir que as 269 missões têm teste). Fotos: `ferramentas/fotos_missoes.gd`.
+
+## V0.29 — coleta no vale e animais com corda (etapa 4, partes 1 e 2)
+- `dados/coleta.json`, exportado da V51 por `ferramentas/exportar_coleta/`: 24 pontos de coleta (`src/data/forage.ts`), 27 frutas do Pomar (`orchard.ts`), 1110 moitas dos Campos e os 6 ipês (`open-fields.ts`), grupos e pontos dos animais soltos (`wild-animals.ts`).
+- `scripts/recursos_mundo.gd` liga cada cenário quando ele carrega (`register_area`, sinais `area_loaded`/`area_unloaded` do `vale.gd`):
+  - Costa: conchas (voltam em 2 dias) e areia (2 por coleta, volta no dia seguinte). Pântano: íris azul (volta em 7 dias).
+  - Pomar: 1 fruta por colheita, só na estação (laranja no Inverno e Primavera, pera no Verão, maçã no Outono), volta em 3 dias.
+  - Campos: capim alto balançando ao vento (12 quadros da V51, só os que a câmera vê); a foice corta 2 capins frescos e a moita cresce de novo em 3 dias; ervas e cogumelos voltam em 4. Ipês: machadinha de ferro, 6 golpes, rebrotam em 7 dias (o registro fica guardado mesmo com o cenário fechado).
+  - Bosque: ervas, cogumelos, arbustos, tocos, troncos caídos e veios (ferro; ouro pede picareta de ferro) voltam em 3 dias (veios no dia seguinte).
+- Foice e pá entram nas ferramentas (já nascem de ferro, como na V51) e no Bento (melhoria e reparo).
+- `scripts/animais_vale.gd`: animais soltos sorteados a cada manhã por cenário, com o mesmo sorteio da V51 (`wild-spawns.ts`; teste compara com o jogo publicado). Com uma corda, mão + E prende o animal, que segue o jogador; perto de um abrigo certo na propriedade (galinheiro, curral, aprisco, chiqueiro) ele é alojado e a corda volta. Mão + E no animal da corda solta-o. O botão provisório "Alojar" do abrigo saiu.
+- Save: campos opcionais `forage` e `wild` (`recruited`, `escort`), validados; saves antigos carregam. Testes `NATIVE_FORAGE_SMOKE_OK` e `NATIVE_WILD_SMOKE_OK`. Fotos: `ferramentas/fotos_coleta.gd`.

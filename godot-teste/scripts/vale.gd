@@ -60,6 +60,8 @@ var _animated: Array=[]
 var _water_texture: Texture2D
 var _water_shader: Shader
 signal area_changed(area: String,name: String)
+signal area_loaded(area: String,objects: Node2D)
+signal area_unloaded(area: String)
 
 func setup(scene: Node2D,p: Node2D) -> void:
 	player=p
@@ -180,6 +182,7 @@ func _load(area: String) -> void:
 			continue
 		var s:=Sprite2D.new()
 		s.texture=tex
+		s.set_meta("tex",str(o.get("tex","")))
 		var frames:=int(o.get("frames",1) if o.get("frames")!=null else 1)
 		if frames>1:
 			s.hframes=frames
@@ -251,6 +254,7 @@ func _load(area: String) -> void:
 		_add_shape(body,run)
 	loaded[area]={"root":root,"objects":objs,"body":body,"decals":decal_root}
 	_update_camera()
+	area_loaded.emit(area,objs)
 
 ## Na V51 a borda de cada cenário é bloqueada e a troca de mapa é um gatilho na saída. Aqui o
 ## vale é contínuo: a faixa de 2 blocos na borda repete o que há logo para dentro, então dá para
@@ -307,6 +311,7 @@ func _add_shape(body: StaticBody2D,run: Dictionary) -> void:
 	body.add_child(c)
 
 func _unload(area: String) -> void:
+	area_unloaded.emit(area)
 	var entry: Dictionary=loaded[area]
 	_animated=_animated.filter(func(a): return is_instance_valid(a[0]) and not entry["decals"].is_ancestor_of(a[0]) and not entry["objects"].is_ancestor_of(a[0]))
 	for key in ["root","objects","body","decals"]:

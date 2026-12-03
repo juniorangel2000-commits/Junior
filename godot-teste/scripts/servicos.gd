@@ -9,7 +9,7 @@ const METALS:=["iron","gold","blackMetal"]
 const SCRAP_SORT_FEE:=5
 const SCRAP_SORT_MAX:=10
 const SCRAP_CHANCES:=[["nails",0.35],["hinge",0.2],["spring",0.18],["gear",0.12]]
-const TOOL_NAMES:={"hatchet":"machadinha","pickaxe":"picareta","hoe":"enxada"}
+const TOOL_NAMES:={"hatchet":"machadinha","pickaxe":"picareta","hoe":"enxada","sickle":"foice","shovel":"pá"}
 const METAL_NAMES:={"iron":"ferro","gold":"ouro","blackMetal":"metal negro"}
 
 var d: Dictionary

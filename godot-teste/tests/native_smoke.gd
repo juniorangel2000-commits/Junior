@@ -682,6 +682,116 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_MISSIONS_SMOKE_OK")
+	# Coleta nos cenários do vale (V51: forage.ts, orchard.ts, open-fields.ts).
+	var fg_farm=load("res://scripts/fazenda_estado.gd").new()
+	var fg=load("res://scripts/recursos_mundo.gd").new()
+	fg.farm=fg_farm
+	fg.today=40
+	var fg_layout: Dictionary=ValeScript.layout()
+	var fg_roots: Array=[]
+	for fg_area in ["coast","orchard","openFields"]:
+		var fg_objs:=Node2D.new()
+		fg_objs.position=fg_layout[fg_area].position
+		fg_roots.append(fg_objs)
+		if fg_area=="openFields":
+			for fg_ipe in fg.data()["ipes"]:
+				var fg_s:=Sprite2D.new()
+				fg_s.texture=load("res://arte/itens/pear.png")
+				fg_s.set_meta("tex","fields-ipe")
+				fg_s.position=Vector2(float(fg_ipe["x"]),float(fg_ipe["y"]))
+				fg_objs.add_child(fg_s)
+		fg.register_area(fg_area,fg_objs)
+	var fg_sand: Dictionary=fg.entries["coast:sand-0"]
+	var fg_m1: String=fg.hit("coast:sand-0","hand")
+	var fg_m2: String=fg.hit("coast:sand-0","hand")
+	var fg_shore: bool=int(fg_farm.stock.get("sand",0))==2 and fg_m2.begins_with("Já foi") and not fg_sand["sprite"].visible
+	fg.today=41
+	fg.refresh_all()
+	var fg_back: bool=fg_sand["sprite"].visible and fg.hit("coast:sand-0","hand").ends_with("mochila.")
+	# Pomar: dia 41 é Verão → peras dão, maçãs não; 1 fruta por colheita.
+	var fg_pear:=""
+	var fg_apple:=""
+	for fg_id in fg.areas["orchard"]:
+		if fg.entries[fg_id]["fruit"]=="pear" and fg_pear=="":
+			fg_pear=fg_id
+		if fg.entries[fg_id]["fruit"]=="apple" and fg_apple=="":
+			fg_apple=fg_id
+	var fg_fruit: bool=fg.hit(fg_pear,"hand")=="Pera na mochila." and int(fg_farm.stock.get("pear",0))==1 and fg.hit(fg_apple,"hand").ends_with("fora da estação.") and not fg.entries[fg_pear]["sprite"].visible
+	# Capim dos Campos: precisa de foice; dá 2 capim fresco e volta a crescer em 3 dias.
+	var fg_grass:=""
+	var fg_herb:=""
+	for fg_id in fg.areas["openFields"]:
+		var fg_e: Dictionary=fg.entries[fg_id]
+		if fg_e["kind"]=="meadow" and fg_e["patch"]=="grass" and fg_grass=="":
+			fg_grass=fg_id
+		if fg_e["kind"]=="meadow" and fg_e["patch"]=="herb" and fg_herb=="":
+			fg_herb=fg_id
+	var fg_no_sickle: bool=fg.hit(fg_grass,"hand").begins_with("Leve uma foice")
+	fg_farm.transact({},{"sickle":1})
+	var fg_cut: bool=fg.hit(fg_grass,"sickle").begins_with("Capim cortado") and int(fg_farm.stock.get("freshGrass",0))==2 and int(fg_load_tool(fg_farm))==249
+	var fg_herb_ok: bool=fg.hit(fg_herb,"hand")=="Erva na mochila."
+	fg.today=42
+	var fg_growing: bool=fg.meadow_growth(fg_grass,3)<1.0 and fg.hit(fg_grass,"sickle").begins_with("Aproxime")
+	# Ipê dos Campos: o registro sobrevive com o cenário fechado.
+	var fg_ipe_count:=0
+	for fg_id in fg.areas["openFields"]:
+		if fg.entries[fg_id]["kind"]=="ipe":
+			fg_ipe_count+=1
+	fg_farm.ipes["openFields:ipe-0"]=42
+	fg.unregister_area("openFields")
+	fg.regrow_ipes(43)
+	var fg_ipe_kept: bool=fg_farm.ipes.has("openFields:ipe-0") and not fg.entries.has(fg_grass)
+	var fg_clone=load("res://scripts/fazenda_estado.gd").new()
+	var fg_save: bool=fg_clone.import_state(fg_farm.export_state(),43) and int(fg_clone.forage.get("coast:sand-0",0))==41
+	var fg_old: Dictionary=fg_farm.export_state()
+	fg_old.erase("forage")
+	fg_save=fg_save and fg_clone.import_state(fg_old,43) and fg_clone.forage.is_empty()
+	var fg_bad: Dictionary=fg_farm.export_state()
+	fg_bad["forage"]={"coast:sand-0":99}
+	fg_save=fg_save and not fg_clone.import_state(fg_bad,43)
+	for fg_objs in fg_roots:
+		fg_objs.free()
+	if not (fg_shore and fg_back and fg_fruit and fg_no_sickle and fg_cut and fg_herb_ok and fg_growing and fg_ipe_count==6 and fg_ipe_kept and fg_save and fg.areas["coast"].size()==21):
+		push_error("Forage failed: %s %s %s %s %s %s %s %d %s %s %d" % [fg_shore,fg_back,fg_fruit,fg_no_sickle,fg_cut,fg_herb_ok,fg_growing,fg_ipe_count,fg_ipe_kept,fg_save,fg.areas["coast"].size()])
+		quit(1)
+		return
+	print("NATIVE_FORAGE_SMOKE_OK")
+	# Animais soltos do vale (V51 wildSpawns): mesmo sorteio do jogo publicado, corda e save.
+	var WildScript=load("res://scripts/animais_vale.gd")
+	var wd: Dictionary=load("res://scripts/recursos_mundo.gd").data()
+	var wild_expected:={
+		"forest:3":'[{"id":"wild-chicken-6","kind":"chicken","x":1680,"y":1456},{"id":"forest-goat-1","kind":"goat","x":1616,"y":1776},{"id":"farm-pig-3","kind":"pig","x":1520,"y":1072}]',
+		"openFields:41":'[{"id":"wild-cow-6","kind":"cow","x":200,"y":1124},{"id":"forest-sheep-1","kind":"sheep","x":1256,"y":1220}]',
+		"coast:7":'[{"id":"wild-goat-8","kind":"goat","x":2672,"y":560},{"id":"wild-chicken-10","kind":"chicken","x":2896,"y":848},{"id":"wild-chicken-9","kind":"chicken","x":1200,"y":1552}]',
+		"swamp:120":'[{"id":"wild-duck-10","kind":"duck","x":2800,"y":1456},{"id":"wild-pig-9","kind":"pig","x":2000,"y":1136}]'}
+	var wild_same:=true
+	for key in wild_expected:
+		var parts: PackedStringArray=key.split(":")
+		var got: Array=WildScript.spawns(wd,parts[0],int(parts[1]),["forest-chicken-1"])
+		var want: Array=JSON.parse_string(wild_expected[key])
+		if got.size()!=want.size():
+			wild_same=false
+			continue
+		for i in got.size():
+			if got[i]["id"]!=want[i]["id"] or got[i]["kind"]!=want[i]["kind"] or not is_equal_approx(float(got[i]["x"]),float(want[i]["x"])) or not is_equal_approx(float(got[i]["y"]),float(want[i]["y"])):
+				wild_same=false
+				push_error("Sorteio diferente em %s: %s" % [key,got])
+	var wf=load("res://scripts/fazenda_estado.gd").new()
+	wf.recruited=["wild-cow-6"]
+	wf.escort={"id":"wild-goat-8","kind":"goat"}
+	var wild_taken: bool=WildScript.spawns(wd,"openFields",41,wf.recruited+["wild-goat-8"]).all(func(a): return a["id"]!="wild-cow-6")
+	var wc=load("res://scripts/fazenda_estado.gd").new()
+	var wild_save: bool=wc.import_state(wf.export_state(),41) and wc.recruited==["wild-cow-6"] and wc.escort["kind"]=="goat"
+	var wold: Dictionary=wf.export_state()
+	wold.erase("wild")
+	wild_save=wild_save and wc.import_state(wold,41) and wc.recruited.is_empty() and wc.escort.is_empty()
+	wold["wild"]={"recruited":["a","a"],"escort":{}}
+	wild_save=wild_save and not wc.import_state(wold,41)
+	if not (wild_same and wild_taken and wild_save):
+		push_error("Wild animals failed: %s %s %s" % [wild_same,wild_taken,wild_save])
+		quit(1)
+		return
+	print("NATIVE_WILD_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")
@@ -695,3 +805,6 @@ func _run() -> void:
 	print("NATIVE_WORLD_SMOKE_OK")
 	print("NATIVE_SMOKE_OK")
 	quit(0)
+
+static func fg_load_tool(farm) -> int:
+	return int(load("res://scripts/ferramentas_estado.gd").state(farm,"sickle")["durability"])

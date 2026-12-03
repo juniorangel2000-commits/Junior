@@ -5,20 +5,23 @@ extends RefCounted
 ## fração para o golpe seguinte (ferro 1,5 = golpes de 1 e 2 alternados).
 ## Como na V51, a primeira melhoria de cada nível é encomendada ao Bento (scripts/servicos.gd:
 ## lingotes + madeira/tábua + mão de obra em coroas); depois a bancada de trabalho também faz.
-const TOOLS:=["hatchet","pickaxe","hoe"]
-const NAMES:={"hatchet":"Machadinha","pickaxe":"Picareta","hoe":"Enxada"}
+const TOOLS:=["hatchet","pickaxe","hoe","sickle","shovel"]
+const NAMES:={"hatchet":"Machadinha","pickaxe":"Picareta","hoe":"Enxada","sickle":"Foice","shovel":"Pá"}
+## V51 (MIN_TOOL_TIER): foice e pá já nascem de ferro.
+const MIN_TIER:={"sickle":1,"shovel":1}
 const TIER_NAMES:=["de pedra","de ferro","de ouro","de metal negro"]
 const EFFICIENCY:=[1.0,1.5,2.2,3.2]
 const DURABILITY:=[100,250,450,800]
 const INGOT_ITEM:=["","ironIngot","goldIngot","blackMetalIngot"]
-const INGOTS:={"hatchet":[0,4,5,9],"pickaxe":[0,4,5,9],"hoe":[0,3,4,9]}
+const INGOTS:={"hatchet":[0,4,5,9],"pickaxe":[0,4,5,9],"hoe":[0,3,4,9],"sickle":[0,3,4,9],"shovel":[0,3,4,9]}
 ## Reparo provisório: pedra com pedra lascada e corda; metais com 1 lingote do metal.
 const REPAIR_STONE:={"flakedStone":1,"cord":1}
 
 ## Estado de uma ferramenta; saves antigos (sem registro) contam como pedra nova.
 static func state(farm,tool: String) -> Dictionary:
 	if not farm.tools.has(tool):
-		farm.tools[tool]={"tier":0,"durability":DURABILITY[0],"work":0.0}
+		var t: int=int(MIN_TIER.get(tool,0))
+		farm.tools[tool]={"tier":t,"durability":DURABILITY[t],"work":0.0}
 	return farm.tools[tool]
 
 static func label(farm,tool: String) -> String:

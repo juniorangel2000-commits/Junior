@@ -47,6 +47,8 @@ var chest_open:=false
 var loaded_home: Variant=null
 const Husbandry=preload("res://scripts/criacao.gd")
 var husbandry: Node2D
+const Wild=preload("res://scripts/animais_vale.gd")
+var wild: Node2D
 const Fishing=preload("res://scripts/pesca.gd")
 var fishing: Node2D
 const MachinesUI=preload("res://scripts/maquinas.gd")
@@ -55,7 +57,7 @@ const KitchenUI=preload("res://scripts/cozinha.gd")
 const Nutrition=preload("res://scripts/cozinha_estado.gd")
 var kitchen_ui: CanvasLayer
 var last_food_update: float=0.0
-const TOOL_ART={"hoe":"res://arte/ferramentas/enxada.png","hatchet":"res://arte/ferramentas/machado.png","pickaxe":"res://arte/ferramentas/picareta.png"}
+const TOOL_ART={"hoe":"res://arte/ferramentas/enxada.png","hatchet":"res://arte/ferramentas/machado.png","pickaxe":"res://arte/ferramentas/picareta.png","sickle":"res://arte/itens/sickle.png"}
 const SWING=[-40,-55,-35,15,75,70,45,20,0]
 
 class SoilLayer extends Node2D:
@@ -128,6 +130,19 @@ func _process(delta: float) -> void:
 		diary.setup(scene,player,farm)
 		vale=Vale.new()
 		vale.name="Vale"
+		wild=Wild.new()
+		wild.name="AnimaisVale"
+		scene.add_child(wild)
+		wild.connect("message",func(m):
+			message=m
+			_refresh())
+		vale.connect("area_loaded",func(area,objs):
+			resources.register_area(area,objs)
+			wild.area_loaded(area,objs))
+		vale.connect("area_unloaded",func(area):
+			resources.unregister_area(area)
+			wild.area_unloaded(area))
+		wild.setup(farm,player,vale,null)
 		scene.add_child(vale)
 		vale.setup(scene,player)
 		player.call("mundo_colisoes").set("vale",vale)
@@ -145,12 +160,15 @@ func _process(delta: float) -> void:
 			_load()
 		resources.today=int(_clock()["day"])
 		resources.regrow_ipes(resources.today)
+		resources.reregister(vale)
+		wild.new_day(resources.today)
 		diary.refresh_markers()
 		resources.restore()
 		builder.setup(scene,player,farm)
 		home.setup(scene,player)
 		husbandry=Husbandry.new()
 		husbandry.setup(scene,player,farm,builder)
+		wild.livestock=husbandry
 		fishing=Fishing.new()
 		fishing.setup(scene,player,farm)
 		fishing.connect("result",_fishing_message)
@@ -167,12 +185,15 @@ func _process(delta: float) -> void:
 			home.enter(loaded_home)
 		_rebuild()
 	_advance_action(delta)
+	var vp:=get_viewport()
+	resources.animate(delta,vp.get_canvas_transform().affine_inverse()*vp.get_visible_rect())
 	if is_instance_valid(people):
 		people.update(delta,_clock())
 	if is_instance_valid(diary):
 		var clock:=_clock()
 		diary.update(delta,int(clock["day"]),bool(clock.get("rain",false)))
 	husbandry.update(delta,_clock())
+	wild.update(delta)
 	fishing.update(delta)
 	machine_ui.update(delta,_clock())
 	kitchen_ui.update(delta,_clock())
@@ -212,6 +233,8 @@ func _day_changed(day: int,_rain: bool) -> void:
 	farm.advance(day)
 	resources.today=day
 	resources.regrow_ipes(day)
+	resources.refresh_all()
+	wild.new_day(day)
 	if initialized:
 		_rebuild()
 		_save()
@@ -313,12 +336,17 @@ func _act(point: Vector2,restore: bool,item: String) -> void:
 		_refresh()
 		return
 	if item=="hand":
+		var animal: String=wild.target(point)
+		if animal!="":
+			message=wild.interact(animal)
+			_refresh()
+			return
 		var interaction: String=builder.interact(point,restore)
 		if interaction!="":
 			message=interaction
 			_refresh()
 			return
-	if item in ["hand","hatchet","pickaxe"]:
+	if item in ["hand","hatchet","pickaxe","sickle"]:
 		resources.today=int(_clock()["day"])
 		var id: String=resources.target(point,player.global_position)
 		if id!="":
@@ -459,7 +487,7 @@ func _start_action(point: Vector2,restore: bool) -> void:
 	if item=="fishingRod":
 		fishing.start(point,_clock())
 		return
-	if item in ["wateringCan","hatchet","pickaxe","hoe"]:
+	if item in ["wateringCan","hatchet","pickaxe","hoe","sickle"]:
 		if player.global_position.distance_to(point)>64.0:
 			message="Aproxime-se do alvo."
 			_refresh()

@@ -34,6 +34,11 @@ var fishing_skill: int = 0
 var shop_stock: Dictionary = {}
 var tools: Dictionary = {}
 var ipes: Dictionary = {}
+## Coleta nos cenários do vale: id do ponto ("coast:shell-3") → último dia recolhido.
+var forage: Dictionary = {}
+## Animais do vale (V0.29): ids já trazidos para a propriedade e o que está na corda agora.
+var recruited: Array = []
+var escort: Dictionary = {}
 const Tools=preload("res://scripts/ferramentas_estado.gd")
 var machine_jobs: Dictionary = {}
 const Kitchen=preload("res://scripts/cozinha_estado.gd")
@@ -306,7 +311,7 @@ static func valid_services(v: Variant,today: int) -> bool:
 	return int(v.get("fishing_skill",0))<=2
 
 func export_state() -> Dictionary:
-	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill},"missions":missions.duplicate(true)}
+	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill},"missions":missions.duplicate(true),"forage":forage.duplicate(),"wild":{"recruited":recruited.duplicate(),"escort":escort.duplicate()}}
 
 func import_state(data: Dictionary,today: int) -> bool:
 	var s=data.get("stock")
@@ -421,6 +426,17 @@ func import_state(data: Dictionary,today: int) -> bool:
 	for key in felled:
 		if not key is String or not felled[key] is int or felled[key]<1 or felled[key]>today:
 			return false
+	# Coleta no vale (V0.29): campo opcional, saves antigos não têm.
+	var gathered: Variant=data.get("forage",{})
+	if not gathered is Dictionary or gathered.size()>4096:
+		return false
+	for key in gathered:
+		if not key is String or key.length()>96 or not ":" in key or not gathered[key] is int or gathered[key]<1 or gathered[key]>today:
+			return false
+	# Animais do vale (V0.29): campo opcional.
+	var wild_data: Variant=data.get("wild",{"recruited":[],"escort":{}})
+	if not valid_wild(wild_data):
+		return false
 	# Diário: campo opcional (saves antigos não têm).
 	var diary_data: Variant=data.get("diary",{})
 	if not diary_data is Dictionary:
@@ -476,6 +492,9 @@ func import_state(data: Dictionary,today: int) -> bool:
 	orchard=picked.duplicate()
 	tools=tool_states.duplicate(true)
 	ipes=felled.duplicate()
+	forage=gathered.duplicate()
+	recruited=wild_data["recruited"].duplicate()
+	escort=wild_data["escort"].duplicate()
 	diary=diary_data.duplicate(true)
 	social=social_data.duplicate(true)
 	stories=stories_data.duplicate()
@@ -534,3 +553,18 @@ func transfer_chest(item: String,to_chest: bool,amount: int) -> bool:
 	if chest[item]==0:
 		chest.erase(item)
 	return true
+
+const WILD_KINDS:=["chicken","duck","cow","goat","sheep","pig","horse"]
+static func valid_wild(v: Variant) -> bool:
+	if not v is Dictionary or v.size()!=2 or not v.get("recruited") is Array or not v.get("escort") is Dictionary:
+		return false
+	var ids: Array=v["recruited"]
+	if ids.size()>256:
+		return false
+	for id in ids:
+		if not id is String or id.length()>48 or ids.count(id)>1:
+			return false
+	var e: Dictionary=v["escort"]
+	if e.is_empty():
+		return true
+	return e.size()==2 and e.get("id") is String and e["id"].length()<=48 and not e["id"] in ids and e.get("kind") in WILD_KINDS
