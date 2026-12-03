@@ -13,6 +13,7 @@ var _vigor_card: PanelContainer
 var _vigor_bar: ProgressBar
 var _vigor_value: Label
 var _effect: Label
+var _coins: Label
 var _help: PanelContainer
 var _hint: PanelContainer
 
@@ -67,6 +68,16 @@ func _ready() -> void:
 	row.add_child(title)
 	_vigor_value=Label.new()
 	row.add_child(_vigor_value)
+	_coins=Label.new()
+	_coins.text="0 C"
+	_coins.add_theme_color_override("font_color",Color("#8a5a12"))
+	row.add_child(_coins)
+	var sep:=Label.new()
+	sep.text="  ·  "
+	sep.add_theme_color_override("font_color",Tema.INK_SOFT)
+	row.add_child(sep)
+	row.move_child(_coins,0)
+	row.move_child(sep,1)
 	_vigor_bar=ProgressBar.new()
 	_vigor_bar.max_value=100
 	_vigor_bar.show_percentage=false
@@ -145,7 +156,9 @@ func _process(delta: float) -> void:
 	_toast.position=Vector2((view.x-_toast.size.x)*0.5,view.y-160.0-_toast.size.y*0.5)
 
 ## held: nome e detalhe do item na mão; vigor 0–100; effect: efeito ativo ("" sem efeito).
-func sync(held: String,vigor: int,extra: int,effect: String) -> void:
+func sync(held: String,vigor: int,extra: int,effect: String,coins: int=-1) -> void:
+	if coins>=0:
+		_coins.text="%d C" % coins
 	_held.text=held
 	_vigor_bar.value=vigor
 	_vigor_value.text="%d/100" % vigor if extra<=0 else "%d/100 +%d" % [vigor,extra]

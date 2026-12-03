@@ -586,6 +586,27 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_PEOPLE_SMOKE_OK")
+	# Lojas (V51): preço com qualidade na venda, compra com saldo, regras do Bento e do Augusto.
+	var Shop=load("res://scripts/loja.gd")
+	var shop_data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://dados/moradores.json"))
+	var merchants: Dictionary=shop_data["merchants"]
+	var names: Dictionary=shop_data["item_names"]
+	var shop_farm=load("res://scripts/fazenda_estado.gd").new()
+	shop_farm.transact({},{"turnip":5})
+	shop_farm.quality_gain("turnip",2,2)
+	var sold: Dictionary=Shop.trade(shop_farm,merchants,"seeds","sell","turnip",5,2,names)
+	var bought: Dictionary=Shop.trade(shop_farm,merchants,"seeds","buy","carrotSeeds",3,2,names)
+	var broke: Dictionary=Shop.trade(shop_farm,merchants,"seeds","buy","strawberrySeeds",99,2,names)
+	var early_iron: Dictionary=Shop.trade(shop_farm,merchants,"blacksmith","buy","ironIngot",1,10,names)
+	var no_stone: Dictionary=Shop.trade(shop_farm,merchants,"general","sell","stone",1,2,names)
+	var shop_ok: bool=sold["ok"] and shop_farm.coins==100+48-36 and bought["ok"] and shop_farm.stock.get("carrotSeeds",0)==7 and not broke["ok"] and not early_iron["ok"] and not no_stone["ok"] and Shop.catalog(merchants,"general",5)["buy"].size()==4 and Shop.catalog(merchants,"blacksmith",10)["buy"].keys()==["sickle","shovel"]
+	var shop_clone=load("res://scripts/fazenda_estado.gd").new()
+	shop_ok=shop_ok and shop_clone.import_state(shop_farm.export_state(),2) and shop_clone.coins==112
+	if not shop_ok:
+		push_error("Shop rules failed: %s / %s / %d" % [sold,bought,shop_farm.coins])
+		quit(1)
+		return
+	print("NATIVE_SHOP_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")

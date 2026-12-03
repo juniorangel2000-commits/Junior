@@ -38,6 +38,13 @@ var _hearts: ProgressBar
 var _text: Label
 var _buttons: VBoxContainer
 var _hint: Label
+var _scroll: ScrollContainer
+var _shop: VBoxContainer
+var _shop_side:="buy"
+var _shop_qty: Dictionary={}
+## Ícone de um item (a mochila fornece: arte/itens, cultivos, máquinas...).
+var icon_for: Callable
+const Shop=preload("res://scripts/loja.gd")
 
 func setup(scene: Node2D,p: Node2D,inventory,valley: Node) -> void:
 	player=p
@@ -301,6 +308,7 @@ func _greeting(id: String) -> String:
 	return "Olá! Como você está?"
 
 func _show(id: String,text: String) -> void:
+	_set_shop_mode(false)
 	var n: Dictionary=data["npcs"][id]
 	var a:=affinity(id)
 	_title.text="%s · %s" % [n["name"],n["role"]]
@@ -334,6 +342,10 @@ func _rebuild_buttons(id: String) -> void:
 			var ans: Dictionary=list[(shift+k)%list.size()]
 			_button("“%s”" % ans["text"],func(): _answer(id,ans))
 	_button("Dar um presente" if int(r.get("giftDay",-1))!=day else "Presente de hoje já entregue",func(): _gift_menu(id),int(r.get("giftDay",-1))!=day)
+	var merchant: String=data["npcs"][id]["merchant"]
+	if merchant!="" and data["merchants"].has(merchant):
+		var at_work: bool=people[id]["state"]=="work"
+		_button("Loja: %s" % data["merchants"][merchant]["shop"] if at_work else "Loja fechada agora (volta ao trabalho)",func(): _open_shop(id,"buy"),at_work)
 	var st:=story_status(id)
 	if not st.is_empty():
 		_button(st["label"],func(): _story(id),true)
@@ -468,6 +480,99 @@ func _reward_text(reward: Dictionary) -> String:
 		parts.append("receita: "+item_name(str(reward["recipe"])))
 	return ", ".join(parts)
 
+# ---------- loja ----------
+
+func _set_shop_mode(on: bool) -> void:
+	_text.visible=not on
+	_shop.visible=on
+	# Loja: lista mais larga e coluna de botões estreita.
+	_scroll.custom_minimum_size.x=640.0 if on else 470.0
+	_buttons.custom_minimum_size.x=150.0 if on else 330.0
+	_buttons.get_parent().custom_minimum_size.x=160.0 if on else 340.0
+
+func _open_shop(id: String,side: String,note: String="") -> void:
+	_shop_side=side
+	_set_shop_mode(true)
+	var merchant: String=data["npcs"][id]["merchant"]
+	var m:=Shop.catalog(data["merchants"],merchant,day)
+	for c in _shop.get_children():
+		_shop.remove_child(c)
+		c.queue_free()
+	var head:=Label.new()
+	head.text="%s · %s\nSaldo: %d C%s" % [m["shop"],"Comprar" if side=="buy" else "Vender",int(farm.coins),("\n"+note) if note!="" else ""]
+	head.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_shop.add_child(head)
+	var prices: Dictionary=m[side]
+	var items: Array=prices.keys()
+	if side=="sell":
+		items=items.filter(func(it): return int(farm.stock.get(it,0))>0 and not it in Shop.NON_COMMERCIAL)
+	items.sort_custom(func(a,b): return item_name(a)<item_name(b))
+	if items.is_empty():
+		var empty:=Label.new()
+		empty.text="Nada para vender aqui agora." if side=="sell" else "Nada à venda hoje."
+		empty.add_theme_color_override("font_color",Tema.INK_SOFT)
+		_shop.add_child(empty)
+	for item in items:
+		_shop.add_child(_shop_row(id,item,int(prices[item])))
+	_clear_buttons()
+	_button("Comprar" if side!="buy" else "▸ Comprar",func(): _open_shop(id,"buy"),side!="buy")
+	_button("Vender" if side!="sell" else "▸ Vender",func(): _open_shop(id,"sell"),side!="sell")
+	_button("Voltar",func(): _show(id,_greeting(id)))
+
+func _shop_row(id: String,item: String,price: int) -> Control:
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",6)
+	var icon:=TextureRect.new()
+	icon.custom_minimum_size=Vector2(30,30)
+	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if icon_for.is_valid():
+		icon.texture=icon_for.call(item,1)
+	row.add_child(icon)
+	var label:=Label.new()
+	var have:=int(farm.stock.get(item,0))
+	var shown_price:=price
+	if _shop_side=="sell" and have>0:
+		shown_price=farm.sale_value(item,1,price)
+	label.text="%s  ·  %d C%s" % [item_name(item),shown_price,("   (tem %d)" % have) if have>0 else ""]
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	label.clip_text=true
+	label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.tooltip_text=label.text
+	row.add_child(label)
+	var key:=_shop_side+":"+item
+	var qty:=int(_shop_qty.get(key,1))
+	var minus:=Button.new()
+	minus.text="−"
+	minus.focus_mode=Control.FOCUS_NONE
+	minus.pressed.connect(func(): _shop_qty[key]=maxi(1,qty-1); _open_shop(id,_shop_side))
+	row.add_child(minus)
+	var q:=Label.new()
+	q.text=str(qty)
+	q.custom_minimum_size=Vector2(26,0)
+	q.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(q)
+	var plus:=Button.new()
+	plus.text="+"
+	plus.focus_mode=Control.FOCUS_NONE
+	var limit:=have if _shop_side=="sell" else Shop.MAX_QUANTITY
+	plus.pressed.connect(func(): _shop_qty[key]=mini(maxi(1,limit),qty+1); _open_shop(id,_shop_side))
+	row.add_child(plus)
+	var act:=Button.new()
+	act.text="Comprar" if _shop_side=="buy" else "Vender"
+	act.focus_mode=Control.FOCUS_NONE
+	act.pressed.connect(func(): _trade(id,item,qty))
+	row.add_child(act)
+	return row
+
+func _trade(id: String,item: String,qty: int) -> void:
+	var merchant: String=data["npcs"][id]["merchant"]
+	var r:=Shop.trade(farm,data["merchants"],merchant,_shop_side,item,qty,day,data["item_names"])
+	_shop_qty.erase(_shop_side+":"+item)
+	_open_shop(id,_shop_side,str(r["message"]))
+	if r["ok"]:
+		message.emit("save")
+
 # ---------- utilidades ----------
 
 func item_name(item: String) -> String:
@@ -501,8 +606,8 @@ func _build_ui() -> void:
 	Tema.apply(_panel)
 	_layer.add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_panel.offset_left=-440
-	_panel.offset_right=440
+	_panel.offset_left=-450
+	_panel.offset_right=450
 	_panel.offset_top=-430
 	_panel.offset_bottom=-110
 	var col:=VBoxContainer.new()
@@ -526,14 +631,23 @@ func _build_ui() -> void:
 	body.add_theme_constant_override("separation",14)
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	col.add_child(body)
-	var scroll:=ScrollContainer.new()
-	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size=Vector2(470,0)
-	body.add_child(scroll)
+	_scroll=ScrollContainer.new()
+	_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_scroll.custom_minimum_size=Vector2(470,0)
+	_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(_scroll)
+	var left:=VBoxContainer.new()
+	left.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_scroll.add_child(left)
 	_text=Label.new()
 	_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	scroll.add_child(_text)
+	left.add_child(_text)
+	_shop=VBoxContainer.new()
+	_shop.add_theme_constant_override("separation",4)
+	_shop.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_shop.visible=false
+	left.add_child(_shop)
 	var bscroll:=ScrollContainer.new()
 	bscroll.custom_minimum_size=Vector2(340,0)
 	body.add_child(bscroll)

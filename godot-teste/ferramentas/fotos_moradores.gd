@@ -49,6 +49,16 @@ func _run() -> void:
 	people.call("_give","rosa","sunflower")
 	await _shot("4-presente-entregue")
 	people.call("close_talk")
+	# Loja da Rosa: vender nabos (2 excelentes) e comprar sementes.
+	farm_node.farm.quality_gain("turnip",2,2)
+	people.call("open_talk","rosa")
+	people.call("_open_shop","rosa","sell")
+	people.call("_trade","rosa","turnip",5)
+	await _shot("6-loja-vender")
+	people.call("_open_shop","rosa","buy")
+	people.call("_trade","rosa","carrotSeeds",3)
+	await _shot("7-loja-comprar")
+	people.call("close_talk")
 	# Almoço: moradores na praça.
 	sim.call("restore_clock",day,12*60+45)
 	player.global_position=Vector2(3072+46.5*32,40.5*32)

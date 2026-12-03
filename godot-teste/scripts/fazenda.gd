@@ -130,6 +130,7 @@ func _process(delta: float) -> void:
 		vale.connect("area_changed",func(_area,area_name): hud.call("toast",area_name))
 		people=People.new()
 		people.setup(scene,player,farm,vale)
+		people.icon_for=Callable(inventory_ui,"icon_for")
 		people.connect("message",func(m): if m=="save": _save())
 		initialized=true
 		if _saves_enabled():
@@ -491,7 +492,7 @@ func _refresh() -> void:
 		if effect_id!="":
 			var left: int=int(ceil((float(farm.nutrition.effect["until"])-now)/60.0))
 			effect_text="%s · %dh" % [Nutrition.EFFECTS[effect_id]["name"],maxi(1,left)]
-	hud.call("sync",held,farm.nutrition.vigor,extra,effect_text)
+	hud.call("sync",held,farm.nutrition.vigor,extra,effect_text,int(farm.coins))
 	hud.call("set_visible_in_world",not show_stock)
 	inventory_ui.call("sync",farm.stock,farm.quickbar,selected,farm.water_charges)
 

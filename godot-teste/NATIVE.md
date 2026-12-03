@@ -165,3 +165,11 @@ Pedido do Junior: "melhorar esse sistema de sombras". A projeção continua a me
 - Rotina: trabalho das 8h ao fechamento de cada um, no ponto da loja; almoço na praça (chuva: pousada); folga semanal passeando pela praça 9h–18h (chuva: pousada); depois de fechar, 3 hóspedes por noite na pousada até 21h. Sem interiores ainda: casa e pousada = some da rua. Caminham entre os pontos.
 - Conversa (E): apresentação na primeira vez, depois conversas sorteadas sem repetir; respostas 1×/dia (+2/+1/−2); presente 1×/dia (adora +4, gosta +2, tanto faz +1, não gosta −2; pratos agradam todos); reação fica conhecida; presentes de amizade aos 8/15/25; histórias em 3 partes (entrega itens, recompensa, +3).
 - Save: `social`, `stories`, `coins` (começa com 100, como a V51) e `recipes`; saves antigos carregam. Teste `NATIVE_PEOPLE_SMOKE_OK`.
+
+
+## V0.26 — coroas e lojas (etapa 2, parte 1)
+- `scripts/loja.gd`: regras de `src/systems/commerce.ts` e `src/data/village-commerce.ts` da V51 com os preços exportados (`dados/moradores.json`, `merchants`). Armazém do Augusto com 4 ofertas sorteadas pelo dia (mesmo sorteio da V51); Bento só foice e pá antes do dia 31 (foice/pá pedem 3 lingotes + 2 madeiras), depois minérios com estoque por ciclo; itens de coleta não se vendem; ferramenta só uma de cada.
+- Venda com qualidade (melhores unidades primeiro, fator 1/1,25/1,5); saldo máximo da V51.
+- Loja abre pela conversa, só com o morador no horário de trabalho. Saldo de coroas no HUD.
+- Save aceita todos os itens da V51 (`v51_items`) e guarda `shop_stock`. Teste `NATIVE_SHOP_SMOKE_OK`.
+- Ainda não: serviços dos moradores (aulas, fundição, obras, receitas da Helena), quadro de pedidos.

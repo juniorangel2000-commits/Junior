@@ -19,6 +19,8 @@ var social: Dictionary = {}
 var stories: Dictionary = {}
 var coins: int = 100
 var recipes: Array = []
+## Estoque do Bento já comprado neste ciclo (item -> {cycle, remaining}).
+var shop_stock: Dictionary = {}
 var tools: Dictionary = {}
 var ipes: Dictionary = {}
 const Tools=preload("res://scripts/ferramentas_estado.gd")
@@ -36,6 +38,14 @@ func _init() -> void:
 	for y in range(start.position.y,start.end.y):
 		for x in range(start.position.x,start.end.x):
 			plots[Vector2i(x,y)]={}
+
+static var _v51_items: Array=[]
+static func v51_items() -> Array:
+	if _v51_items.is_empty() and FileAccess.file_exists("res://dados/moradores.json"):
+		var d: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://dados/moradores.json"))
+		if d is Dictionary:
+			_v51_items=d["item_names"].keys()
+	return _v51_items
 
 func quality_counts(item: String,total: int) -> Dictionary:
 	var entry: Dictionary=item_quality.get(item,{})
@@ -254,7 +264,7 @@ func stage(crop: Dictionary) -> int:
 	return 0 if growth<=0.0 else (4 if growth>=1.0 else (3 if growth>=2.0/3.0 else (2 if growth>=1.0/3.0 else 1)))
 
 func export_state() -> Dictionary:
-	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate()}
+	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true)}
 
 func import_state(data: Dictionary,today: int) -> bool:
 	var s=data.get("stock")
@@ -278,6 +288,10 @@ func import_state(data: Dictionary,today: int) -> bool:
 	for def in CATALOG.values():
 		allowed.append(def["seed"])
 		allowed.append(def["harvest"])
+	# Todos os itens da V51 (comprados nas lojas, presentes e histórias dos moradores).
+	for item in v51_items():
+		if not item in allowed:
+			allowed.append(item)
 	var used:=0
 	for key in s:
 		if not key in allowed or not s[key] is int or s[key]<0 or s[key]>999999:
@@ -419,6 +433,8 @@ func import_state(data: Dictionary,today: int) -> bool:
 	stories=stories_data.duplicate()
 	coins=coins_data
 	recipes=recipes_data.duplicate()
+	var stock_data: Variant=data.get("shop_stock",{})
+	shop_stock=stock_data.duplicate(true) if stock_data is Dictionary and stock_data.size()<=8 else {}
 	resource_progress=resources.duplicate(true)
 	water_charges=charges
 	quickbar=slots.duplicate()
