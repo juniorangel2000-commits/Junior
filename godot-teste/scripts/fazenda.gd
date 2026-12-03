@@ -49,6 +49,8 @@ const Husbandry=preload("res://scripts/criacao.gd")
 var husbandry: Node2D
 const Wild=preload("res://scripts/animais_vale.gd")
 var wild: Node2D
+const Horse=preload("res://scripts/cavalo.gd")
+var horse_ctl: Node2D
 const Fishing=preload("res://scripts/pesca.gd")
 var fishing: Node2D
 const MachinesUI=preload("res://scripts/maquinas.gd")
@@ -136,13 +138,22 @@ func _process(delta: float) -> void:
 		wild.connect("message",func(m):
 			message=m
 			_refresh())
+		horse_ctl=Horse.new()
+		horse_ctl.name="Cavalo"
+		scene.add_child(horse_ctl)
+		horse_ctl.connect("message",func(m):
+			message=m
+			_refresh())
 		vale.connect("area_loaded",func(area,objs):
 			resources.register_area(area,objs)
-			wild.area_loaded(area,objs))
+			wild.area_loaded(area,objs)
+			horse_ctl.area_loaded(area,objs))
 		vale.connect("area_unloaded",func(area):
 			resources.unregister_area(area)
-			wild.area_unloaded(area))
+			wild.area_unloaded(area)
+			horse_ctl.area_unloaded(area))
 		wild.setup(farm,player,vale,null)
+		horse_ctl.setup(farm,player,vale,wild)
 		scene.add_child(vale)
 		vale.setup(scene,player)
 		player.call("mundo_colisoes").set("vale",vale)
@@ -162,6 +173,10 @@ func _process(delta: float) -> void:
 		resources.regrow_ipes(resources.today)
 		resources.reregister(vale)
 		wild.new_day(resources.today)
+		horse_ctl.today=resources.today
+		if is_instance_valid(vale) and vale.loaded.has("openFields"):
+			horse_ctl.area_loaded("openFields",vale.loaded["openFields"]["objects"])
+		horse_ctl.restore()
 		diary.refresh_markers()
 		resources.restore()
 		builder.setup(scene,player,farm)
@@ -169,6 +184,7 @@ func _process(delta: float) -> void:
 		husbandry=Husbandry.new()
 		husbandry.setup(scene,player,farm,builder)
 		wild.livestock=husbandry
+		horse_ctl.husbandry=husbandry
 		fishing=Fishing.new()
 		fishing.setup(scene,player,farm)
 		fishing.connect("result",_fishing_message)
@@ -194,6 +210,11 @@ func _process(delta: float) -> void:
 		diary.update(delta,int(clock["day"]),bool(clock.get("rain",false)))
 	husbandry.update(delta,_clock())
 	wild.update(delta)
+	horse_ctl.update(delta)
+	if home.inside and bool(farm.horse.get("riding",false)):
+		horse_ctl.dismount()
+		message="Você desceu para entrar. O cavalo voltou para o estábulo."
+		_refresh()
 	fishing.update(delta)
 	machine_ui.update(delta,_clock())
 	kitchen_ui.update(delta,_clock())
@@ -235,12 +256,15 @@ func _day_changed(day: int,_rain: bool) -> void:
 	resources.regrow_ipes(day)
 	resources.refresh_all()
 	wild.new_day(day)
+	horse_ctl.new_day(day)
 	if initialized:
 		_rebuild()
 		_save()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not initialized:
+		return
+	if is_instance_valid(horse_ctl) and horse_ctl.dialog_open():
 		return
 	if is_instance_valid(people) and people.talking!="":
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
@@ -286,6 +310,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_N:
 				if missions_ui!=null:
 					missions_ui.toggle()
+			KEY_V:
+				if not home.inside and pending.is_empty():
+					message=horse_ctl.toggle_ride()
+					if bool(farm.horse.get("riding",false)):
+						Missions.mark(farm,"rode")
+					_refresh()
 			KEY_B:
 				if not home.inside and not show_stock and not menu_open:
 					if husbandry.menu_open:
@@ -335,7 +365,18 @@ func _act(point: Vector2,restore: bool,item: String) -> void:
 		message=builder.place(builder.tile_at(point))
 		_refresh()
 		return
+	if item=="harvestBasket":
+		resources.today=int(_clock()["day"])
+		horse_ctl.today=resources.today
+		message=horse_ctl.place_basket(point)
+		_refresh()
+		return
 	if item=="hand":
+		var horse_message: String=horse_ctl.interact(point)
+		if horse_message!="" or horse_ctl.dialog_open():
+			message=horse_message
+			_refresh()
+			return
 		var animal: String=wild.target(point)
 		if animal!="":
 			message=wild.interact(animal)

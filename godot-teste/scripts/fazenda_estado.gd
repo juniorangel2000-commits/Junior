@@ -39,6 +39,8 @@ var forage: Dictionary = {}
 ## Animais do vale (V0.29): ids já trazidos para a propriedade e o que está na corda agora.
 var recruited: Array = []
 var escort: Dictionary = {}
+## Cavalo dos Campos (V0.30): confiança, cesta no chão, nome e se está montado.
+var horse: Dictionary = {}
 const Tools=preload("res://scripts/ferramentas_estado.gd")
 var machine_jobs: Dictionary = {}
 const Kitchen=preload("res://scripts/cozinha_estado.gd")
@@ -311,7 +313,7 @@ static func valid_services(v: Variant,today: int) -> bool:
 	return int(v.get("fishing_skill",0))<=2
 
 func export_state() -> Dictionary:
-	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill},"missions":missions.duplicate(true),"forage":forage.duplicate(),"wild":{"recruited":recruited.duplicate(),"escort":escort.duplicate()}}
+	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill},"missions":missions.duplicate(true),"forage":forage.duplicate(),"wild":{"recruited":recruited.duplicate(),"escort":escort.duplicate()},"horse":horse.duplicate(true)}
 
 func import_state(data: Dictionary,today: int) -> bool:
 	var s=data.get("stock")
@@ -437,6 +439,11 @@ func import_state(data: Dictionary,today: int) -> bool:
 	var wild_data: Variant=data.get("wild",{"recruited":[],"escort":{}})
 	if not valid_wild(wild_data):
 		return false
+	var horse_data: Variant=data.get("horse",{})
+	if not load("res://scripts/cavalo.gd").valid(horse_data,today):
+		return false
+	if horse_data is Dictionary and bool(horse_data.get("riding",false)) and not "field-horse-1" in wild_data["recruited"]:
+		return false
 	# Diário: campo opcional (saves antigos não têm).
 	var diary_data: Variant=data.get("diary",{})
 	if not diary_data is Dictionary:
@@ -495,6 +502,7 @@ func import_state(data: Dictionary,today: int) -> bool:
 	forage=gathered.duplicate()
 	recruited=wild_data["recruited"].duplicate()
 	escort=wild_data["escort"].duplicate()
+	horse=horse_data.duplicate(true)
 	diary=diary_data.duplicate(true)
 	social=social_data.duplicate(true)
 	stories=stories_data.duplicate()

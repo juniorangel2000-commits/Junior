@@ -164,14 +164,17 @@ func interact(id: String) -> String:
 		return "Este animal já é seu."
 	if not farm.transact({"cord":1},{}):
 		return "Fabrique uma corda vegetal com 3 fibras (C) para conduzir o animal."
-	var s: Sprite2D=a["sprite"]
+	attach(id,kind,a["sprite"])
+	return "Corda em %s. Leve até um %s na propriedade." % [ARTICLE[kind],Model.RULES[SHELTER[kind]]["name"].to_lower()]
+
+## Prende a corda (a corda já saiu da mochila): o animal passa a seguir o jogador.
+func attach(id: String,kind: String,s: Sprite2D) -> void:
 	var pos: Vector2=s.global_position
 	s.get_parent().remove_child(s)
 	player.get_parent().add_child(s)
 	s.global_position=pos
-	a["area"]="rope"
+	animals[id]={"sprite":s,"kind":kind,"area":"rope","home":Vector2.ZERO,"origin":Vector2.ZERO,"goal":Vector2.ZERO,"wait":0.0,"direction":0,"distance":0.0}
 	farm.escort={"id":id,"kind":kind}
-	return "Corda em %s. Leve até %s na propriedade." % [ARTICLE[kind],"um " + Model.RULES[SHELTER[kind]]["name"].to_lower() if SHELTER[kind]!="aprisco" else "um aprisco"]
 
 func release() -> String:
 	if farm.escort.is_empty():
@@ -208,7 +211,7 @@ func _try_deliver() -> String:
 			animals.erase(id)
 		rope.visible=false
 		livestock.call("_spawn_animal",tile,site["animals"][-1])
-		return "%s agora mora no %s. A corda voltou para a mochila." % [ARTICLE[kind].capitalize(),Model.RULES[site["kind"]]["name"].to_lower()]
+		return "%s agora mora no %s. A corda voltou para a mochila." % [ARTICLE[kind].left(1).to_upper()+ARTICLE[kind].substr(1),Model.RULES[site["kind"]]["name"].to_lower()]
 	return ""
 
 var _deliver_timer:=0.0

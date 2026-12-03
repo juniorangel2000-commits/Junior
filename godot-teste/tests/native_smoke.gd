@@ -792,6 +792,46 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_WILD_SMOKE_OK")
+	# Cavalo dos Campos (V51 horse-taming.ts): 7 dias seguidos de cesta, perda por dia sem cesta,
+	# fora dos Campos ele come sozinho, nome validado, save.
+	var HorseScript=load("res://scripts/cavalo.gd")
+	var hf=load("res://scripts/fazenda_estado.gd").new()
+	var hc=HorseScript.new()
+	hc.farm=hf
+	var h_first: bool=hc.feed(5).begins_with("O cavalo comeu a cesta. Confiança 1/7") and hc.feed(5).begins_with("O cavalo já comeu hoje")
+	hc.feed(6)
+	var h_lost: bool=hc.feeding_day(8)==1 and hc.feed(8).contains("tinha voltado a zero") and int(hf.horse["trust"])==1
+	for hd in range(9,15):
+		hc.feed(hd)
+	var h_tamed: bool=bool(hf.horse["tamed"]) and int(hf.horse["trust"])==7
+	var h_phase: bool=HorseScript.phase(1)["clearance"]==300.0 and HorseScript.phase(3)["clearance"]==170.0 and HorseScript.phase(5)["flee"]==56.0
+	var h_names: bool=HorseScript.name_problem("")!="" and HorseScript.name_problem("Relâmpago d'Ouro")=="" and HorseScript.name_problem("R2")!="" and HorseScript.name_problem("Um nome grande demais")!=""
+	var h_named: bool=hc.give_name("  Trovão  ").begins_with("Trovão agora tem nome") and hf.horse["name"]=="Trovão"
+	var hf2=load("res://scripts/fazenda_estado.gd").new()
+	var hc2=HorseScript.new()
+	hc2.farm=hf2
+	hc2.state()["basket"]={"x":900,"y":900,"day":20}
+	var h_settle: bool=hc2.settle(20,true).is_empty() and hc2.settle(20,false).size()==1 and int(hf2.horse["trust"])==1 and hf2.horse["basket"].is_empty()
+	var hclone=load("res://scripts/fazenda_estado.gd").new()
+	var h_save: bool=hclone.import_state(hf.export_state(),20) and hclone.horse["name"]=="Trovão"
+	var h_old: Dictionary=hf.export_state()
+	h_old.erase("horse")
+	h_save=h_save and hclone.import_state(h_old,20) and hclone.horse.is_empty()
+	h_old["horse"]={"trust":7,"last_fed":14,"tamed":false,"name":"","basket":{},"riding":false}
+	h_save=h_save and not hclone.import_state(h_old,20)
+	h_old["horse"]={"trust":7,"last_fed":14,"tamed":true,"name":"Trovão","basket":{},"riding":true}
+	h_save=h_save and not hclone.import_state(h_old,20)
+	hc.free()
+	hc2.free()
+	var h_missions=load("res://scripts/missoes.gd").new()
+	h_missions.f=hf
+	h_missions.log=load("res://scripts/missoes.gd").new_log()
+	var h_mission_ok: bool=h_missions.tests["cavalo/tame"].call(h_missions) and h_missions.tests["cavalo/basket"].call(h_missions)
+	if not (h_first and h_lost and h_tamed and h_phase and h_names and h_named and h_settle and h_save and h_mission_ok):
+		push_error("Horse failed: %s %s %s %s %s %s %s %s %s" % [h_first,h_lost,h_tamed,h_phase,h_names,h_named,h_settle,h_save,h_mission_ok])
+		quit(1)
+		return
+	print("NATIVE_HORSE_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")

@@ -203,3 +203,10 @@ Pedido do Junior: "melhorar esse sistema de sombras". A projeção continua a me
 - Foice e pá entram nas ferramentas (já nascem de ferro, como na V51) e no Bento (melhoria e reparo).
 - `scripts/animais_vale.gd`: animais soltos sorteados a cada manhã por cenário, com o mesmo sorteio da V51 (`wild-spawns.ts`; teste compara com o jogo publicado). Com uma corda, mão + E prende o animal, que segue o jogador; perto de um abrigo certo na propriedade (galinheiro, curral, aprisco, chiqueiro) ele é alojado e a corda volta. Mão + E no animal da corda solta-o. O botão provisório "Alojar" do abrigo saiu.
 - Save: campos opcionais `forage` e `wild` (`recruited`, `escort`), validados; saves antigos carregam. Testes `NATIVE_FORAGE_SMOKE_OK` e `NATIVE_WILD_SMOKE_OK`. Fotos: `ferramentas/fotos_coleta.gd`.
+
+## V0.30 — cavalo dos Campos (etapa 4, parte 3)
+- `scripts/cavalo.gd`, regras de `horse-taming.ts` da V51: use a cesta de colheita nos Campos e ela fica no chão; o cavalo vem comer quando você está longe o bastante (300 px nos dias 1–2, 170 nos dias 3–4, 56 depois) e foge se você chega perto. Um avanço por dia, 7 dias seguidos para domar; um dia inteiro sem cesta zera a confiança. Fora dos Campos ele come a cesta sozinho. Mão + E no cavalo mostra a confiança; na cesta, recolhe.
+- Domado: mão + E abre "Como vai se chamar?" (até 16 letras, só letras, espaços, hífen e apóstrofo). Com nome, corda e um estábulo pronto, a corda leva o cavalo até o estábulo (mesma condução dos animais soltos).
+- Montaria (V): perto do cavalo no estábulo; o desenho do cavaleiro sentado da V51 (8 direções) sobre o cavalo, subindo e descendo com o lombo (`dados/cavalo.json`, de `horse-rider-lift.json`); 1,9× mais rápido. Ao entrar em casa você desce e ele volta ao estábulo.
+- Missões do capítulo "Cavalo selvagem" agora contam (`cesta`, confiança 4, domar, montar).
+- Save: campo opcional `horse` (validado como na V51; montado só com o cavalo na propriedade). Teste `NATIVE_HORSE_SMOKE_OK`. Fotos: `ferramentas/fotos_cavalo.gd`.
