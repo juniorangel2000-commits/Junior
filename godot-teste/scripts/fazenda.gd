@@ -55,6 +55,10 @@ const Hives=preload("res://scripts/colmeias_ipe.gd")
 var hives: Node2D
 const Trees=preload("res://scripts/arvores.gd")
 var trees: Node2D
+const Mine=preload("res://scripts/mina.gd")
+var mine: Node2D
+var loaded_mine: Variant=null
+var mine_target: Dictionary={}
 const Fishing=preload("res://scripts/pesca.gd")
 var fishing: Node2D
 const MachinesUI=preload("res://scripts/maquinas.gd")
@@ -197,6 +201,10 @@ func _process(delta: float) -> void:
 		resources.restore()
 		builder.setup(scene,player,farm)
 		home.setup(scene,player)
+		mine=Mine.new()
+		mine.name="MinaAntiga"
+		scene.add_child(mine)
+		mine.setup(scene,player,farm)
 		husbandry=Husbandry.new()
 		husbandry.setup(scene,player,farm,builder)
 		wild.livestock=husbandry
@@ -215,6 +223,8 @@ func _process(delta: float) -> void:
 		kitchen_ui.connect("changed",_machine_message)
 		if loaded_home is Vector2:
 			home.enter(loaded_home)
+		elif loaded_mine!=null:
+			mine.restore(loaded_mine,int(_clock()["day"]),Vale.layout())
 		_rebuild()
 	_advance_action(delta)
 	var vp:=get_viewport()
@@ -229,7 +239,9 @@ func _process(delta: float) -> void:
 	horse_ctl.update(delta)
 	var tclock: Dictionary=_clock()
 	trees.update(delta,float(int(tclock["day"])-1)*1440.0+float(tclock["minute"]))
-	if home.inside and bool(farm.horse.get("riding",false)):
+	if mine.inside:
+		_mine_update(delta)
+	if (home.inside or mine.inside) and bool(farm.horse.get("riding",false)):
 		horse_ctl.dismount()
 		message="Você desceu para entrar. O cavalo voltou para o estábulo."
 		_refresh()
@@ -260,7 +272,7 @@ func _track_missions() -> void:
 	if missions==null:
 		return
 	var day: int=int(_clock()["day"])
-	var earned: Array=missions.track(farm,day,"property" if home.inside else vale.current)
+	var earned: Array=missions.track(farm,day,"property" if home.inside else "mine" if mine.inside else vale.current)
 	missions_ui.refresh(day)
 	for ch in earned:
 		missions_ui.celebrate(ch)
@@ -269,6 +281,8 @@ func _clock() -> Dictionary:
 	return get_node("/root/MundoSimulacao").call("snapshot")
 
 func _day_changed(day: int,_rain: bool) -> void:
+	if is_instance_valid(mine):
+		mine.today=day
 	farm.advance(day)
 	resources.today=day
 	resources.regrow_ipes(day)
@@ -284,6 +298,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not initialized:
 		return
 	if is_instance_valid(horse_ctl) and horse_ctl.dialog_open():
+		return
+	if is_instance_valid(mine) and mine.dialog_open():
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+			mine.close_dialog()
 		return
 	if is_instance_valid(people) and people.talking!="":
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
@@ -330,7 +348,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if missions_ui!=null:
 					missions_ui.toggle()
 			KEY_V:
-				if not home.inside and pending.is_empty():
+				if not home.inside and not mine.inside and pending.is_empty():
 					message=horse_ctl.toggle_ride()
 					if bool(farm.horse.get("riding",false)):
 						Missions.mark(farm,"rode")
@@ -371,6 +389,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_start_action(player.get_global_mouse_position(),event.shift_pressed)
 
 func _act(point: Vector2,restore: bool,item: String) -> void:
+	if not mine_target.is_empty():
+		var node: Dictionary=mine_target
+		mine_target={}
+		if mine.inside:
+			message=mine.strike(node)
+			_refresh()
+		return
 	if is_instance_valid(people) and builder.selected=="" and people.try_talk(point,player.global_position):
 		return
 	if is_instance_valid(diary) and builder.selected=="":
@@ -529,6 +554,12 @@ func _start_action(point: Vector2,restore: bool) -> void:
 		return
 	if husbandry.menu_open:
 		return
+	if mine.inside:
+		_mine_action(point)
+		return
+	if vale.current=="highland" and not home.inside and mine.near_entrance(point,Vale.layout()):
+		_enter_mine()
+		return
 	if not home.inside:
 		if husbandry.selected!="":
 			message=husbandry.place(point)
@@ -648,7 +679,7 @@ func _save() -> bool:
 	var f:=FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
 	if f==null:
 		return false
-	f.store_var({"schema":1,"day":int(clock["day"]),"minute":float(clock["minute"]),"position":home.exterior_position if home.inside else player.global_position,"home_position":player.global_position-Home.ORIGIN if home.inside else null,"farm":farm.export_state()},false)
+	f.store_var({"schema":1,"day":int(clock["day"]),"minute":float(clock["minute"]),"position":home.exterior_position if home.inside else mine.exterior_position if mine.inside else player.global_position,"mine_position":mine.saved_position(),"home_position":player.global_position-Home.ORIGIN if home.inside else null,"farm":farm.export_state()},false)
 	f.flush()
 	f.close()
 	if FileAccess.file_exists(SAVE) and DirAccess.copy_absolute(SAVE,SAVE+".bak")!=OK:
@@ -681,6 +712,7 @@ func _load() -> void:
 		var room_pos: Variant=data.get("home_position")
 		if room_pos is Vector2 and room_pos.is_finite() and Home.walkable(room_pos):
 			loaded_home=room_pos
+		loaded_mine=data.get("mine_position")
 		message="Progresso recuperado."
 		return
 
@@ -798,3 +830,104 @@ func machines_ready() -> bool:
 
 func kitchen_ready() -> bool:
 	return is_instance_valid(kitchen_ui) and is_instance_valid(kitchen_ui.panel)
+
+# ---------------------------------------------------------------- Mina Antiga (V0.32)
+func _enter_mine() -> void:
+	if bool(farm.horse.get("riding",false)):
+		horse_ctl.dismount()
+	var day:=int(_clock()["day"])
+	hud.call("toast",mine.enter_hall(day))
+	_save()
+
+func _mine_action(point: Vector2) -> void:
+	var item: String=farm.quickbar[selected]
+	var where: String=mine.interact()
+	var facing: Vector2=player.call("facing_vector")
+	if where=="" and item=="pickaxe":
+		var node: Dictionary=mine.block_at(point,facing)
+		if node.is_empty():
+			message="Nenhuma rocha ao alcance."
+			_refresh()
+			return
+		farm.nutrition.spend(1,Nutrition.absolute(_clock()))
+		mine_target=node
+		pending={"point":Vector2(node["x"]*32+16,node["y"]*32+16)+Mine.ORIGIN,"restore":false,"item":"pickaxe","impacted":false}
+		action_elapsed=0.0
+		player.set("tool_busy",true)
+		action_sprite.visible=true
+		return
+	if where=="" and mine.mining and not mine.block_at(point,facing).is_empty():
+		message="Equipe sua picareta para escavar."
+		_refresh()
+		return
+	_mine_go(where)
+
+func _mine_go(where: String) -> void:
+	var day:=int(_clock()["day"])
+	match where:
+		"":
+			return
+		"leave":
+			hud.call("toast",mine.leave(Vale.layout()))
+			_save()
+		"hall":
+			hud.call("toast",mine.return_hall())
+			_save()
+		"entry":
+			mine.open_entry_dialog(func():
+				hud.call("toast",mine.enter_mining(day))
+				_save())
+		_:
+			message=where
+			_refresh()
+
+func _mine_update(delta: float) -> void:
+	var r: String=mine.update(delta)
+	if r.begins_with("@"):
+		hud.call("toast",r.substr(1))
+	elif r!="" and pending.is_empty():
+		_mine_go(r)
+
+func mine_ready() -> bool:
+	return is_instance_valid(mine)
+
+## Teste do executável: entra na mina, escava um bloco nas galerias e volta ao Platô.
+func mine_selftest() -> String:
+	if not ResourceLoader.exists(Mine.TERRAIN_ATLAS) or not ResourceLoader.exists(Mine.HALL_ART):
+		return "art missing"
+	var back: Vector2=player.global_position
+	var old_mine: Dictionary=farm.mine.duplicate(true)
+	var old_pick:=int(farm.stock.get("pickaxe",0))
+	var old_stone:=int(farm.stock.get("stone",0))
+	farm.stock["pickaxe"]=maxi(1,old_pick)
+	var day:=int(_clock()["day"])
+	mine.enter_hall(day)
+	if not mine.inside or not mine.move_allowed(player.global_position):
+		return "hall"
+	mine.update(0.016)
+	if mine.interact()!="" and mine.interact()!="leave":
+		return "hall interact"
+	mine.enter_mining(day)
+	mine.update(0.016)
+	if not mine.mining or not mine.move_allowed(player.global_position) or mine._chunks.is_empty():
+		return "galleries"
+	var node: Dictionary=mine.block_at(player.global_position+Vector2(-40,0),Vector2.LEFT)
+	if node.is_empty():
+		return "no rock"
+	var dug:=false
+	for i in 12:
+		mine.strike(node)
+		if mine.state()["changes"].get(str(Mine.Geo.cell_index(node["x"],node["y"])),{}).get("dug",false):
+			dug=true
+			break
+	if not dug or Mine.Geo.rock_at(mine.state(),node["x"],node["y"]):
+		return "strike"
+	mine.return_hall()
+	mine.leave(Vale.layout())
+	if mine.inside or player.global_position.distance_to(Mine.highland_approach(Vale.layout()))>60.0:
+		return "leave"
+	player.global_position=back
+	farm.mine=old_mine
+	farm.stock["pickaxe"]=old_pick
+	farm.stock["stone"]=old_stone
+	return ""

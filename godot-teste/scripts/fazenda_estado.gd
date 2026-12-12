@@ -44,6 +44,8 @@ var horse: Dictionary = {}
 ## Colmeias nos ipês e árvores plantadas (V0.31).
 var bees: Dictionary = {}
 var trees: Dictionary = {}
+## Mina Antiga (V0.32): estado do subsolo da V51 (semente, alterações, expedições).
+var mine: Dictionary = {}
 const Tools=preload("res://scripts/ferramentas_estado.gd")
 var machine_jobs: Dictionary = {}
 const Kitchen=preload("res://scripts/cozinha_estado.gd")
@@ -316,7 +318,7 @@ static func valid_services(v: Variant,today: int) -> bool:
 	return int(v.get("fishing_skill",0))<=2
 
 func export_state() -> Dictionary:
-	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill},"missions":missions.duplicate(true),"forage":forage.duplicate(),"wild":{"recruited":recruited.duplicate(),"escort":escort.duplicate()},"horse":horse.duplicate(true),"bees":bees.duplicate(true),"trees":trees.duplicate(true)}
+	return {"stock":stock.duplicate(true),"plots":plots.duplicate(true),"water_charges":water_charges,"quickbar":quickbar.duplicate(),"resource_progress":resource_progress.duplicate(true),"buildings":buildings.duplicate(true),"chest":chest.duplicate(true),"item_quality":item_quality.duplicate(true),"livestock":livestock.export_state(),"fish_records":fish_records.duplicate(true),"machine_jobs":machine_jobs.duplicate(true),"nutrition":nutrition.export_state(),"orchard":orchard.duplicate(),"tools":tools.duplicate(true),"ipes":ipes.duplicate(),"diary":diary.duplicate(true),"social":social.duplicate(true),"stories":stories.duplicate(),"coins":coins,"recipes":recipes.duplicate(),"shop_stock":shop_stock.duplicate(true),"services":{"contract":contract.duplicate(),"orders":orders.duplicate(true),"order_seq":order_seq,"scrap_job":scrap_job.duplicate(),"requests":requests.duplicate(),"dish_day":dish_day,"fishing_skill":fishing_skill},"missions":missions.duplicate(true),"forage":forage.duplicate(),"wild":{"recruited":recruited.duplicate(),"escort":escort.duplicate()},"horse":horse.duplicate(true),"bees":bees.duplicate(true),"trees":trees.duplicate(true),"mine":mine.duplicate(true)}
 
 func import_state(data: Dictionary,today: int) -> bool:
 	var s=data.get("stock")
@@ -324,7 +326,7 @@ func import_state(data: Dictionary,today: int) -> bool:
 	if not s is Dictionary or not p is Dictionary or p.size()>6912:
 		return false
 	var allowed:=["hoe","wateringCan","hatchet","pickaxe","wood","stone","branch","log","plank","scrap","fiber","ironShard","fertilizer","oakSeed","pineSeed","herb","mushroom","cord","flakedStone","handle","peg","hammer","blade","handsaw","board","furniture","doorKit","windowKit","hardwood","hay","egg","duckEgg","milk","goatMilk","wool","manure","feather","milkPail","shears","ironIngot","fishingRod","bait","fish","cloth"]
-	for item in ["cheesePress","butterChurn","spinningWheel","loom","clayOven","preserveKeg","waxPress","composter","stoneMill","forge","board","ironIngot","peg","spring","gear","ironShard","cord","hardwood","stone","wood","nails","hinge","metalPart","scrap","strawberry","honey","strawberryJam","watermelon","watermelonJam","beeswax","candle","manure","freshGrass","fertilizer","fiber","milk","cheese","goatMilk","goatCheese","butter","wool","yarn","woolCloth","wheat","flour","corn","cornmeal","oat","oatFlakes","egg","homemadeBread","cornBroa","carrot","carrotCake","duckEgg","strawberryPie","apple","applePie","honeyCake","ironOre"]:
+	for item in ["cheesePress","butterChurn","spinningWheel","loom","clayOven","preserveKeg","waxPress","composter","stoneMill","forge","board","ironIngot","peg","spring","gear","ironShard","cord","hardwood","stone","wood","nails","hinge","metalPart","scrap","strawberry","honey","strawberryJam","watermelon","watermelonJam","beeswax","candle","manure","freshGrass","fertilizer","fiber","milk","cheese","goatMilk","goatCheese","butter","wool","yarn","woolCloth","wheat","flour","corn","cornmeal","oat","oatFlakes","egg","homemadeBread","cornBroa","carrot","carrotCake","duckEgg","strawberryPie","apple","applePie","honeyCake","ironOre","goldShard","goldOre","blackMetalShard","blackMetalOre","lantern"]:
 		if not item in allowed:
 			allowed.append(item)
 	allowed.append("campfire")
@@ -451,6 +453,10 @@ func import_state(data: Dictionary,today: int) -> bool:
 	var trees_data: Variant=data.get("trees",{})
 	if not load("res://scripts/colmeias_ipe.gd").valid(bees_data,today) or not load("res://scripts/arvores.gd").valid(trees_data):
 		return false
+	# Mina (V0.32): campo opcional.
+	var mine_data: Variant=data.get("mine",{})
+	if not load("res://scripts/mina_geologia.gd").valid(mine_data,maxi(today,1)):
+		return false
 	# Diário: campo opcional (saves antigos não têm).
 	var diary_data: Variant=data.get("diary",{})
 	if not diary_data is Dictionary:
@@ -512,6 +518,7 @@ func import_state(data: Dictionary,today: int) -> bool:
 	horse=horse_data.duplicate(true)
 	bees=bees_data.duplicate(true)
 	trees=trees_data.duplicate(true)
+	mine=mine_data.duplicate(true)
 	diary=diary_data.duplicate(true)
 	social=social_data.duplicate(true)
 	stories=stories_data.duplicate()

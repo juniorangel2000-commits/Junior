@@ -134,5 +134,10 @@ func _smoke_export() -> void:
 		push_error("NATIVE_EXPORT_FAIL: kitchen unavailable")
 		get_tree().quit(1)
 		return
+	var mine_error: String=farm_node.call("mine_selftest")
+	if mine_error!="":
+		push_error("NATIVE_EXPORT_FAIL: mine "+mine_error)
+		get_tree().quit(1)
+		return
 	print("NATIVE_EXPORT_SMOKE_OK")
 	get_tree().quit(0)

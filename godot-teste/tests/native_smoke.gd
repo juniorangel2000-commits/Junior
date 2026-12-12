@@ -861,6 +861,77 @@ func _run() -> void:
 		quit(1)
 		return
 	print("NATIVE_HIVES_TREES_SMOKE_OK")
+	# Mina Antiga (V51 underground-layout/geology/renewal): mesmos blocos, minérios, colisão, escuridão
+	# e a mesma rocha renascendo nas galerias secundárias.
+	var Geo=load("res://scripts/mina_geologia.gd")
+	var mseed: int=Geo.seed_for("Celina",3)
+	var ml: Dictionary=Geo.layout(mseed)
+	var mrock:=0
+	var mz1:=0
+	var mz2:=0
+	var mchk:=0
+	for i in ml["rock"].size():
+		mrock+=ml["rock"][i]
+		if ml["zone"][i]==1: mz1+=1
+		if ml["zone"][i]==2: mz2+=1
+		if ml["rock"][i]==1: mchk=(mchk*31+i)%1000000007
+	var mstate: Dictionary=Geo.new_state(mseed)
+	var mcounts:={"stone":0,"iron":0,"gold":0,"blackMetal":0}
+	for y in Geo.HEIGHT:
+		for x in Geo.WIDTH:
+			if ml["rock"][Geo.cell_index(x,y)]==1:
+				mcounts[Geo.material_at(mstate,x,y)]+=1
+	var mmasks:=0
+	for y in range(100,140):
+		for x in range(60,100):
+			mmasks=(mmasks*17+Geo.wall_mask(mstate,x,y))%1000003
+	var mblocked:=0
+	for y in range(5400,5600,7):
+		for x in range(2400,2700,5):
+			if Geo.blocked(mstate,x,y): mblocked+=1
+	var mhall:=0
+	for y in range(150,512,6):
+		for x in range(0,768,6):
+			if Geo.hall_blocked(x,y): mhall+=1
+	var md1: Dictionary=Geo.darkness(3000,false)
+	var md2: Dictionary=Geo.darkness(800,true)
+	var mine_geo: bool=mseed==145910960 and mrock==27376 and mz1==15778 and mz2==7134 and mchk==805019676 and mcounts=={"stone":21693,"iron":5117,"gold":556,"blackMetal":10} and absf(Geo.mine_hash(mseed,5,9)-0.8064009470399469)<1e-12 and mmasks==619957 and mblocked==410 and mhall==4729 and absf(md1["alpha"]-0.7391666666666666)<1e-9 and absf(md1["radius"]-83.69444444444444)<1e-9 and absf(md2["alpha"]-0.9825581395348837)<1e-9 and absf(md2["radius"]-139.3953488372093)<1e-9
+	var renew_cells:=[16022,16023,16024,16025,16026,16027,16028,16029,16030,16031,16037,16038,16039,16040,16041,16042,16043,16044,16045,16046,16047,16048,16049,16050,16051,16052,16053,16054,16055,16056,16057,16058,16059,16060,16061,16062,16115,16116,16117,16118]
+	var rmine: Dictionary=Geo.new_state(mseed)
+	for i in renew_cells:
+		var cp: Vector2i=Geo.cell_point(i)
+		rmine["changes"][str(i)]={"mineral":Geo.material_at(rmine,cp.x,cp.y),"dug":true,"dugDay":3}
+	rmine["revision"]=40
+	rmine["expedition"]={"id":1,"inside":false,"enteredDay":3,"exitedDay":3}
+	var rcount: int=Geo.begin_expedition(rmine,10,[Geo.ENTRY+Geo.MINE_ARRIVAL,Geo.MINING_ENTRY])
+	var renewed: Array=[]
+	for k in rmine["changes"]:
+		if rmine["changes"][k].has("cycle"):
+			renewed.append([int(k),rmine["changes"][k]["mineral"]])
+	renewed.sort()
+	var mine_renew: bool=rcount==14 and renewed==[[16022,"iron"],[16023,"iron"],[16024,"stone"],[16025,"iron"],[16037,"stone"],[16038,"stone"],[16039,"stone"],[16040,"stone"],[16041,"stone"],[16042,"iron"],[16115,"stone"],[16116,"stone"],[16117,"stone"],[16118,"stone"]] and rmine["renewal"]=={"day":10,"count":14,"sequence":1,"lastRegeneratedDay":10} and rmine["expedition"]=={"id":2,"inside":true,"enteredDay":10}
+	var mine_drop: bool=Geo.metal_drop("iron","mine-145910960-12345")=={"ironShard":1} and Geo.metal_drop("gold","x")=={"goldShard":1} and Geo.can_mine(0,"iron") and not Geo.can_mine(0,"gold") and Geo.can_mine(1,"gold") and not Geo.can_mine(1,"blackMetal")
+	var mf=load("res://scripts/fazenda_estado.gd").new()
+	mf.mine=rmine
+	var mc=load("res://scripts/fazenda_estado.gd").new()
+	var mine_save: bool=mc.import_state(mf.export_state(),10) and mc.mine["renewal"]["count"]==14
+	var mold: Dictionary=mf.export_state()
+	mold.erase("mine")
+	mine_save=mine_save and mc.import_state(mold,10) and mc.mine.is_empty()
+	mold["mine"]={"version":1,"seed":mseed,"changes":{"0":{"dug":true}},"revision":1}
+	mine_save=mine_save and not mc.import_state(mold,10)
+	mold["mine"]={"version":1,"seed":mseed,"changes":{"16022":{"hits":7}},"revision":1}
+	mine_save=mine_save and not mc.import_state(mold,10)
+	var mm=load("res://scripts/missoes.gd").new()
+	mm.f=mf
+	mm.log=load("res://scripts/missoes.gd").new_log()
+	mm.log["areas"].append("mine")
+	var mine_mission: bool=mm.tests["luz-no-escuro/mine"].call(mm) and not "luz-no-escuro/mine" in load("res://scripts/missoes.gd").UNAVAILABLE
+	if not (mine_geo and mine_renew and mine_drop and mine_save and mine_mission):
+		push_error("Mine failed: %s %s %s %s %s" % [mine_geo,mine_renew,mine_drop,mine_save,mine_mission])
+		quit(1)
+		return
+	print("NATIVE_MINE_SMOKE_OK")
 	print("NATIVE_KITCHEN_SMOKE_OK")
 	print("NATIVE_MACHINES_SMOKE_OK")
 	print("NATIVE_FISHING_SMOKE_OK")

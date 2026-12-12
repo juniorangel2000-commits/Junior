@@ -13,7 +13,7 @@ var tool_busy := false
 var food_speed: float=1.0
 var mount_speed: float=1.0
 var home_mode:=false
-var home_controller: RefCounted
+var home_controller: Object
 const MundoColisoes = preload("res://scripts/mundo_colisoes.gd")
 var _mundo: Node2D
 var _movimento_nativo: Object
