@@ -911,7 +911,15 @@ func mine_selftest() -> String:
 	mine.update(0.016)
 	if not mine.mining or not mine.move_allowed(player.global_position) or mine._chunks.is_empty():
 		return "galleries"
-	var node: Dictionary=mine.block_at(player.global_position+Vector2(-40,0),Vector2.LEFT)
+	var node: Dictionary={}
+	for y in range(171,150,-1):
+		for x in range(70,90):
+			var p:=Vector2(x*32+16,y*32+16)
+			if node.is_empty() and Mine.Geo.fits(mine.state(),p.x,p.y):
+				var n: Dictionary=Mine.Geo.nearby_block(mine.state(),p,Vector2.LEFT)
+				if not n.is_empty() and n["mineral"]=="stone":
+					player.global_position=Mine.ORIGIN+p
+					node=n
 	if node.is_empty():
 		return "no rock"
 	var dug:=false

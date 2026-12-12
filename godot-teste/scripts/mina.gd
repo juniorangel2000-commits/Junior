@@ -620,7 +620,7 @@ func _update_light(view_rect: Rect2) -> void:
 	_dark_material.set_shader_parameter("darkness",minf(0.99,float(d["alpha"])))
 
 func _draw_dark() -> void:
-	if _dark.has_meta("rect"):
+	if is_instance_valid(_dark) and _dark.has_meta("rect"):
 		_dark.draw_rect(_dark.get_meta("rect"),Color.WHITE)
 
 # ------------------------------------------------------------------ aviso das galerias
