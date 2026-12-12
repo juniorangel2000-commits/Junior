@@ -30,7 +30,7 @@ export interface NpcOuting{
  readonly festival?:string;
 }
 const H=(h:number,m=0)=>h*60+m;
-/** Saem de manhã, antes do almoço; o Damião só à tarde, porque de manhã pesca no lago. */
+/** Saem de manhã, antes do almoço; o Wener só à tarde, porque de manhã pesca no lago. */
 export const NPC_OUTINGS:readonly NpcOuting[]=[
  {id:'rosa',area:'orchard',weekdays:[2,5],start:H(9),end:H(11,30),spot:{x:1328,y:1616},facing:'up',activity:'Colhendo frutas',
   lines:['Estas árvores ficaram anos sem ninguém, e mesmo assim continuam dando fruta. A terra daqui é generosa.','Venho no começo da semana e no fim. O que eu colho vira muda e semente para a loja.','Se achar fruta caída, pode levar. Eu compro na vila, se quiser vender.'],

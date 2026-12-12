@@ -5,6 +5,9 @@ import {villageAccessUnlocked,receiveDamiaoIntroduction,invitationGate,invitatio
 import {damiaoAtLake} from '../src/data/fisher-schedule';
 import {fisherTrade,fisherService} from '../src/systems/fisher-transactions';
 import {ITEM_IDS} from '../src/data/items';
+import {newFishingProgress} from '../src/systems/fishing-progress';
+import {storyStatus} from '../src/systems/npc-stories';
+import {trackMissions} from '../src/systems/missions';
 const fresh=()=>{const s=createNewSave(createCharacterProfile('Primeiro encontro'));s.activeArea='fishingLake';s.fishingLakePosition={x:92.5*32,y:33.5*32};return s;};
 describe('first rod and village introduction',()=>{
  it('starts new games without a rod and blocks both entrances while keeping Damião at the lake all day',()=>{
@@ -32,6 +35,30 @@ describe('first rod and village introduction',()=>{
  it('preserves access, equipment and money in legacy saves without the new marker',()=>{
   const old=fresh();delete old.damiaoIntroduction;old.inventory.fishingRod=1;old.villageEconomy!.coins=237;
   const loaded=migrateSave(old)!;expect(loaded).not.toBeNull();expect(villageAccessUnlocked(loaded)).toBe(true);expect(loaded.inventory.fishingRod).toBe(1);expect(loaded.villageEconomy!.coins).toBe(237);expect(receiveDamiaoIntroduction(loaded,()=>true).ok).toBe(false);
+ });
+ it.each([undefined,true])('preserva o progresso do pescador nos saves anteriores, com apresentação %s',introduction=>{
+  const old=fresh();old.day=80;
+  if(introduction===undefined)delete old.damiaoIntroduction;else old.damiaoIntroduction=introduction;
+  // A vara original já saiu da mochila; o histórico continua sendo a fonte da entrega única.
+  old.inventory.fishingRod=0;
+  old.npcSocial={version:1,players:{damiao:{affinity:18,responseDay:79}},pairs:{},memories:{}};
+  old.npcStories={damiao:2};old.npcOutingGifts={damiao:79};old.festivalDone={'beach-party':1};
+  old.villageProgress!.fishingSkill=2;old.villageProgress!.rareFishTaskCompleted=true;
+  old.fishingProgress={...newFishingProgress(),rodTier:2,preparedBait:true,bait:'insect',orderDay:79};
+  trackMissions(old);old.missions!.events=['service:fishing-order','service:fishing-specimens-sell'];trackMissions(old);
+  expect(validateSave(old)).toBe(true);
+  const loaded=migrateSave(JSON.parse(JSON.stringify(old)))!;
+  expect(loaded).not.toBeNull();expect(loaded.damiaoIntroduction).toBe(introduction);
+  expect(loaded.npcSocial).toEqual(old.npcSocial);expect(loaded.npcStories).toEqual({damiao:2});
+  expect(storyStatus(loaded,'damiao')).toMatchObject({done:2,unlocked:true,story:{title:'O barco do Wener'}});
+  expect(loaded.npcOutingGifts).toEqual({damiao:79});expect(loaded.festivalDone).toEqual({'beach-party':1});
+  expect(loaded.fishingProgress).toEqual(old.fishingProgress);expect(loaded.villageProgress).toEqual(old.villageProgress);
+  trackMissions(loaded);
+  expect(loaded.missions!.done).toEqual(expect.arrayContaining(['diario-cheio/task','diario-cheio/rod2','diario-cheio/order','diario-cheio/sell']));
+  expect(villageAccessUnlocked(loaded)).toBe(true);
+  const before=structuredClone(loaded);let writes=0;
+  expect(receiveDamiaoIntroduction(loaded,()=>{writes++;return true;}).ok).toBe(false);
+  expect(writes).toBe(0);expect(loaded).toEqual(before);expect(loaded.inventory.fishingRod).toBe(0);
  });
  it('places the physical barrier at an edited city exit as well',()=>{
   const s=fresh(),exit={x:46,y:69},g=invitationGate('cityForest',exit);expect(invitationGateBlocked(s,'cityForest',g.x,g.y,exit)).toBe(true);

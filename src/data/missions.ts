@@ -52,7 +52,7 @@ const MAIN:Chapter[]=[
   m('good','Colher algo de qualidade excelente',c=>ALL_CROPS.some(i=>c.excellent(i))),
   m('plants30','Ter 30 plantas na horta ao mesmo tempo',c=>c.count(c.s.crops.length,30)),
  ]},
- {id:'primeiro-anzol',title:'Primeiro anzol',achievement:'Linha na água',description:'Aprendeu a pescar com o Damião.',missions:[
+ {id:'primeiro-anzol',title:'Primeiro anzol',achievement:'Linha na água',description:'Aprendeu a pescar com o Wener.',missions:[
   m('rod','Ganhar ou comprar uma vara de pesca',c=>c.seen('fishingRod')),
   m('fish1','Registrar o primeiro peixe no diário · J',c=>c.count(c.species(),1)),
   m('fish3','Registrar 3 espécies diferentes',c=>c.count(c.species(),3)),
@@ -157,12 +157,12 @@ const MAIN:Chapter[]=[
  {id:'diario-cheio',title:'Diário cheio',achievement:'Mestre do anzol',description:'Encheu o diário de pesca.',missions:[
   m('fish6','Registrar as 6 espécies do diário',c=>c.count(c.species(),6)),
   m('rare','Pescar uma truta ou um dourado',c=>c.speciesHas('truta')||c.speciesHas('dourado')),
-  m('task','Entregar o peixe raro ao Damião',c=>c.s.villageProgress?.rareFishTaskCompleted===true),
+  m('task','Entregar o peixe raro ao Wener',c=>c.s.villageProgress?.rareFishTaskCompleted===true),
   m('rod1','Melhorar a vara para a vara reforçada',c=>(c.s.fishingProgress?.rodTier??0)>=1),
   m('bait','Aprender as novas iscas',c=>c.s.fishingProgress?.preparedBait===true),
   m('rod2','Chegar à vara equilibrada',c=>(c.s.fishingProgress?.rodTier??0)>=2),
   m('order','Entregar a encomenda de pesca do dia',c=>c.ev('service:fishing-order')||c.s.fishingProgress?.orderDay!==undefined),
-  m('sell','Vender capturas registradas ao Damião',c=>c.ev('service:fishing-specimens-sell')),
+  m('sell','Vender capturas registradas ao Wener',c=>c.ev('service:fishing-specimens-sell')),
  ]},
  {id:'rede',title:'Rede e marés',achievement:'Gente do mar',description:'Aprendeu os segredos da Costa.',missions:[
   m('net','Comprar a rede de pesca',c=>c.seen('net')),

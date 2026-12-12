@@ -4,7 +4,7 @@ import {calendarDate} from '../systems/calendar';
 import {weatherForDay} from '../weather-model';
 
 /** Folga semanal: o resto da divisão do dia da estação por 7. Como a estação tem 28 dias,
- * a folga cai sempre nos mesmos 4 dias de cada estação. Bento (viagens à mina), Damião
+ * a folga cai sempre nos mesmos 4 dias de cada estação. Bento (viagens à mina), Wener
  * (pescaria no lago) e Helena (pousada aberta todo dia) não tiram folga. */
 export const REST_WEEKDAY:Readonly<Partial<Record<RoutineId,number>>>={
  augusto:5,rosa:0,tobias:6,amelia:5,nilo:4,celina:0,icaro:6,

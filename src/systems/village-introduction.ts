@@ -3,14 +3,15 @@ import {Inventory} from './inventory';
 /** Missing in older saves: their already available world remains available. */
 export const villageAccessUnlocked=(save:{damiaoIntroduction?:boolean}):boolean=>save.damiaoIntroduction!==false;
 export const needsDamiaoIntroduction=(save:{damiaoIntroduction?:boolean}):boolean=>save.damiaoIntroduction===false;
-export const VILLAGE_LOCK_MESSAGE='Passagem fechada · converse com Damião na cabana do lago.';
+export const VILLAGE_LOCK_MESSAGE='Passagem fechada · converse com Wener na cabana do lago.';
 export const DAMIAO_INTRODUCTION=[
- 'Olá, viajante. Sou Damião. Esta cabana é meu ponto de pesca. Veio da propriedade abandonada, ao sul do lago?',
+ 'Olá, viajante. Sou Wener. Esta cabana é meu ponto de pesca. Veio da propriedade abandonada, ao sul do lago?',
  'Há uma vila à direita da sua propriedade, a leste. Siga por aquele caminho para encontrar os outros moradores e seus comércios.',
+ 'Quer pegar na minha vara?',
  'Leve esta vara de pesca: é um presente para começar sua vida por aqui. Quando quiser aprender a pescar, peça uma aula comigo.',
 ];
 export function receiveDamiaoIntroduction(save:SaveData,write:(draft:SaveData)=>boolean):{ok:boolean;message:string}{
- if(!needsDamiaoIntroduction(save)||save.activeArea!=='fishingLake')return{ok:false,message:'Este presente já foi recebido ou Damião não está por perto.'};
+ if(!needsDamiaoIntroduction(save)||save.activeArea!=='fishingLake')return{ok:false,message:'Este presente já foi recebido ou Wener não está por perto.'};
  const draft=structuredClone(save),inventory=new Inventory(draft.inventory);
  if(!inventory.transact({},{fishingRod:1}))return{ok:false,message:'Libere um espaço na mochila para receber a vara.'};
  draft.inventory={...inventory.data};draft.damiaoIntroduction=true;

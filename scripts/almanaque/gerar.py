@@ -42,14 +42,14 @@ frow=[[f'<b>{E(f["name"])}</b>',rar[f['rarity']],f'{f["minCm"]}–{f["maxCm"]} c
 fish_tbl=table(['Peixe','Raridade','Tamanho','Como é'],frow)
 # Merchants
 mer=[]
-owners={'general':'Armazém do Augusto','seeds':'Sementes da Rosa','blacksmith':'Ferraria do Bento','herbalist':'Ervas da Amélia','carpenter':'Carpintaria do Tobias','traveler':'Nilo, o viajante','tailor':'Ateliê da Celina','fisher':'Cabana do Damião','inn':'Pousada da Helena','mechanic':'Oficina do Ícaro'}
+owners={'general':'Armazém do Augusto','seeds':'Sementes da Rosa','blacksmith':'Ferraria do Bento','herbalist':'Ervas da Amélia','carpenter':'Carpintaria do Tobias','traveler':'Nilo, o viajante','tailor':'Ateliê da Celina','fisher':'Cabana do Wener','inn':'Pousada da Helena','mechanic':'Oficina do Ícaro'}
 for k,m in D['merchants'].items():
   sells=', '.join(f'{E(N(a))} {b}' for a,b in (m['buy'] or {}).items() if not a.endswith('Seeds') or k!='seeds')
   if k=='seeds':sells='Todas as sementes da horta, adubo (22 C)'
   mer.append([f'<b>{E(m["name"])}</b>',owners.get(k,k),sells,E(m.get('description') or '')])
 shop_tbl=table(['Morador','Loja','Vende (preço em coroas)','O que compra de você'],mer)
 # Services
-npcFull={'rosa':'Rosa','augusto':'Augusto','tobias':'Tobias','amelia':'Amélia','nilo':'Nilo','helena':'Helena','celina':'Celina','damiao':'Damião','icaro':'Ícaro','bento':'Bento','lucia':'Lúcia','jonas':'Jonas'}
+npcFull={'rosa':'Rosa','augusto':'Augusto','tobias':'Tobias','amelia':'Amélia','nilo':'Nilo','helena':'Helena','celina':'Celina','damiao':'Wener','icaro':'Ícaro','bento':'Bento','lucia':'Lúcia','jonas':'Jonas'}
 srow=[]
 for n,v in D['services'].items():
   if not v:continue

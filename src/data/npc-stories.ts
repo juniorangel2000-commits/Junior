@@ -64,7 +64,7 @@ export const NPC_STORIES:Partial<Record<SocialNpc,NpcStory>>={
    ask:['A última página é o prato de domingo: pão com queijo e mel, que ela servia para a família inteira.','Quero fazer um almoço de domingo para a vila toda, como ela fazia. Me ajuda?'],
    need:{cheese:3,honey:3,homemadeBread:2},thanks:['A vila inteira veio. Teve gente que eu nunca tinha visto rir.','O caderno agora é nosso. Obrigada por me devolver a minha avó, nem que seja por um domingo.'],reward:{recipe:'cheeseHoneyBread',items:{heartyBreakfast:3},coins:300}},
  ]},
- damiao:{title:'O barco do Damião',parts:[
+ damiao:{title:'O barco do Wener',parts:[
   {title:'Soltar o barco',affinity:3,
    ask:['Meu barco ficou preso entre as pedras da margem depois da chuva.','Com corda e lenha para fazer alavanca, talvez dê para soltar.'],
    need:{cord:6,wood:15},thanks:['Soltou! Está torto e cheio de água, mas soltou.','Agora é tirar ele da água e ver o estrago.'],reward:{items:{bait:10},coins:80}},

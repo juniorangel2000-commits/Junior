@@ -35,12 +35,12 @@ export function boardRequests(save:SaveData):BoardCard[]{
   cards.push({id:`request-${spec.npc}`,npc:spec.npc,title:`${ITEMS[item].name} para ${npcName(spec.npc)}`,text:`${npcName(spec.npc)} precisa de ${spec.quantity} ${ITEMS[item].name.toLowerCase()}.`,item,have:Math.min(have,spec.quantity),need:spec.quantity,
    reward:`${spec.reward} C`,due:done?`Novo pedido em ${plural(renew,'dia','dias')}`:`Renova em ${plural(renew,'dia','dias')}`,done,actions:done?[]:[{service:`request-${spec.npc}`,label:have>=spec.quantity?'Entregar':'Faltam itens',disabled:have<spec.quantity}]});
  }
- // Damião: encomenda de pesca do dia e o primeiro peixe raro.
+ // Wener: encomenda de pesca do dia e o primeiro peixe raro.
  const order=fishingOrder(day),species=fishSpecies(order.species),held=availableSpecimens(save).filter(f=>f.species===order.species).length,orderDone=save.fishingProgress?.orderDay===day;
  cards.push({id:'fishing-order',npc:'damiao',title:'Encomenda de pesca do dia',text:`${species.name}: capturas registradas no diário de pesca.`,have:Math.min(held,order.quantity),need:order.quantity,reward:`${order.reward} C`,due:'Hoje',done:orderDone,
   actions:orderDone?[]:[{service:'fishing-order',label:held>=order.quantity?'Entregar':'Faltam peixes',disabled:held<order.quantity}]});
  const rareDone=!!save.villageProgress?.rareFishTaskCompleted;
- cards.push({id:'rare-fish',npc:'damiao',title:'Primeiro peixe raro',text:'Damião estuda as espécies raras do lago. Uma única entrega.',item:'rareFish',have:Math.min(inv.rareFish??0,1),need:1,reward:'180 C',done:rareDone,
+ cards.push({id:'rare-fish',npc:'damiao',title:'Primeiro peixe raro',text:'Wener estuda as espécies raras do lago. Uma única entrega.',item:'rareFish',have:Math.min(inv.rareFish??0,1),need:1,reward:'180 C',done:rareDone,
   actions:rareDone?[]:[{service:'rare-fish-task',label:(inv.rareFish??0)>0?'Entregar':'Falta o peixe raro',disabled:(inv.rareFish??0)<1}]});
  return cards;
 }

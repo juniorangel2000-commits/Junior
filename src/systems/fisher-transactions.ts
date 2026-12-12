@@ -7,7 +7,7 @@ import {trade,type CommerceResult} from './commerce';
 import {listVillageServices,performVillageService} from './village-services';
 type Writer=(save:SaveData)=>boolean;
 const persist=(draft:SaveData,write:Writer):boolean=>{try{return write(draft);}catch{return false;}};
-const unavailable={ok:false as const,reason:'unavailable' as const,message:'Damião atende no lago das 08:00 às 11:30.'};
+const unavailable={ok:false as const,reason:'unavailable' as const,message:'Wener atende no lago das 08:00 às 11:30.'};
 /** Save the complete draft before exposing inventory and wallet changes. */
 export function fisherTrade(save:SaveData,merchant:MerchantId,side:TradeSide,item:ItemId,quantity:number,write:Writer):CommerceResult{
  if(!villageAccessUnlocked(save)||merchant!=='fisher'||!fisherAtLake(save.time))return unavailable;

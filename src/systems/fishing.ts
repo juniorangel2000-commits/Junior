@@ -56,7 +56,7 @@ export class FishingSession {
 type Writer=(draft:SaveData)=>boolean;
 const persist=(draft:SaveData,write:Writer):boolean=>{try{return write(draft);}catch{return false;}};
 export function beginFishingCast(save:SaveData,net:boolean,rare:boolean|FishingReward,write:Writer):{ok:boolean;message:string}{
- if(!save.villageProgress?.fishingSkill)return{ok:false,message:'Aprenda a pescar com Damião na cabana do lago ou na vila.'};
+ if(!save.villageProgress?.fishingSkill)return{ok:false,message:'Aprenda a pescar com Wener na cabana do lago ou na vila.'};
  if(typeof rare!=='boolean'&&(!validFishingReward(rare)||(rare.kind==='fish'?rare.specimens.length:rare.quantity)!==(net?2:1)))return{ok:false,message:'Captura inválida.'};
  const draft=structuredClone(save),inventory=new Inventory(draft.inventory),baitCost=BAITS[draft.fishingProgress?.bait??'worm'].cost;
  if(!inventory.has(net?'net':'fishingRod')||!inventory.has('bait',baitCost))return{ok:false,message:`Você precisa do equipamento e de ${baitCost} ${baitCost===1?'isca':'iscas'} para este preparo.`};

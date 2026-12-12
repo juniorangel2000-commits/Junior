@@ -65,8 +65,8 @@ export const VILLAGE_NPCS:readonly VillageNPC[]=[
   'Eu sou a Celina. Um bom tecido começa com fibras bem escolhidas e um pouco de paciência.',
   'Compro tecidos e componentes de vestuário. Também vendo roupas, mochilas e acessórios.',
  ]},
- {id:'damiao',name:'Damião',role:'Pescador',merchantId:'fisher',x:68,y:42,direction:'down',dialogue:[
-  'Meu nome é Damião. A água ensina a esperar e a prestar atenção nos detalhes.',
+ {id:'damiao',name:'Wener',role:'Pescador',merchantId:'fisher',x:68,y:42,direction:'down',dialogue:[
+  'Meu nome é Wener. A água ensina a esperar e a prestar atenção nos detalhes.',
   'Se precisar de cordas ou materiais, dê uma olhada no meu balcão antes de ir aos lagos.',
  ]},
  {id:'helena',name:'Helena',role:'Pousada',merchantId:'inn',x:44,y:24,direction:'down',dialogue:[

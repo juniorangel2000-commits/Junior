@@ -41,7 +41,7 @@ export function installSceneTextureRelease(game:Phaser.Game,keep:readonly string
  if(!game.scene.scenes.length){game.events.once(Phaser.Core.Events.READY,()=>installSceneTextureRelease(game,keep));return;}
  // Liberações pendentes. Rodam quando o próximo cenário começa, ANTES do carregamento dele
  // (preview.43): antes rodavam um instante depois, quando o cenário seguinte já tinha
- // conferido que a imagem existia e não carregava de novo. Assim o Damião, que a Vila monta
+ // conferido que a imagem existia e não carregava de novo. Assim o Wener, que a Vila monta
  // e a Estrada e o Lago também usam, virava um quadradinho vazio.
  const pending:(()=>void)[]=[];
  const flush=()=>{while(pending.length)pending.shift()!();};
