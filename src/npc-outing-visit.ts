@@ -86,7 +86,6 @@ export class NpcOutingVisit {
    actors:[...this.workers.values()].filter(w=>w.sprite.visible).map(w=>({id:w.outing.id,name:VILLAGE_NPCS.find(n=>n.id===w.outing.id)!.name,role:w.outing.activity,sprite:w.sprite})),
    blocked:this.panel.isOpen,speech:this.speech(),
   }));
-  if(area==='coast')this.fire=this.makeFire();
   scene.events.on('update',this.update,this);
  }
  private fire?:Phaser.GameObjects.Container;
@@ -131,7 +130,15 @@ export class NpcOutingVisit {
   return true;
  }
  private ensure(o:NpcOuting):Worker|undefined{
-  const existing=this.workers.get(o.id);if(existing)return existing;
+  const existing=this.workers.get(o.id);
+  if(existing){
+   // A mesma cena pode atravessar a festa e voltar à rotina. Reaproveita a arte,
+   // mas atualiza o lugar e a conversa que pertencem à saída atual.
+   existing.outing=o;
+   if(existing.sprite.x!==o.spot.x||existing.sprite.y!==o.spot.y||existing.sprite.depth!==o.spot.y)
+    existing.sprite.setPosition(o.spot.x,o.spot.y).setDepth(o.spot.y);
+   return existing;
+  }
   const look=LOOKS[o.id];if(!look)return;
   if(!this.ready.has(o.id)&&!this.scene.textures.exists(`village-npc-${o.id}`)){
    // Montar a textura antes das imagens-fonte carregarem dá o quadradinho vazio. Vários moradores
@@ -152,9 +159,11 @@ export class NpcOutingVisit {
  private update(_time:number,ms:number):void{
   const s=this.host.state();if(!s)return;
   this.elapsed+=Math.min(.1,Math.max(0,ms/1000));
-  const here=new Set(outingsAt(this.area,s).map(o=>o.id));
-  const beach=festivalNow(s)?.place==='coast';this.fire?.setVisible(beach);for(const p of this.props)p.setVisible(beach);
-  for(const o of outingsAt(this.area,s))this.ensure(o);
+  const outings=outingsAt(this.area,s),here=new Set(outings.map(o=>o.id));
+  const beach=this.area==='coast'&&festivalNow(s)?.place==='coast';
+  if(beach&&!this.fire)this.fire=this.makeFire();
+  this.fire?.setVisible(beach);for(const p of this.props)p.setVisible(beach);
+  for(const o of outings)this.ensure(o);
   const p=this.host.player();
   for(const w of this.workers.values()){
    const present=here.has(w.outing.id);w.sprite.setVisible(present);if(!present||this.panel.isOpen)continue;

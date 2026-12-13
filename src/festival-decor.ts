@@ -17,9 +17,15 @@ export function loadFestivalArt(scene:Phaser.Scene,done:()=>void):void{
  if(!missing.length&&!fire){done();return;}
  for(const a of missing)scene.load.image(festivalTexture(a),`assets/visual/festivals/${a}.png`);
  if(fire)scene.load.spritesheet('festival-beach-fire','assets/visual/festivals/beach-fire.png',{frameWidth:448,frameHeight:477});
- // Outros pedidos podem estar no mesmo lote: espera até a fogueira existir de fato.
- const check=()=>{if(scene.textures.exists('festival-beach-fire'))done();else scene.load.once('complete',check);};
- scene.load.once('complete',check);
+ // Um lote pode terminar enquanto outro pedido ainda está carregando. A fogueira
+ // em cache não garante que as barracas e os enfeites também estejam prontos.
+ const cleanup=()=>{scene.load.off('complete',check);scene.events.off('shutdown',cleanup);};
+ const check=()=>{
+  if(!scene.textures.exists('festival-beach-fire')||!FESTIVAL_ART.every(a=>scene.textures.exists(festivalTexture(a))))return;
+  cleanup();done();
+ };
+ scene.load.on('complete',check);
+ scene.events.once('shutdown',cleanup);
  if(!scene.load.isLoading())scene.load.start();
 }
 interface Look{stalls:readonly Art[];banner?:Art;hanging?:readonly Art[];ground:readonly Art[];light?:true}
@@ -38,12 +44,14 @@ const STALL_WIDTH=118;
 export class FestivalDecor{
  private items:Phaser.GameObjects.GameObject[]=[];
  private shown='';
+ private generation=0;
  constructor(private scene:Phaser.Scene){}
  update(day:number,inside:boolean):void{
   const f=festivalOn(day),key=f&&f.place==='village'&&!inside?`${f.id}:${day}`:'';
   if(key===this.shown)return;
   this.clear();this.shown=key;
-  if(f&&key)loadFestivalArt(this.scene,()=>{if(this.shown===key&&this.scene.sys.isActive())this.build(f);});
+  const generation=this.generation;
+  if(f&&key)loadFestivalArt(this.scene,()=>{if(this.generation===generation&&this.shown===key&&this.scene.sys.isActive())this.build(f);});
  }
  private image(art:Art,x:number,y:number,width:number,depth=y){
   const tex=this.scene.textures.get(festivalTexture(art)).getSourceImage() as HTMLImageElement;
@@ -78,6 +86,6 @@ export class FestivalDecor{
    if(look.light&&art.startsWith('lantern'))img.setData('fixture-light',{offsetX:0,offsetY:-12,radius:34,strength:1,always:true});
   });
  }
- private clear():void{for(const o of this.items)o.destroy();this.items=[];}
- destroy():void{this.clear();}
+ private clear():void{this.generation++;for(const o of this.items)o.destroy();this.items=[];}
+ destroy():void{this.shown='';this.clear();}
 }
