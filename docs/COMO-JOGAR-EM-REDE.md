@@ -43,4 +43,4 @@ Nesta primeira versão, histórias, expedições, mineração e combates são in
 
 O fluxo foi exercitado com duas instâncias reais do Electron: entrada por código, personagens visíveis, movimento replicado, mochilas e dinheiro separados e colheita atualizada nos dois lados. Os testes de autoridade também conferem disputa pela mesma colheita, canteiros diferentes, falha de gravação e reconexão ao mesmo personagem depois de reiniciar o anfitrião.
 
-A conferência em dois computadores Windows físicos, no Wi-Fi do Junior, depende de um novo pacote do aplicativo. Release ou instalador só serão gerados quando ele pedir.
+O instalador 0.10.0-preview.53 foi solicitado pelo Junior para a conferência em dois computadores Windows físicos, no Wi-Fi dele. A geração desse arquivo não publica uma release.

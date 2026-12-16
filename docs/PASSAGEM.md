@@ -5,9 +5,9 @@
 - **Atualizado em:** 2026-12-13
 - **Por:** Codex
 - **Continuar a partir de:** `release/v0.10.0-preview.53`.
-- **Última versão publicada:** preview.52, conforme passagem anterior. Esta rodada não cria release, tag nem instalador; `package.json` continua em `0.10.0-preview.52`.
+- **Última versão publicada:** preview.52, conforme passagem anterior. Depois, Junior autorizou o instalador para testar o Wi-Fi. O pacote local usa `0.10.0-preview.53`; nenhuma release/tag será publicada por esta autorização. Ao publicar futuramente, a versão já estará ajustada.
 - **Base conferida no remoto:** o ponto informado, `7c7c335` da preview.47, é ancestral da preview.52 (`89cd293`). A integração das artes dos festivais já entrou em `0698ba2`, depois do ponto informado. A preview.53 preserva todas as mudanças seguintes do outro agente.
-- **Estado:** Wener e os quatro festivais concluídos e validados. Depois, Junior pediu cooperativo no mesmo Wi-Fi para dois computadores Windows, com personagens, mochilas e dinheiro separados. A primeira versão de rede foi implementada e validada em duas instâncias reais do Electron. Código final em `f243b59`; suíte final com 2.364 testes passando. Nenhuma release, tag ou instalador gerado.
+- **Estado:** Wener e os quatro festivais concluídos e validados. Depois, Junior pediu cooperativo no mesmo Wi-Fi para dois computadores Windows, com personagens, mochilas e dinheiro separados. A primeira versão de rede foi implementada e validada em duas instâncias reais do Electron. Código final em `f243b59`; suíte final com 2.364 testes passando. Instalador Windows x64 autorizado depois pelo Junior e gerado; nenhuma release/tag criada.
 - **Atenção ao publicar futuramente:** só quando Junior pedir. Preparar `NOTAS-<versão>.md` e `LEIA-<versão>.md`; o workflow Windows depende de ambos. Usar destino explícito `HEAD:refs/heads/<branch>` no push, pois há tags antigas com nomes semelhantes a branches.
 
 ## Feito nesta rodada (preview.53, sem publicação)
@@ -72,3 +72,13 @@
 - **Duas instâncias Electron:** hospedagem/entrada, perfis diferentes, moedas e madeira diferentes, presença dos dois personagens, movimento do convidado replicado e colheita refletida na horta do anfitrião. Zero erros de execução. Script `scripts/qa-lan.cjs` (usa Vite em `QA_URL`); resultados em `/workspace/afterrain-preview53-qa/lan-full/`.
 - **Distribuição pelo protocolo `chuva://`:** dados da sala/endereço/código, explicação das expedições individuais, encerrar e voltar ao menu, continuar uma cópia em rede abrindo a conexão; zero erros. Script `scripts/qa-lan-room.cjs` (precisa de `dist` preparado); resultados em `/workspace/afterrain-preview53-qa/lan-room/`.
 - **Arte/QA anterior:** Wener em `/workspace/afterrain-preview53-qa/wener/`; festivais da praça em `festivals/`, praia em `beach-final/`. As capturas antigas não são instaladores nem releases.
+
+## Pacote Windows solicitado depois
+
+- Junior respondeu “sim” à geração do instalador, sem pedir publicação de release.
+- Versão de `package.json` e lock atualizada para `0.10.0-preview.53`; sem tag e sem alteração na `main`.
+- Pacote NSIS: `After-Rain-0.10.0-preview.53-Setup-Windows-x64.exe`. Destino de entrega: `/workspace/afterrain-preview53-download/`, com guia e SHA256.
+- `npm run check` passou. Conteúdo `app.asar` conferido: módulos LAN, preload, versão, bundle atual e arte da fogueira presentes. A suíte de código já passou com 2.364 testes; esta rodada muda somente versão e documentação.
+- A execução do instalador em dois Windows físicos fica para o teste do Junior; não há Wine instalado neste ambiente.
+
+- **Pacote concluído:** instalador NSIS de aproximadamente 436 MiB, cabeçalho PE/NSIS conferido, `app.asar` validado e SHA256 em `/workspace/afterrain-preview53-download/SHA256SUMS.txt`. A extração nativa `UninstallerReader` do electron-builder foi habilitada no `node_modules` local para gerar o desinstalador sem Wine; não modifica os arquivos do jogo nem é uma dependência de execução.
