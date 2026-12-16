@@ -10,6 +10,12 @@
 - **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
 - **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
 
+## Wiki 3.3 — Guias de sistemas e progressão
+
+- Nove tópicos novos, exportação de constantes/funções reais de pesca, recuperação de vigor, agricultura, ecologia, sucata, mina, casinha e sobreviventes. Trilha de progressão com dependências dos 47 capítulos, 269 objetivos e checklist local no navegador.
+- 64 tópicos, 177 fichas, os mesmos 4 calculadores e os 13 mapas regionais. As 18 categorias e as dimensões aprovadas na Wiki 3.2 foram mantidas.
+- Matriz de auditoria em `scripts/almanaque/COBERTURA-WIKI-3.md`; não é declaração de cobertura integral. Alterações apenas documentais e de testes.
+
 ## Wiki 3.2 — Portal de categorias
 
 - A pedido de Junior, o portal ilustrado é a página inicial e o Atlas tem entrada independente no menu lateral. Mantidas duas colunas e dimensões dos cartões em iPhone.

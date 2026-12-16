@@ -25,3 +25,7 @@ Uma ficha por cenário externo (13), com recortes históricos do mapa oficial, p
 ## Wiki 3.2 — Portal de categorias
 
 A página inicial é o catálogo de 18 categorias, mantendo duas colunas em celular e ícones do jogo. O Atlas passa a ter endereço próprio, `#atlas`, e opção independente no diário. As 55 fichas e tópicos existentes continuam com seus endereços originais e podem ser encontrados nos centros de categoria; a pesquisa é filtrável pelas novas categorias. As quatro calculadoras têm acesso direto em `#calculadoras`. O link de retorno nas fichas regionais retorna ao Atlas, não ao início.
+
+## Wiki 3.3 — Guias de sistemas e progressão
+
+Nove guias novos derivados dos catálogos e funções do jogo (pesca, alimentos, cultivo avançado, ecologia, reciclagem, expedições na mina, casinha de companheiros, sobreviventes e trilha de missões). A trilha usa as dependências de capítulos e tem marcações locais ao navegador, sem integração com o save. Os guias incluem fontes e referências cruzadas; a matriz de cobertura registra o escopo verificado e a fila ainda não auditada.

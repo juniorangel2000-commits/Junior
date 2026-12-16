@@ -92,6 +92,21 @@ const output = process.env.WIKI_SCREENSHOTS;
       await get('.inventory-card:has(img)').first().click();await page.waitForURL(/itens\/.*\.html/);
       assert(await get('.item-hero img').evaluate(img=>img.complete&&img.naturalWidth>0));await noOverflow();await screenshot('ficha');
       await get('.back-link').click();await page.waitForURL(/#catalogo$/);
+      // 3.3: new source-based guides and personal chapter tracking.
+      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes']){
+        await page.goto(root+'#'+id);await get('#'+id).waitFor({state:'visible'});await noOverflow();
+        assert(await get('#'+id+' .guide-source').count()===1);
+        if(mobile)assert(await get('#'+id+' .guide-table').evaluateAll(tables=>tables.every(t=>t.scrollWidth<=t.clientWidth+1)),'guide table clipped');
+        if(id==='mina-expedicoes'){assert.equal(await get('.mine-request').count(),7);await screenshot('mina-guia')}
+        if(id==='pesca-progresso')await screenshot('pesca-guia');
+      }
+      const tracker=get('#trilha-missoes');const checks=tracker.locator('[data-chapter]');
+      assert.equal(await checks.count(),47);
+      await tracker.locator('#chapter-reset').click();await checks.first().check();
+      assert.equal(await get('#chapter-progress').evaluate(e=>e.value),1);
+      await page.reload();await get('#trilha-missoes').waitFor({state:'visible'});assert(await checks.first().isChecked());
+      await tracker.locator('#chapter-reset').click();assert.equal(await get('#chapter-progress').evaluate(e=>e.value),0);
+      await screenshot('trilha');
       const audit=await page.evaluate(async()=>{
         const forms=[...document.querySelectorAll('form[oninput]')];
         for(const f of forms){f.dispatchEvent(new Event('input'));if(!f.querySelector('output')?.textContent.trim()||f.querySelector('output').textContent.includes('Escolha os valores'))throw new Error('calculator output not updated')}
@@ -99,7 +114,7 @@ const output = process.env.WIKI_SCREENSHOTS;
         const failures=[];for(const src of srcs){const im=new Image();im.src=src;try{await im.decode();if(!im.naturalWidth)throw Error('empty')}catch{failures.push(src)}}
         return {forms:forms.length,sprites:srcs.length,failures,sections:document.querySelectorAll('main section').length,cards:document.querySelectorAll('.inventory-card').length};
       });
-      assert.equal(audit.forms,4);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
+      assert.equal(audit.forms,4);assert.equal(audit.sections,64);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
       console.log(name,JSON.stringify(audit));await page.close();
     }
   } finally {await browser.close()}

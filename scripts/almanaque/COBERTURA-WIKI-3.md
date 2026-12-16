@@ -26,3 +26,22 @@ Auditoria inicial de 16/12/2026. Base: HTML gerado em docs/wiki/almanaque.html e
 ## Método
 
 Verificar implementação e HTML de cada tópico e páginas individuais; registrar fonte, lacuna e critério de aceite. Exportar constantes do jogo em vez de duplicar valores sempre que possível. Validar links, sprites e interações antes de publicar. Esta matriz é inicial, não certifica cobertura integral.
+
+## Revisão 3.3 — guias de sistemas
+
+A série 3.1 resolveu a navegação regional e a 3.2 organizou as categorias. Nesta rodada, a auditoria comparou os tópicos existentes (55) com as funções de jogo e exportou novos catálogos em `sistemas-dados.ts`. Os valores de recuperação dos consumíveis e preços das espécies foram obtidos executando as funções do jogo sobre dados de exemplo, sem alterar saves reais.
+
+| Módulo | Nova documentação | Evidência/limite |
+|---|---|---|
+| Fishing progress | Diário e evolução da pesca | iscas, três níveis, venda por espécime, seis encomendas rotativas; não é simulador do minijogo |
+| Food / consumables | Alimentos, vigor e efeitos | 30 itens de recuperação e 4 efeitos, extraídos das funções reais |
+| Farming / greenhouse | Qualidade, adubo e estufas | 3 distribuições de qualidade, dimensões, custos, regras de rega |
+| Ecology / tree growth | Árvores e recursos renováveis | quatro estágios, espaçamento, limite, ervas e infusão |
+| Scrap sorting | Sucata e reciclagem | quatro resultados mais ferrugem, valor e limite do lote |
+| Underground hazards / renewal | Expedições e perigos da Mina | escuridão, dano, resgate, regeneração por material; valores marcados provisórios |
+| Mine missions | Sete pedidos da Mina | recompensas, pistas recolhíveis, repetição |
+| Pet shelter | Casinha dos companheiros | três etapas, lista agregada, fontes de materiais |
+| Survivor camp / residents | Sobreviventes e tarefas | recrutamento, limite, três tarefas e rotina Marina/Rui |
+| Missions | Trilha de progresso | dependências, 47 capítulos, 269 objetivos; checklist local não lê o save |
+
+Ainda não certificamos cobertura integral de todos os módulos. Próxima auditoria: inventário/atalhos, ferramentas individuais e reparos, energia e irrigação automatizada, estados completos de Bento, sistema de diálogo e eventos, mapas internos e mecânicas de combate/atributos e modos de rede. A documentação já existente desses sistemas é mantida; a fila indica investigação adicional, não ausência absoluta.
