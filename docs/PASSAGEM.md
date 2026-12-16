@@ -5,7 +5,7 @@
 - **Atualizado em:** 2026-12-13
 - **Por:** Codex
 - **Continuar a partir de:** `release/v0.10.0-preview.53`.
-- **Última versão publicada:** preview.52, conforme passagem anterior. Depois, Junior autorizou o instalador para testar o Wi-Fi. O pacote local usa `0.10.0-preview.53`; nenhuma release/tag será publicada por esta autorização. Ao publicar futuramente, a versão já estará ajustada.
+- **Última versão publicada:** `v0.10.0-preview.53` (workflow Windows concluído com sucesso). Depois, Junior autorizou o instalador para testar o Wi-Fi. O pacote local usa `0.10.0-preview.53`; nenhuma release/tag será publicada por esta autorização. Ao publicar futuramente, a versão já estará ajustada.
 - **Base conferida no remoto:** o ponto informado, `7c7c335` da preview.47, é ancestral da preview.52 (`89cd293`). A integração das artes dos festivais já entrou em `0698ba2`, depois do ponto informado. A preview.53 preserva todas as mudanças seguintes do outro agente.
 - **Estado:** Wener e os quatro festivais concluídos e validados. Depois, Junior pediu cooperativo no mesmo Wi-Fi para dois computadores Windows, com personagens, mochilas e dinheiro separados. A primeira versão de rede foi implementada e validada em duas instâncias reais do Electron. Código final em `f243b59`; suíte final com 2.364 testes passando. Instalador Windows x64 autorizado depois pelo Junior e gerado; nenhuma release/tag criada.
 - **Atenção ao publicar futuramente:** só quando Junior pedir. Preparar `NOTAS-<versão>.md` e `LEIA-<versão>.md`; o workflow Windows depende de ambos. Usar destino explícito `HEAD:refs/heads/<branch>` no push, pois há tags antigas com nomes semelhantes a branches.
@@ -86,4 +86,4 @@
 ## Publicação autorizada
 
 - Junior pediu “pode publicar” depois de receber o instalador. Publicar `v0.10.0-preview.53`, com notas e LEIA em `docs/cenarios/`.
-- Verificações finais em andamento; depois criar tag anotada, acompanhar o workflow Windows e atualizar `main` sem forçar histórico.
+- Publicada com sucesso: tag anotada `v0.10.0-preview.53` no commit `4971086`, execução `49702398835` concluída, instalador e portátil disponíveis na Release. `main` avançada para o commit da tag. Próximas alterações devem seguir na preview.54.
