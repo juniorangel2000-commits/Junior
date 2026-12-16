@@ -1,7 +1,33 @@
-import json,html,sys
+import json,html,sys,shutil
+from pathlib import Path
 D=json.load(open(sys.argv[1]))
 it=D['items'];N=lambda k:it.get(k,{}).get('name',k)
 E=html.escape
+# Usa exclusivamente arquivos reais do jogo, sem inventar imagens.
+root=Path('public')
+dest=Path(sys.argv[3]).parent/'sprites'
+dest.mkdir(parents=True,exist_ok=True)
+icons={}
+def register(k,paths):
+  for path in paths:
+    src=root/'assets/visual'/path
+    if src.is_file():
+      target=dest/(k+src.suffix)
+      shutil.copyfile(src,target)
+      icons[k]=target.name
+      return
+for k in it:
+  register(k,[f'items/{k}.png',f'machines/{k}-icon.png',f'machines/{k}.png',f'kitchen/dishes/{k}.png',f'icons/{k}.png'])
+for c in D['crops']:
+  register(c['seed'],[f"crops/{c['id']}/seed.png"])
+  register(c['harvest'],[f"crops/{c['id']}/harvest.png"])
+for k,path in {'branch':'nature/fallen-branches.png','egg':'farm/products/egg.png','milk':'farm/products/milk.png','goatMilk':'farm/products/goat-milk.png','wool':'farm/products/wool.png','hay':'farm/hay.png','honey':'kitchen/honey.png','beeswax':'kitchen/beeswax.png','fertilizer':'kitchen/fertilizer.png','emptyHive':'kitchen/empty-hive.png','duckEgg':'kitchen/duck-egg.png','feather':'kitchen/feather.png','manure':'kitchen/manure.png','campfire':'kitchen/campfire.png','fishingRod':'fishing/fishing-rod.png','bait':'fishing/basic-worm.png','freshGrass':'open-fields/fresh-grass.png','hardwood':'open-fields/hardwood.png','milkPail':'farm/products/milk-pail.png','shears':'farm/products/shears.png','harvestBasket':'crops/harvest-basket.png','lamp':'equipment/lamp-off.png','waterPump':'equipment/irrigation-sprinkler-off.png','sword':'items/swords/improvisada.png'}.items():
+  register(k,[path])
+def sprite(k):
+  return f'<img class="game-sprite" src="sprites/{E(icons[k])}" alt="" loading="lazy" width="48" height="48">' if k in icons else ''
+def illustrated(k,name):
+  return '<span class="sprite-label">'+sprite(k)+'<b>'+E(name)+'</b></span>'
+
 SEAS={'spring':'Primavera','summer':'Verão','autumn':'Outono','winter':'Inverno'}
 def table(head,rows,cls=''):
   h=''.join(f'<th>{E(x)}</th>' for x in head)
@@ -12,7 +38,7 @@ def cost(d):return ', '.join(f'{E(N(k))} {v}' for k,v in d.items())
 crow=[]
 for c in D['crops']:
   rg=c.get('regrow')
-  crow.append([f'<b>{E(c["name"])}</b>',' · '.join(SEAS[s] for s in c['seasons']),f'{c["seedPrice"]} C',f'{c["salePrice"]} C',f'{c["days"]} dias',f'a cada {rg} dias' if rg else '—'])
+  crow.append([illustrated(c['harvest'],c['name']),' · '.join(SEAS[s] for s in c['seasons']),f'{c["seedPrice"]} C',f'{c["salePrice"]} C',f'{c["days"]} dias',f'a cada {rg} dias' if rg else '—'])
 crops_tbl=table(['Planta','Estações','Semente','Venda','Fica pronta','Rebrota'],crow,'crops')
 # Dishes
 stmap={'oven':'Forno de barro (ou fogão da cozinha nova)','campfire':'Fogueira'}
@@ -20,7 +46,7 @@ srcmap={'mine':'Anotação perdida na Mina','survivors':'Sobreviventes do acampa
 drow=[]
 for r in sorted(D['dishes'],key=lambda r:-r['price']):
   st=stmap.get(r.get('station'),'Fogão')
-  drow.append([f'<b>{E(N(r["id"]))}</b>',cost(r['ingredients']),st,f'{r["price"]} C',f'+{r["vigor"]}',srcmap.get(r.get('source') or 'helena','')])
+  drow.append([illustrated(r['id'],N(r['id'])),cost(r['ingredients']),st,f'{r["price"]} C',f'+{r["vigor"]}',srcmap.get(r.get('source') or 'helena','')])
 dish_tbl=table(['Prato','Ingredientes','Onde','Vale','Vigor','Como aprender'],drow)
 # Machines
 mnames={k:v['name'] for k,v in D['machines'].items()}
@@ -31,7 +57,7 @@ for k,m in D['machines'].items():
   what='; '.join(f"{cost(r['ingredients']) if 'ingredients' in r else str(r['amount'])+' '+E(N(r['input']))}{(' + '+cost(r['extra'])) if r.get('extra') else ''} → {r['quantity']} {E(N(r['output']))} ({r['minutes']} min)" for r in recs)
   if k=='beehive':what='Produção automática de mel a cada 4 dias; sem carga.'
   teacher='Enxame dos ipês; não se aprende' if k=='beehive' else f'{npcN.get(m["npc"],m["npc"])} · {m["learnFee"]} C'
-  mrow.append([f'<b>{E(m["name"])}</b>',what,teacher,cost(m['cost']) or '—'])
+  mrow.append([illustrated(k,m['name']),what,teacher,cost(m['cost']) or '—'])
 mach_tbl=table(['Máquina','O que faz','Quem ensina','Materiais para montar'],mrow)
 # Crafting
 skip=set()
@@ -83,7 +109,7 @@ for c in chs:
   else:n+=1;lab=f'Capítulo {n}'
   mrow.append([f'<b>{E(c["title"])}</b><br><small>{lab}</small>','<br>'.join('• '+E(x) for x in c['missions']),f'<b>{E(c["achievement"])}</b><br><small>{E(c["description"])}</small>'])
 miss_tbl=table(['Capítulo','Missões','Conquista'],mrow)
-items_tbl=table(['Item','Identificador','Descrição'],[[E(v['name']),E(k),E(v.get('desc') or '')] for k,v in sorted(it.items(),key=lambda kv:kv[1]['name'].casefold())])
+items_tbl=table(['Item','Identificador','Descrição'],[[illustrated(k,v['name']),E(k),E(v.get('desc') or '')] for k,v in sorted(it.items(),key=lambda kv:kv[1]['name'].casefold())])
 tpl=open(sys.argv[2]).read()
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
