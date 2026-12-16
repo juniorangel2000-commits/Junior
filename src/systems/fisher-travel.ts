@@ -8,6 +8,7 @@ import {CITY_FOREST_ENTRY,CITY_FOREST_EXIT,VILLAGE_NORTH_ARRIVAL,cityForestBlock
 import {LAKE_FISHER_WALK,lakeFisherPose} from './lake-fisher';
 import {villageRoute} from './village-walk';
 import {freeArrival} from './actor-arrival';
+import {lanFisherArea,lanFisherPose} from '../lan/npc-motion';
 type Point={x:number;y:number};
 export interface FisherTravel extends Point {day:number;area:'village'|'cityForest'|'fishingLake';mode:'village'|'lake'|'to-lake'|'to-village';route:Point[];index:number;routeTime:number;direction:CharacterDirection;distance:number;moving:boolean}
 const SPEED=NPC_WALK_SPEED;
@@ -36,6 +37,7 @@ export function ensureFisherTravel(save:SaveData):FisherTravel {
  const lake=save.damiaoIntroduction===false||save.time>=480&&save.time<690,p=save.damiaoIntroduction===false?CABIN_FISHER_STOP:lakeFisherPose(save.time);
  return save.fisherTravel={day:save.day,area:lake?'fishingLake':'village',mode:lake?'lake':'village',...(lake?p:{x:0,y:0}),route:[],index:0,routeTime:save.damiaoIntroduction===false?480:save.time,direction:'down',distance:0,moving:false};
 }
+export const fisherView=(save:SaveData)=>lanFisherPose(save)??ensureFisherTravel(save);
 function clear(save:SaveData,area:FisherTravel['area'],p:Point):boolean {
  return feet.every(([x,y])=>area==='fishingLake'?!lakeBlockedPoint(p.x+x,p.y+y,save.fishingLakeMapEdits):!cityForestBlockedPoint(p.x+x,p.y+y,save.cityForestMapEdits));
 }
@@ -59,6 +61,7 @@ export function beginFisherLakeTrip(save:SaveData):void {
 }
 /** Shared by visible and background maps: crossing a clock boundary never changes coordinates. */
 export function advanceFisherTravel(save:SaveData,seconds:number,player?:Point):void {
+ if(lanFisherArea(save))return;
  const s=ensureFisherTravel(save);s.moving=false;if(!Number.isFinite(seconds)||seconds<=0||s.mode==='village')return;
  const dt=Math.min(seconds,.1);
  const fits=(p:Point)=>clear(save,s.area,p)&&!(save.activeArea===s.area&&player&&Math.abs(p.x-player.x)<17&&Math.abs(p.y-player.y)<11);

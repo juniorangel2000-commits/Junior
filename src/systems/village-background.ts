@@ -15,9 +15,13 @@ import type { BentoRoomNavigation } from './bento-routine';
 import { MERCHANT_VISITS } from '../data/merchant-visits';
 import { villagePointBlocked, villageBlockedAt } from '../data/village';
 import { freeArrival, actorsOverlap } from './actor-arrival';
+import {hasLanResident} from '../lan/npc-motion';
 
 const IDS: readonly RoutineId[]=['augusto','bento','rosa','tobias','amelia','nilo','celina','damiao','helena','icaro'];
 const models=new WeakMap<SaveData,BackgroundVillage>();
+const lastNpcStep=new WeakMap<SaveData,number>();
+export const noteNpcStep=(save:SaveData)=>lastNpcStep.set(save,performance.now());
+export const npcStepAge=(save:SaveData,now:number)=>now-(lastNpcStep.get(save)??-Infinity);
 const clock=(s:SaveData)=>s.day*1440+s.time;
 const roomCache=new Map<RoutineId,{signature:string;navigation:BentoRoomNavigation}>();
 export function villageRoutineNavigation(save:SaveData,id:RoutineId):BentoRoomNavigation{
@@ -71,7 +75,7 @@ class BackgroundVillage {
     this.socialRuntime=runtime?createSocialRuntime(()=>this.save,runtime.write,()=>this.save):undefined;
     for(const[id,r]of this.routines)r.setExternal(id==='bento'&&!!this.save.bentoTravel?.trip);
     if(runtime)this.social.update(seconds,this.save,this.routines);else this.social.reset(this.routines);
-    for(const id of IDS){const routine=this.routines.get(id)!;routine.setExternal(id==='bento'&&!!this.save.bentoTravel?.trip);routine.step(seconds,this.save,this.environment(id));}
+    for(const id of IDS){const routine=this.routines.get(id)!;routine.setExternal(id==='bento'&&!!this.save.bentoTravel?.trip);if(!hasLanResident(id))routine.step(seconds,this.save,this.environment(id));}
     this.last=clock(this.save);
   }
 }
@@ -81,10 +85,15 @@ export function prepareVillageRoutines(save:SaveData):void{
 }
 /** The village scene updates its visible actors; other world maps update them here. */
 export function advanceBackgroundVillage(save:SaveData,seconds:number,player?:{x:number;y:number},runtime?:BentoWorkRuntime):void{
+  noteNpcStep(save);
   advanceFisherTravel(save,seconds,player);
   if(save.activeArea!=='survivorCamp')advanceSurvivorCamp(save,seconds);
+  advanceBackgroundResidents(save,seconds,runtime,player,true);
+}
+export function advanceBackgroundResidents(save:SaveData,seconds:number,runtime?:BentoWorkRuntime,player?:{x:number;y:number},withBento=false):void{
   if(save.activeArea==='village'||!Number.isFinite(seconds)||seconds<=0)return;
   let model=models.get(save);
   if(!model||Math.abs(clock(save)-model.last)>5){model=new BackgroundVillage(save);models.set(save,model);}
-  advanceBentoTravel(save,Math.min(seconds,.1),player,false,runtime);model.step(Math.min(seconds,.1),runtime);
+  if(withBento)advanceBentoTravel(save,Math.min(seconds,.1),player,false,runtime);
+  model.step(Math.min(seconds,.1),runtime);
 }

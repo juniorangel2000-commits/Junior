@@ -17,7 +17,7 @@ import {DEVELOPMENT_TOOLS} from '../development-tools';
 import type {MapArea} from '../data/default-maps';
 import {setupTreeWind} from '../tree-wind';
 import { advanceBackgroundVillage } from '../systems/village-background';
-import {ensureFisherTravel,fisherBlocksLakePlayer,lakePlayerArrival} from '../systems/fisher-travel';
+import {fisherView,fisherBlocksLakePlayer,lakePlayerArrival} from '../systems/fisher-travel';
 import {fishAtBank} from '../fishing-ui';
 import {preloadPetArt} from "../dungeons/pet-sprites";
 import {installWorldCompanion,getWorldPetController} from "../dungeons/world-pet-controller";
@@ -77,7 +77,7 @@ export class FishingLakeScene extends Phaser.Scene{
   this.ui=data.ui;this.onReturn=data.onReturn;this.paused=false;this.leaving=false;this.elapsed=0;this.passage.reset();this.propertyPassage.reset();this.highlandPassage.reset();this.fishing=false;this.wheelZoomDistance=0;this.lastWheelZoomAt=0;
   this.farming=new Farming(this.state.crops,this.state.preparedSoil,this.state.farmingProgress,this.state.restoredFarmSoil);
   this.world=new FishingLakeWorld(this,this.state.fishingLakeMapEdits);
-  const fisher=ensureFisherTravel(this.state),p=lakePlayerArrival(this.state,fisher.area==='fishingLake'?fisher:undefined);
+  const fisher=fisherView(this.state),p=lakePlayerArrival(this.state,fisher.area==='fishingLake'?fisher:undefined);
   this.player=new Player(this,this.state.profile,p.x,p.y,'fishing-lake-player');
   this.player.facing=directionVector(this.state.fishingLakePosition?.direction??'up');this.player.update(0,this.movementBlockedTile,this.movementBlockedPoint,false,this.swimmingPoint,this.allowCabinStep);
   this.fisher=new LakeFisherVisit(this,()=>this.state,()=>this.player,(x,y)=>lakeBlockedPoint(x,y,this.state.fishingLakeMapEdits),value=>this.setPaused(value),()=>this.updateHUD());
@@ -206,7 +206,7 @@ export class FishingLakeScene extends Phaser.Scene{
  }
  update(time:number,ms:number):void{
   if(!this.player||this.leaving)return;this.player.sprite.setDepth(cabinActorDepth(this.player.x,this.player.y));this.daylight.update(this.state.time,false,this.state.day);this.world.update(time);
-  if(this.paused||this.leaving||this.ui.isModalOpen()||document.hidden)return;
+  if(this.paused||this.ui.isModalOpen()||document.hidden){this.fisher?.update(0);return;}
   const dt=Math.min(ms/1000,.1),before={x:this.player.x,y:this.player.y};this.player.applyVigor(this.state);this.player.update(dt,this.movementBlockedTile,this.movementBlockedPoint,true,this.swimmingPoint,this.allowCabinStep);this.player.sprite.setDepth(cabinActorDepth(this.player.x,this.player.y));
   if(this.passage.update(before,this.player,this.state.fishingLakeMapEdits?.points?.exit??LAKE_CITY_EXIT,this.state.fishingLakeMapEdits?.points?.entry??LAKE_CITY_ENTRY)){this.leave();return;}
   if(this.highlandPassage.update(before,this.player,LAKE_HIGHLAND_EXIT,LAKE_HIGHLAND_RETURN)){this.enterHighland();return;}

@@ -33,7 +33,9 @@ Ao entrar novamente na mesma fazenda pelo mesmo computador, seu personagem anter
 - Para sair, clique na faixa de rede e escolha **Sair da fazenda** ou **Encerrar a partida em rede**.
 - **Continuar minha história** numa cópia marcada como “Em rede” abre a conexão, para não criar sem querer outra versão do mundo compartilhado. As partidas solo continuam disponíveis na biblioteca.
 
-Nesta primeira versão, histórias, expedições, mineração e combates são individuais. Inimigos, ondas e rotinas dos moradores não são sincronizados. Uma alteração na fazenda não reinicia a expedição do amigo.
+Histórias, expedições, mineração e combates são individuais. Uma alteração na fazenda não reinicia a expedição do amigo.
+
+No código da preview.56, a rotina dos moradores da Vila e o percurso do Wener entre Vila, Estrada da Cidade e Lago são transmitidos pelo anfitrião, mesmo com os jogadores em cenários diferentes. A conversa de apresentação, a primeira vara de pesca e os serviços pessoais dos moradores seguem o progresso de cada personagem.
 
 ## Se não conectar
 

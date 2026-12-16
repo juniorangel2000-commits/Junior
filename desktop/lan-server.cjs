@@ -1,14 +1,36 @@
 'use strict';
 const http=require('node:http');
 const {LanState,MAX_BYTES}=require('./lan-state.cjs');
+const residents=['augusto','bento','rosa','tobias','amelia','nilo','celina','damiao','helena','icaro'];
+const directions=['up','down','left','right','up-left','up-right','down-left','down-right'];
+function npcPose(pose){
+ if(!pose||!directions.includes(pose.direction)||typeof pose.moving!=='boolean')return;
+ const {x,y,distance,area,direction,moving}=pose;
+ if(![x,y,distance].every(value=>Number.isFinite(value)&&value>=0)||x>3072||y>2304)return;
+ return{x,y,distance,area,direction,moving};
+}
+function npcFrame(data){
+ const fisher=npcPose(data?.fisher);
+ if(!fisher||!['village','cityForest','fishingLake'].includes(fisher.area)||!data.residents||typeof data.residents!=='object')return;
+ const frame={fisher,residents:{}};
+ for(const id of residents){
+  const source=data.residents[id];
+  if(source===undefined)continue;
+  const pose=npcPose(source),{roomOwner,serviceUntil}=source??{};
+  if(!pose||!['village','shop'].includes(pose.area)||roomOwner!==undefined&&!residents.includes(roomOwner)||!Number.isFinite(serviceUntil)||serviceUntil<0)return;
+  frame.residents[id]={...pose,roomOwner,serviceUntil};
+ }
+ return frame;
+}
 function readJson(request){return new Promise((resolve,reject)=>{let size=0,body='';request.setEncoding('utf8');request.on('data',chunk=>{size+=Buffer.byteLength(chunk);if(size>MAX_BYTES){reject(Error('Mensagem de rede muito grande.'));request.destroy();}else body+=chunk;});request.on('end',()=>{try{resolve(JSON.parse(body));}catch{reject(Error('Mensagem de rede inválida.'));}});request.on('error',reject);});}
 async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,onEvent=()=>{}}={}){
- const state=new LanState(save,{persist,restored}),streams=new Map();let closed=false;
- const broadcast=(kind,restedVigor)=>{
-  const event={kind,...(kind==='world'?state.publicState():state.publicPresence()),...(restedVigor?{restedVigor}:{})};
+ const state=new LanState(save,{persist,restored}),streams=new Map();let closed=false,npcs;
+ const send=event=>{
   onEvent(event);const line=`data: ${JSON.stringify(event)}\n\n`;
   for(const response of streams.values()){if(response.writableLength>MAX_BYTES){response.destroy();continue;}response.write(line);}
  };
+ const worldEvent=()=>({kind:'world',...state.publicState(),...(npcs?{npcs}:{})});
+ const broadcast=(kind,restedVigor)=>send({...(kind==='world'?worldEvent():{kind,...state.publicPresence()}),...(restedVigor?{restedVigor}:{})});
  const commit=(player,request,reply)=>{
   const revision=state.revision,result=state.commit(player,request);
   reply?.(200,result);
@@ -27,7 +49,7 @@ async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,
    if(!player)return reply(401,{ok:false,message:'Entre na partida com o código do anfitrião.'});
    if(request.method==='GET'&&request.url==='/events'){
     streams.get(player.id)?.destroy();streams.set(player.id,response);player.connected=true;
-    response.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','Connection':'keep-alive'});response.write(`data: ${JSON.stringify({kind:'world',...state.publicState()})}\n\n`);
+    response.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','Connection':'keep-alive'});response.write(`data: ${JSON.stringify(worldEvent())}\n\n`);
     response.on('close',()=>{if(streams.get(player.id)===response){streams.delete(player.id);player.connected=false;player.pose=undefined;if(!closed)broadcast('presence');}});return;
    }
    if(request.method==='POST'&&request.url==='/commit'){
@@ -49,6 +71,7 @@ async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,
  return{state,port:server.address().port,
   commit:request=>commit(state.host,request),
   pose:pose=>{if(state.setPose(state.host,pose))broadcast('presence');},
+  npcs:data=>{const frame=npcFrame(data);if(frame){npcs=frame;send({kind:'npcs',npcs});}},
   close:async()=>{closed=true;clearInterval(heartbeat);clearInterval(checkpoint);try{state.tick();state.flush();}catch(error){onEvent({kind:'warning',message:'Não foi possível salvar o relógio da sala: '+error.message});}onEvent({kind:'closed',message:'A partida em rede foi encerrada.'});for(const response of streams.values())response.end(`data: ${JSON.stringify({kind:'closed',message:'O anfitrião encerrou a partida.'})}\n\n`);streams.clear();await new Promise(resolve=>server.close(resolve));server.closeAllConnections();},
  };
 }

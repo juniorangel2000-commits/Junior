@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type {SaveData} from '../types';
 import type {GameUI} from '../ui';
-import type {LanBridge,LanSession,LanPose} from './contract';
+import type {LanBridge,LanSession,LanPose,LanNpcFrame} from './contract';
 import {LanClient} from './client';
 import {Farming} from '../systems/farming';
 import {setLanPersistence} from './persistence';
@@ -13,6 +13,9 @@ import {activeSaveKey} from '../systems/save-slot-keys';
 import {AvatarMotion,POSE_INTERVAL_MS} from './avatar-motion';
 import {applyRoutineWorld,type RoutineWorldScene} from './routine-world';
 import {restoreVigor} from '../systems/food-effects';
+import {captureLanNpcs,LanNpcMotion,NPC_INTERVAL_MS,setLanNpcMotion} from './npc-motion';
+import {advanceBackgroundResidents,noteNpcStep,npcStepAge} from '../systems/village-background';
+import {advanceFisherTravel} from '../systems/fisher-travel';
 
 interface LiveScene extends Phaser.Scene,RoutineWorldScene {
  farming?:Farming;state?:SaveData;player?:{x:number;y:number;isRunning:boolean;sprite:Phaser.GameObjects.Sprite};
@@ -21,6 +24,7 @@ interface LiveScene extends Phaser.Scene,RoutineWorldScene {
  inHome?:boolean;inShop?:boolean;inCommunity?:boolean;inBlacksmith?:boolean;merchantRoom?:string;
  siteId?:string;toolBusy?:boolean;craftJob?:unknown;gather?:{active:boolean};swing?:{active:boolean};
  updateHUD?:()=>void;mainMenu?:()=>void;persist?:()=>boolean;setPaused?:(value:boolean)=>void;
+ stepLanResidents?:(seconds:number)=>void;
 }
 const locationKeys:readonly (keyof SaveData)[]=['player','activeArea','homePosition','forestPosition','villagePosition','fishingLakePosition','cityForestPosition','highlandPosition','openFieldsPosition','swampPosition','ruinsPosition','railwayPosition','coastPosition','orchardPosition','survivorCampPosition','ruinsCellarPosition','railwayHallPosition','blacksmithInterior','merchantInterior','communityInterior','mineInterior','miningInterior','underground','dungeonRun','equippedTool','quickbar'];
 const privateActivity=(scene:LiveScene)=>['Dungeons','Mina','Mineracao'].includes(scene.sys.settings.key);
@@ -31,11 +35,17 @@ export class LanRuntime {
  private unsubscribe:()=>void;
  private remotes=new Map<string,Remote>();
  private lastPose=0;private sentPose?:LanPose;private lastRefresh=0;private restoring=false;private opening=true;private stopped=false;
+ private npcTimer?:ReturnType<typeof setInterval>;
+ private sentNpcs?:LanNpcFrame;
  constructor(private game:Phaser.Game,private ui:GameUI,private bridge:LanBridge,session:LanSession,private ended:()=>void){
   this.client=new LanClient(session,bridge,message=>ui.toast(message));
+  const npcMotion=session.role==='guest'?new LanNpcMotion():undefined;
+  setLanNpcMotion(npcMotion);
+  if(session.role==='host'&&bridge.npcs)this.npcTimer=setInterval(()=>this.publishNpcs(),NPC_INTERVAL_MS);
   this.unsubscribe=bridge.subscribe(event=>{
    if(event.kind==='world'&&(event.revision??this.client.session.revision)<this.client.session.revision)return;
    this.client.receive(event);
+   if(event.npcs)npcMotion?.receive(event.npcs,performance.now());
    if(event.restedVigor&&event.clock){const scene=this.active();if(scene?.state){Object.assign(scene.state,event.clock);restoreVigor(scene.state,event.restedVigor);scene.updateHUD?.();}this.ui.toast(`Os dois descansaram. Bom dia! Dia ${event.clock.day}, às 08:00.`);}
    if(event.kind==='closed'){const scene=this.active();if(scene){scene.paused=true;scene.input.keyboard?.resetKeys();}this.status.textContent='Conexão encerrada · voltar ao menu';}
   });
@@ -43,6 +53,26 @@ export class LanRuntime {
   game.events.on(Phaser.Core.Events.POST_STEP,this.tick,this);
   this.status=document.createElement('button');this.status.className='lan-session-status';this.status.textContent=session.role==='host'?`Hospedando · ${session.addresses?.[0]??'rede local'} · código ${session.code}`:'Em rede · dados da sala';
   this.status.title='Ver os dados da sala ou sair da partida';this.status.onclick=()=>this.showInfo();document.body.append(this.status);
+ }
+ private publishNpcs():void{
+  if(this.stopped||this.opening||!this.client.online||this.ui.onTitle)return;
+  const scene=this.active(),save=scene?.state;
+  if(!scene||!save||scene.leaving||scene.changingRoom||this.restoring)return;
+  if(npcStepAge(save,performance.now())>=NPC_INTERVAL_MS){
+   Object.assign(save,this.client.clock());
+   const seconds=NPC_INTERVAL_MS/1000;
+   if(scene.stepLanResidents)scene.stepLanResidents(seconds);
+   else{
+    noteNpcStep(save);
+    const area=scene.sys.settings.key;
+    advanceFisherTravel(save,seconds,area==='Lago'||area==='AcessoCidade'?scene.player:undefined);
+    advanceBackgroundResidents(save,seconds);
+   }
+  }
+  const frame=captureLanNpcs(save,this.sentNpcs);
+  if(!frame||JSON.stringify(frame)===JSON.stringify(this.sentNpcs))return;
+  this.sentNpcs=frame;
+  this.bridge.npcs?.(frame);
  }
  private status:HTMLButtonElement;
  private info?:HTMLDialogElement;
@@ -128,6 +158,10 @@ export class LanRuntime {
   try{
    const current=scene.snapshotState?.()??scene.getFishingState?.()??scene.state,save=structuredClone(this.client.pending);
    for(const key of locationKeys){delete (save as unknown as Record<string,unknown>)[key];if(current[key]!==undefined)(save as unknown as Record<string,unknown>)[key]=structuredClone(current[key]);}
+   if(!this.client.needsRollback){
+    save.fisherTravel=structuredClone(current.fisherTravel);
+    save.villageRoutines=structuredClone(current.villageRoutines);
+   }
    if(!validateSave(save))throw Error('A atualização do mundo não pôde ser aplicada.');
    this.client.reloaded(save);this.cache(save);this.clearRemotes();
    if(scene.sys.settings.key==='Vale'&&scene.loadState){scene.loadState(save);scene.running=true;scene.paused=false;scene.updateHUD?.();}
@@ -155,5 +189,5 @@ export class LanRuntime {
   for(const[id,remote]of this.remotes)if(!visible.has(id)){remote.sprite.destroy();remote.label.destroy();this.remotes.delete(id);}
  }
  private clearRemotes():void{for(const remote of this.remotes.values()){remote.sprite.destroy();remote.label.destroy();}this.remotes.clear();}
- async stop():Promise<void>{if(this.stopped)return;this.stopped=true;setLanPersistence(undefined);this.unsubscribe();this.game.events.off(Phaser.Core.Events.POST_STEP,this.tick,this);this.clearRemotes();this.info?.close();this.status.remove();await this.bridge.leave();}
+ async stop():Promise<void>{if(this.stopped)return;this.stopped=true;clearInterval(this.npcTimer);setLanNpcMotion(undefined);setLanPersistence(undefined);this.unsubscribe();this.game.events.off(Phaser.Core.Events.POST_STEP,this.tick,this);this.clearRemotes();this.info?.close();this.status.remove();await this.bridge.leave();}
 }

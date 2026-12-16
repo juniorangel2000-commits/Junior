@@ -2,7 +2,7 @@ import {createSocialRuntime,openSocialConversation,respondSocial} from './system
 import {completeStoryPart,storyStatus} from './systems/npc-stories';
 import {answerConversation,collectPendingRewards,giftChoices,giveGift} from './systems/npc-gifts';
 import {BOARD_SERVICE_IDS} from './request-board';
-import {ensureFisherTravel} from './systems/fisher-travel';
+import {fisherView} from './systems/fisher-travel';
 import {villageAccessUnlocked,needsDamiaoIntroduction,receiveDamiaoIntroduction,DAMIAO_INTRODUCTION} from './systems/village-introduction';
 import type Phaser from 'phaser';
 import type {SaveData} from './types';
@@ -30,7 +30,7 @@ export class LakeFisherVisit {
 
  private speech?:{id:string;text:string};
  constructor(scene:Phaser.Scene,private state:()=>SaveData,private player:()=>Player,_blocked:(x:number,y:number)=>boolean,pause:(value:boolean)=>void,changed:()=>void){
-  const travel=ensureFisherTravel(state()),start=travel;
+  const travel=fisherView(state()),start=travel;
   this.sprite=scene.add.sprite(start.x,start.y,damiaoTexture(scene),characterFrame(start.direction,0,DAMIAO_WALK_FRAMES)).setOrigin(.5,DAMIAO_ORIGIN_Y).setDisplaySize(DAMIAO_DISPLAY,DAMIAO_DISPLAY).setDepth(start.y).setVisible(start.area==='fishingLake');
   const socialRuntime=createSocialRuntime(state,saveGame,state);
   this.panel=new VillageInteractionUI({
@@ -54,8 +54,10 @@ export class LakeFisherVisit {
  near():boolean{return this.sprite.visible&&!this.player().isSwimming&&Math.hypot(this.sprite.x-this.player().x,this.sprite.y-this.player().y)<76;}
 
  update(_seconds:number):void{
-  const s=ensureFisherTravel(this.state());this.sprite.setVisible(s.area==='fishingLake');if(!this.sprite.visible||this.panel.isOpen)return;
-  this.sprite.setPosition(s.x,s.y).setDepth(cabinActorDepth(s.x,s.y)).setFrame(characterFrame(s.direction,s.moving?1+Math.floor(s.distance/5.3)%8:0,DAMIAO_WALK_FRAMES));
+  const s=fisherView(this.state());this.sprite.setVisible(s.area==='fishingLake');if(!this.sprite.visible)return;
+  this.sprite.setPosition(s.x,s.y).setDepth(cabinActorDepth(s.x,s.y));
+  if(this.panel.isOpen)return;
+  this.sprite.setFrame(characterFrame(s.direction,s.moving?1+Math.floor(s.distance/5.3)%8:0,DAMIAO_WALK_FRAMES));
   this.speech=needsDamiaoIntroduction(this.state())?{id:'damiao',text:'Olá, viajante! Pode subir para conversar.'}:undefined;
  }
 

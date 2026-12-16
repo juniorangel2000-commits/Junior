@@ -38,7 +38,8 @@ import {sampleWaterDepth} from '../swimming';
 import {setupTreeWind} from '../tree-wind';
 import {preloadVillagePeople} from '../economy-art';
 import {preloadSmithLayout} from '../smith-layout-art';
-import { prepareVillageRoutines, villageRoutineNavigation } from '../systems/village-background';
+import { noteNpcStep, prepareVillageRoutines, villageRoutineNavigation } from '../systems/village-background';
+import {hasLanResident,lanResidentPose} from '../lan/npc-motion';
 import {preloadPetArt} from "../dungeons/pet-sprites";
 import {installWorldCompanion} from "../dungeons/world-pet-controller";
 import {VILLAGE_ORCHARD_EXIT,VILLAGE_ORCHARD_RETURN} from '../data/orchard-gate';
@@ -314,10 +315,33 @@ export class VillageScene extends Phaser.Scene {
   npc.sprite.setPosition(s.x,s.y).setDepth(s.y).setFrame(characterFrame(s.direction,npc.frames?phase:0,npc.frames));
  }
  private readonly idleSeconds=new Map<RoutineId,number>();
- private updateDailyRoutines(seconds:number):void {
-  this.state.villageRoutines=Object.fromEntries([...this.routines].map(([id,r])=>[id,r.state]));advanceFisherTravel(this.state,seconds);advanceBentoTravel(this.state,seconds,this.player,this.guide?.owner==='bento',this.bentoWorkRuntime);for(const[id,r]of this.routines)r.setExternal(id==='bento'&&!!this.state.bentoTravel?.trip);
-  this.speech=this.conversations.update(seconds,this.state,this.routines,this.roomOwner as RoutineId|undefined,this.guide?.owner as RoutineId|undefined);
+ private syncRemoteRoutine(id:RoutineId,routine:MerchantDailyRoutine):boolean{
+  if(this.guide?.owner===id||id==='bento'&&this.state.bentoTravel?.trip)return false;
+  const pose=lanResidentPose(id);
+  if(!pose)return false;
+  const {x,y,direction,area,roomOwner,serviceUntil,moving,distance}=pose;
+  Object.assign(routine.state,{x,y,direction,area,serviceUntil});
+  if(roomOwner)routine.state.roomOwner=roomOwner;else delete routine.state.roomOwner;
+  const frames=this.villagers.find(n=>n.data.id===id)!.frames;
+  this.syncRoutine(id,moving&&frames>0?1+Math.floor(distance/5.3)%frames:0);
+  return true;
+ }
+ stepLanResidents(seconds:number):void{
+  this.updateDailyRoutines(seconds,false);
+  this.refreshResidentVisibility();
+ }
+ private refreshResidentVisibility():void {
+  for(const npc of this.villagers)npc.sprite.setVisible(this.sameRoom(npc)&&(!npc.data.merchantId||isMerchantOpen(npc.data.merchantId,this.state.day)));
+ }
+ private updateDailyRoutines(seconds:number,localActivities=true):void {
+  noteNpcStep(this.state);
+  this.state.villageRoutines=Object.fromEntries([...this.routines].map(([id,r])=>[id,r.state]));
+  advanceFisherTravel(this.state,seconds);
+  if(localActivities)advanceBentoTravel(this.state,seconds,this.player,this.guide?.owner==='bento',this.bentoWorkRuntime);
+  for(const[id,r]of this.routines)r.setExternal(id==='bento'&&!!this.state.bentoTravel?.trip);
+  if(localActivities)this.speech=this.conversations.update(seconds,this.state,this.routines,this.roomOwner as RoutineId|undefined,this.guide?.owner as RoutineId|undefined);
   for(const [id,routine] of this.routines){
+   if(this.syncRemoteRoutine(id,routine))continue;
    if(this.guide?.owner===id){this.idleSeconds.set(id,0);continue;}
    const step=routine.step(seconds,this.state,this.routineEnvironment(id));this.syncRoutine(id,step.phase);if(id==='bento'&&this.state.bentoTravel?.trip)continue;
    const still=step.moving?0:(this.idleSeconds.get(id)??0)+seconds;this.idleSeconds.set(id,still);
@@ -327,7 +351,7 @@ export class VillageScene extends Phaser.Scene {
    if(direction!==step.direction)npc.sprite.setFrame(characterFrame(direction,0,npc.frames));
   }
   const pair=this.conversations.participants;
-  if(pair.length===2){
+  if(localActivities&&pair.length===2&&!pair.some(hasLanResident)){
    for(const [index,id] of pair.entries()){
     const own=this.routines.get(id)!.state,peer=this.routines.get(pair[1-index])!.state;
     own.direction=directionFromVector(peer.x-own.x,peer.y-own.y);this.syncRoutine(id,0);
@@ -685,7 +709,12 @@ export class VillageScene extends Phaser.Scene {
  }
  update(time:number,ms:number):void {
   if(!this.player)return;this.festivalDecor?.update(this.state.day,this.inShop);this.daylight.update(this.state.time,this.inShop,this.state.day);this.world.update(time,this.inShop?undefined:this.player);this.world.updateLighting(this.state.time);
-  if(this.paused||this.leaving||this.changingRoom||this.shop?.isOpen||this.ui.isModalOpen()||document.hidden)return;
+  if(this.paused||this.leaving||this.changingRoom||this.shop?.isOpen||this.ui.isModalOpen()||document.hidden){
+   let synced=false;
+   if(!this.leaving)for(const [id,routine] of this.routines)if(this.syncRemoteRoutine(id,routine))synced=true;
+   if(synced)this.refreshResidentVisibility();
+   return;
+  }
   const delta=Math.min(ms/1000,.1),previous={x:this.player.x,y:this.player.y};this.player.applyVigor(this.state);this.player.keepDry=!!this.rope?.escorting;this.player.update(delta,this.movementBlocked,this.movementBlockedPoint,true,this.swimmingPoint,this.allowPierStep);if(!this.inShop)this.rope?.update(delta,this.player);this.world.millRunning=projectDone(this.state,'vale-moinho');this.hens?.update(delta,this.player,this.state.time,this.inShop);
   if(this.inShop)this.centerInteriorCamera();
   if(this.inCommunity&&this.communityPassage.update(previous,this.player,COMMUNITY_ROOM_EXIT)){this.changeCommunityRoom(false);return;}
@@ -708,7 +737,7 @@ export class VillageScene extends Phaser.Scene {
    if(guide.owner==='bento')Object.assign(this.bentoRoutine.state,{x,y,direction:step.direction});else Object.assign(this.residents.get(guide.owner)!,{x,y,direction:step.direction});
    if(dailyMerchant(guide.owner))Object.assign(this.routines.get(guide.owner)!.state,{x,y,direction:step.direction});
   }
-  for(const npc of this.villagers)npc.sprite.setVisible(this.sameRoom(npc)&&(!npc.data.merchantId||isMerchantOpen(npc.data.merchantId,this.state.day)));
+  this.refreshResidentVisibility();
 
   this.bentoTravelView?.update();
   this.hudElapsed+=delta;if(this.hudElapsed>.1){this.updateHUD();this.hudElapsed=0;}

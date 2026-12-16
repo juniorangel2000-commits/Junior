@@ -60,7 +60,8 @@ function createLanService({directory,emit=()=>{},port=28765}){
   }catch(error){online=false;emit({kind:'closed',message:error.message});return{ok:false,message:error.message};}
  }
  function pose(data){if(!connection||!online)return;if(host)host.pose(data);else void sendGuestPose?.(data);}
- return{start,join,commit,pose,leave,status:view};
+ function npcs(data){if(online)host?.npcs(data);}
+ return{start,join,commit,pose,npcs,leave,status:view};
 }
 function installLanIpc(ipcMain,getWindow,service){
  const allowed=event=>event.sender===getWindow()?.webContents;
@@ -70,5 +71,6 @@ function installLanIpc(ipcMain,getWindow,service){
  });
  ipcMain.on('lan:commit',(event,data)=>{if(!allowed(event)){event.returnValue={ok:false,message:'Janela desconhecida.'};return;}void service.commit(data).then(result=>{event.returnValue=result;},()=>{event.returnValue={ok:false,message:'Falha na conexão.'};});});
  ipcMain.on('lan:pose',(event,data)=>{if(allowed(event))void service.pose(data);});
+ ipcMain.on('lan:npcs',(event,data)=>{if(allowed(event))service.npcs(data);});
 }
 module.exports={createLanService,installLanIpc,atomicJson};
