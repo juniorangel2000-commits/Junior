@@ -1,7 +1,7 @@
 import './top-toolbar.css';
 import { toolbarIcon } from './toolbar-icons';
 
-export type ToolbarAction = 'mineJournal' | 'fishingJournal' | 'inventory' | 'map' | 'crafting' | 'building' | 'save' | 'options' | 'controls' | 'audio' | 'graphics' | 'pets';
+export type ToolbarAction = 'mineJournal' | 'fishingJournal' | 'inventory' | 'map' | 'crafting' | 'building' | 'save' | 'options' | 'controls' | 'audio' | 'graphics' | 'pets' | 'wiki';
 interface ToolbarCallbacks {
   onOpenChange(open: boolean): void;
   onAction(action: ToolbarAction): void;
@@ -31,6 +31,7 @@ export class TopToolbar {
       { id: 'graphics', label: 'Gráficos', cls: 'toolbar-graphics-button' },
       { id: 'save', label: 'Salvar', cls: 'toolbar-save-button' },
       { id: 'controls', label: 'Controles', cls: 'toolbar-controls-button' },
+      { id: 'wiki', label: 'Wiki', cls: 'toolbar-wiki-button' },
       { id: 'options', label: 'Opções', shortcut: 'Esc', cls: 'pause-button' },
     ];
     const list = this.root.querySelector<HTMLElement>('.toolbar-actions')!;

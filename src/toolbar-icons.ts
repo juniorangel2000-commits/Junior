@@ -1,7 +1,7 @@
 /** Original pixel art: a 3×3 atlas keeps the nine toolbar illustrations aligned. */
 const cells: Record<string, [number, number]> = {
   inventory: [0, 0], map: [1, 0], crafting: [2, 0],
-  building: [0, 1], audio: [1, 1], save: [2, 1],
+  building: [0, 1], audio: [1, 1], save: [2, 1], wiki: [2, 1],
   controls: [0, 2], options: [1, 2], chevron: [2, 2],
 };
 export function toolbarIcon(name: string): string {

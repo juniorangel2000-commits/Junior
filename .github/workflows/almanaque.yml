@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/**'
       - 'desktop/lan-*.cjs'
+      - 'desktop/wiki-link.cjs'
       - 'docs/COMO-JOGAR-EM-REDE.md'
       - 'scripts/almanaque/**'
       - 'package*.json'
@@ -139,6 +140,10 @@ jobs:
         run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-itens42.cjs
       - name: Test interactive journey and year planning
         run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-jornada43.cjs
+      - name: Verify Wiki 4.4 visual consistency
+        run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-padrao44.cjs
+      - name: Verify Wiki shortcut and repair documentation
+        run: npx vitest run tests/wiki44.test.ts tests/fences.test.ts tests/gates-enclosures.test.ts --maxWorkers=2 --testTimeout=30000
       - name: Publish generated wiki
         run: |
           git config user.name "github-actions[bot]"

@@ -124,3 +124,7 @@ Todos os itens possuem origem documentada, comércio ou indicação de legado. R
 ## Revisão 4.3 — Roteiro de evolução e calendário
 
 31 sugestões organizadas por etapa e interesse; previsão da primeira colheita em 2.128 combinações (19 plantas × 112 dias), usando o avanço real dos cultivos. Festas e cadeias de obras extraídas dos catálogos existentes; sem presumir renda ou prazo obrigatório. Mantidas as 177 fichas e quatro calculadoras.
+
+## Revisão 4.4 — Identidade visual e entrada pelo jogo
+
+Moldura única para os 21 atalhos do menu (sprites de itens e arte da HUD), 18 categorias da capa, cabeçalhos dos 106 tópicos e 177 fichas. Tabelas estreitas são empilhadas em telas pequenas, mantendo rolagem nas tabelas largas. A auditoria visual automatizada usa desktop 1440×900, celular 390×844 e 375×667. O custo real do reparo de cerca (duas madeiras) é extraído do jogo e exibido também na HUD; não altera o gameplay. A barra superior recebe uma entrada Wiki que abre o site oficial no navegador, sem permitir navegação arbitrária na janela Electron. A compilação do jogo instalado continua em uma etapa separada; não há promessa de equivalência de cada estado de gameplay ou teste físico em iPhone.

@@ -1,3 +1,4 @@
+import {wikiPanelMarkup} from './wiki-link';
 import {promptWithoutKey} from './prompt-key';
 import './crafting.css';
 import {categoryIcon} from './category-icons';
@@ -60,7 +61,7 @@ import './inventory-ui.css';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './data/regions';
 import { BUILD_COSTS, BUILD_NAMES, BUILD_REQUIREMENTS } from './systems/building';
 import { ITEMS, ITEM_NAMES } from './data/items';
-import { BLUEPRINT_COST } from './data/blueprints';
+import { BLUEPRINT_COST,FENCE_REPAIR_WOOD } from './data/blueprints';
 import { RECIPES, type CraftingRecipe } from './data/recipes';
 import { createHomeEditor } from './home-ui';
 import type { HomeEditor, HomeEditResponse,HomeEditorOptions } from './home-ui';
@@ -171,7 +172,7 @@ export class GameUI {
   private notifications = document.createElement('div');
   private companionQuickPanel?: CompanionQuickPanel;
   private mode: 'title' | 'creation' | 'opening' | 'hud' | 'expedition' = 'title';
-  private modal: 'pause' | 'inventory' | 'dialogue' | 'crafting' | 'building' | 'map' | 'home' | 'sleep' | 'slots' | 'controls' | 'audio' | 'graphics' | 'fishingJournal' | 'mineJournal' | 'pets' | 'text' | 'cookbook' | null = null;
+  private modal: 'pause' | 'inventory' | 'dialogue' | 'crafting' | 'building' | 'map' | 'home' | 'sleep' | 'slots' | 'controls' | 'audio' | 'graphics' | 'fishingJournal' | 'mineJournal' | 'pets' | 'text' | 'cookbook' | 'wiki' | null = null;
   private focusBeforeModal?: HTMLElement;
   private onModalClose?: () => void;
   private existingSave = false;
@@ -699,7 +700,14 @@ export class GameUI {
       return;
     }
     this.topToolbar?.setOpen(false, false);
-    if (action === 'controls') {
+    if (action === 'wiki') {
+      this.openModal('wiki');
+      this.overlay.innerHTML = wikiPanelMarkup(icon('close'));
+      const close = this.overlay.querySelector('button')!;
+      close.onclick = () => this.closeModal();
+      close.focus();
+    }
+    else if (action === 'controls') {
       this.openModal('controls');
       this.overlay.innerHTML = `<section class="panel controls-panel" role="dialog" aria-modal="true" aria-label="Controles"><div class="modal-heading"><div><span class="eyebrow">CADA TECLA, UM NOVO CAMINHO</span><h2>Controles</h2></div><button class="icon-button" aria-label="Fechar controles">${icon('close')}</button></div>${controlGuide({mapEditor:this.latest?.mapEditorAvailable!==false,homeCustomization:this.latest?.area!=='village',interiorEditor:DEVELOPMENT_TOOLS&&this.latest?.interiorEditor})}</section>`;
       this.overlay.querySelector('button')!.onclick = () => this.closeModal();
@@ -779,7 +787,7 @@ export class GameUI {
     this.updateQuickbar();
     const selectedTool = tools.find(tool => tool.id === data.tool) ?? tools[0];
     const buildingKind = data.tool in BUILD_COSTS ? data.tool as BuildingData['kind'] : null;
-    const cost = isFarmTool(data.tool)?FARM_BASE_COST:data.tool === 'blueprint' ? BLUEPRINT_COST : buildingKind ? BUILD_COSTS[buildingKind] : data.tool === 'plant' ? { [cropDefinition(data.selectedCrop).seed]: 1 } : data.tool==='repair'?{fenceKit:1}:{};
+    const cost = isFarmTool(data.tool)?FARM_BASE_COST:data.tool === 'blueprint' ? BLUEPRINT_COST : buildingKind ? BUILD_COSTS[buildingKind] : data.tool === 'plant' ? { [cropDefinition(data.selectedCrop).seed]: 1 } : data.tool==='repair'?{wood:FENCE_REPAIR_WOOD}:{};
     const entries = Object.entries(cost) as [ItemId, number][];
     const missingMaterials = entries.some(([item, amount]) => data.inventory[item] < amount);
     const requirements = data.tool === 'blueprint' ? BUILD_REQUIREMENTS.wall : buildingKind ? BUILD_REQUIREMENTS[buildingKind] : null;
@@ -1130,7 +1138,7 @@ export class GameUI {
       return descriptions.join(' · ') || 'Construção manual';
     };
     const kinds: BuildingData['kind'][] = ['workbench', 'constructionBench', 'fence', 'gate', 'bench'];
-    panel.innerHTML = `<div class="modal-heading"><div><span class="eyebrow">CUIDE DA SUA PROPRIEDADE</span><h2>Construção</h2></div><button class="icon-button" aria-label="Fechar construção">${icon('close')}</button></div><p class="crafting-intro">Escolha uma base e posicione no terreno limpo, fora dos caminhos e da água. Depois leve os materiais à entrada da obra e conclua com o martelo. Sua casa principal continua sendo o seu lar.</p><div class="build-grid">${FARM_KINDS.map(kind=>`<article class="build-option"><div class="recipe-title"><img src="assets/visual/farm/${kind}.png" alt="" style="width:72px;height:72px;object-fit:contain"/><h3>${FARM_BUILDINGS[kind].name}</h3></div><p>${FARM_BUILDINGS[kind].description}</p><strong>Para colocar a base</strong><div class="recipe-materials">${materialList(FARM_BASE_COST)}</div><small class="recipe-requirements">Martelo na mochila · área livre de ${FARM_BUILDINGS[kind].width} × ${FARM_BUILDINGS[kind].height}</small><p>Entregue depois na obra:</p><div class="recipe-materials">${materialList(FARM_BUILDINGS[kind].cost)}</div>${farmLaborCoins(kind)?`<small class="recipe-requirements">Mão de obra do Tobias: ${farmLaborCoins(kind).toLocaleString('pt-BR')} coroas, pagas ao concluir</small>`:''}<button class="button button-primary" data-build="farm-${kind}">Selecionar base ${icon('arrow')}</button></article>`).join('')}${kinds.map(kind => `<article class="build-option"><div class="recipe-title">${icon(kind)}<h3>${BUILD_NAMES[kind]}</h3></div><div class="recipe-materials">${materialList(BUILD_COSTS[kind])}</div><small class="recipe-requirements">${requirementText(kind)}</small>${kind === 'gate' ? '<p class="fence-aging-note">R gira entre quatro posições e troca o lado da dobradiça. F inverte para onde ela abre. A seta no terreno mostra a abertura. Mãos + E abre e fecha. Não fecha sobre o jogador ou um animal.</p>' : ''}${kind === 'fence' ? `<div class="fence-stages" aria-label="Estágios de desgaste da cerca">${FENCE_STAGES.map((stage,i)=>`<figure><img src="${fencePreview(stage)}" alt="Cerca ${FENCE_NAMES[i].toLowerCase()}"/><figcaption>${FENCE_NAMES[i]}<small>${i*FENCE_STAGE_DAYS} dias</small></figcaption></figure>`).join('')}</div><p class="fence-aging-note">Conecta em todas as direções. Desgasta a cada 30 dias do jogo, até ficar arruinada; permanece no terreno até ser recolhida.</p>` : ''}<button class="button button-light" data-build="${kind}" aria-label="Selecionar construção: ${BUILD_NAMES[kind]}">Selecionar ${icon('arrow')}</button></article>`).join('')}<article class="build-option"><div class="recipe-title">${icon('hammer')}<h3>Reparar cerca</h3></div><p>Substitua um trecho desgastado usando 1 módulo de cerca fabricado na bancada. Uma cerca nova não gasta material.</p><button class="button button-light" data-build="repair">Selecionar reparo ${icon('arrow')}</button></article><article class="build-option"><div class="recipe-title">${icon('remove')}<h3>Remover</h3></div><p>Recolha uma peça colocada por você. Bancos e cercas voltam como peças prontas para reposicionar; outras construções devolvem parte dos materiais.</p><button class="button button-light" data-build="remove" aria-label="Selecionar remoção de construção">Selecionar ${icon('arrow')}</button></article></div><div class="inventory-footer">${icon('leaf')} Leve os materiais até a entrada de cada obra para finalizar.<span>SIMULAÇÃO PAUSADA</span></div>`;
+    panel.innerHTML = `<div class="modal-heading"><div><span class="eyebrow">CUIDE DA SUA PROPRIEDADE</span><h2>Construção</h2></div><button class="icon-button" aria-label="Fechar construção">${icon('close')}</button></div><p class="crafting-intro">Escolha uma base e posicione no terreno limpo, fora dos caminhos e da água. Depois leve os materiais à entrada da obra e conclua com o martelo. Sua casa principal continua sendo o seu lar.</p><div class="build-grid">${FARM_KINDS.map(kind=>`<article class="build-option"><div class="recipe-title"><img src="assets/visual/farm/${kind}.png" alt="" style="width:72px;height:72px;object-fit:contain"/><h3>${FARM_BUILDINGS[kind].name}</h3></div><p>${FARM_BUILDINGS[kind].description}</p><strong>Para colocar a base</strong><div class="recipe-materials">${materialList(FARM_BASE_COST)}</div><small class="recipe-requirements">Martelo na mochila · área livre de ${FARM_BUILDINGS[kind].width} × ${FARM_BUILDINGS[kind].height}</small><p>Entregue depois na obra:</p><div class="recipe-materials">${materialList(FARM_BUILDINGS[kind].cost)}</div>${farmLaborCoins(kind)?`<small class="recipe-requirements">Mão de obra do Tobias: ${farmLaborCoins(kind).toLocaleString('pt-BR')} coroas, pagas ao concluir</small>`:''}<button class="button button-primary" data-build="farm-${kind}">Selecionar base ${icon('arrow')}</button></article>`).join('')}${kinds.map(kind => `<article class="build-option"><div class="recipe-title">${icon(kind)}<h3>${BUILD_NAMES[kind]}</h3></div><div class="recipe-materials">${materialList(BUILD_COSTS[kind])}</div><small class="recipe-requirements">${requirementText(kind)}</small>${kind === 'gate' ? '<p class="fence-aging-note">R gira entre quatro posições e troca o lado da dobradiça. F inverte para onde ela abre. A seta no terreno mostra a abertura. Mãos + E abre e fecha. Não fecha sobre o jogador ou um animal.</p>' : ''}${kind === 'fence' ? `<div class="fence-stages" aria-label="Estágios de desgaste da cerca">${FENCE_STAGES.map((stage,i)=>`<figure><img src="${fencePreview(stage)}" alt="Cerca ${FENCE_NAMES[i].toLowerCase()}"/><figcaption>${FENCE_NAMES[i]}<small>${i*FENCE_STAGE_DAYS} dias</small></figcaption></figure>`).join('')}</div><p class="fence-aging-note">Conecta em todas as direções. Desgasta a cada 30 dias do jogo, até ficar arruinada; permanece no terreno até ser recolhida.</p>` : ''}<button class="button button-light" data-build="${kind}" aria-label="Selecionar construção: ${BUILD_NAMES[kind]}">Selecionar ${icon('arrow')}</button></article>`).join('')}<article class="build-option"><div class="recipe-title">${icon('hammer')}<h3>Reparar cerca</h3></div><p>Substitua um trecho desgastado usando ${FENCE_REPAIR_WOOD} madeiras. Uma cerca nova não gasta material.</p><button class="button button-light" data-build="repair">Selecionar reparo ${icon('arrow')}</button></article><article class="build-option"><div class="recipe-title">${icon('remove')}<h3>Remover</h3></div><p>Recolha uma peça colocada por você. Bancos e cercas voltam como peças prontas para reposicionar; outras construções devolvem parte dos materiais.</p><button class="button button-light" data-build="remove" aria-label="Selecionar remoção de construção">Selecionar ${icon('arrow')}</button></article></div><div class="inventory-footer">${icon('leaf')} Leve os materiais até a entrada de cada obra para finalizar.<span>SIMULAÇÃO PAUSADA</span></div>`;
     panel.querySelector('.modal-heading button')!.addEventListener('click', () => this.closeModal());
     panel.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(button => button.addEventListener('click', () => {
       const mode = button.dataset.build!;
@@ -1457,7 +1465,7 @@ export class GameUI {
     callback?.();
   }
 
-  private openModal(type: 'pause' | 'inventory' | 'dialogue' | 'crafting' | 'building' | 'map' | 'home' | 'sleep' | 'slots' | 'controls' | 'audio' | 'graphics' | 'fishingJournal' | 'mineJournal' | 'pets' | 'text' | 'cookbook'): void {
+  private openModal(type: 'pause' | 'inventory' | 'dialogue' | 'crafting' | 'building' | 'map' | 'home' | 'sleep' | 'slots' | 'controls' | 'audio' | 'graphics' | 'fishingJournal' | 'mineJournal' | 'pets' | 'text' | 'cookbook' | 'wiki'): void {
     this.topToolbar?.setOpen(false, false);
     this.topToolbar?.setEnabled(false);
     this.focusBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
