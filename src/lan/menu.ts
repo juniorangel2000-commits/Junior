@@ -40,9 +40,10 @@ export function installLanMenu(game:Phaser.Game,ui:GameUI):void{
     if(!reply.ok||!reply.session)throw Error(reply.message??'Não foi possível abrir a partida em rede.');
     const session=reply.session as LanSession;if(!validateSave(session.save))throw Error('A partida recebida não pôde ser validada.');
     current=new LanRuntime(game,ui,bridge,session,()=>{current=undefined;});
-    await current.launch();dialog?.close();dialog?.remove();dialog=undefined;
+    dialog?.close();dialog?.remove();dialog=undefined;
+    await current.launch();
     ui.toast(host?'Fazenda aberta. Passe o endereço e o código mostrados na tela para seu amigo.':'Você entrou na fazenda. Sua mochila e seu dinheiro são individuais.');
-   }catch(error){await current?.stop();current=undefined;await bridge.leave();feedback.textContent=error instanceof Error?error.message:'Não foi possível conectar à partida.';buttons.forEach(b=>b.disabled=false);}
+   }catch(error){await current?.stop();current=undefined;await bridge.leave();const message=error instanceof Error?error.message:'Não foi possível conectar à partida.';if(dialog?.isConnected){feedback.textContent=message;buttons.forEach(b=>b.disabled=false);}else ui.toast(message);}
   };
   dialog.querySelector('#lan-host')!.addEventListener('click',()=>void begin(true));dialog.querySelector('#lan-join')!.addEventListener('click',()=>void begin(false));
   dialog.addEventListener('close',()=>{dialog?.remove();dialog=undefined;});document.body.append(dialog);dialog.showModal();name.focus();

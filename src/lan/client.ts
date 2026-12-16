@@ -28,15 +28,14 @@ export class LanClient {
   const dirty=this.session.sharedKeys.some(key=>key!=='day'&&key!=='time'&&!equal(this.world[key],event.world![key]));
   // A base só avança quando a cena recebe a atualização. Avançá-la aqui faria
   // um cenário ainda antigo reenviar como novas as plantas que o amigo já colheu.
-  this.live=structuredClone(event.world);this.session.revision=event.revision??this.session.revision;
+  const clock={day:this.live.day,time:this.live.time};this.live=structuredClone(event.world);
+  if(clock.day!==undefined&&clock.time!==undefined&&clock.day*1440+clock.time>(this.live.day??0)*1440+(this.live.time??0)){this.live.day=clock.day;this.live.time=clock.time;}
+  this.session.revision=event.revision??this.session.revision;
   if(dirty||this.pending)this.pending=this.compose();
  }
  commit(save:SaveData):boolean{
   if(!this.online||this.rejected)return false;
-  if(this.session.role==='guest'&&(save.day!==this.live.day||Math.abs(save.time-(this.live.time??save.time))>60)){
-   this.rejected=true;this.pending=this.compose();this.message('Na partida em rede, o anfitrião decide quando passar para o dia seguinte.');return false;
-  }
-  const changes=this.session.sharedKeys.filter(key=>this.session.role==='host'||(key!=='day'&&key!=='time')).filter(key=>!equal(this.world[key],worldValue(save,key))).map(key=>({key,before:structuredClone(this.world[key]),after:worldValue(save,key)}));
+  const changes=this.session.sharedKeys.filter(key=>key!=='day'&&key!=='time').filter(key=>!equal(this.world[key],worldValue(save,key))).map(key=>({key,before:structuredClone(this.world[key]),after:worldValue(save,key)}));
   const reply=this.bridge.commit({save,changes});
   if(!reply.ok){
    if(reply.save&&validateSave(reply.save)){this.accepted=structuredClone(reply.save);this.live=Object.fromEntries(this.session.sharedKeys.filter(k=>reply.save![k]!==undefined).map(k=>[k,worldValue(reply.save!,k)]));this.rejected=true;this.pending=structuredClone(reply.save);}

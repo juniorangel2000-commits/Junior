@@ -78,7 +78,7 @@ export class LanRuntime {
   const scene=this.active();if(!scene?.state||!scene.player)return;
   if(!this.client.online){scene.paused=true;scene.input.keyboard?.resetKeys();return;}
   const now=performance.now(),clock=this.client.clock();
-  if(this.client.session.role==='guest'){scene.state.day=clock.day;scene.state.time=clock.time;}
+  scene.state.day=clock.day;scene.state.time=clock.time;
   if(now-this.lastPose>100){
    this.lastPose=now;
    const pose:LanPose={area:space(scene,this.client.session.playerId),x:scene.player.x,y:scene.player.y,frame:Number(scene.player.sprite.frame.name)||0,running:scene.player.isRunning,day:scene.state.day,time:scene.state.time};this.bridge.pose(pose);

@@ -43,7 +43,7 @@ describe('autoridade da partida cooperativa LAN',()=>{
   const {session,host}=setup(),before=session.snapshot(host) as SaveData,save=structuredClone(before);save.crops=[];save.inventory.turnip=3;
   session.persist=()=>{throw Error('disco cheio');};
   expect(session.commit(host,{sequence:1,save,changes:[change('crops',before.crops,[])]}).ok).toBe(false);
-  expect(session.snapshot(host)).toEqual(before);expect(session.revision).toBe(0);
+  const after=session.snapshot(host);expect({...after,time:before.time}).toEqual(before);expect(after.time).toBeGreaterThanOrEqual(before.time);expect(session.revision).toBe(0);
  });
  it('retoma o mesmo convidado e mantém seu inventário depois de reiniciar o anfitrião',()=>{
   const {session,guest,host}=setup(),player=session.authenticate(guest.token),save=session.snapshot(player) as SaveData;save.inventory.wood=17;

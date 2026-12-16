@@ -1,3 +1,4 @@
+import {isLanActive} from '../lan/persistence';
 import {markMissionEvent} from '../systems/mission-checks';
 import { findGreenhouseSpot, GREENHOUSE_FOOTPRINT, GREENHOUSE_FACADE, greenhouseDoorway, greenhouseLevel } from '../systems/greenhouse';
 import {weatherForDay} from '../weather-model';
@@ -694,6 +695,7 @@ export class ValleyScene extends Phaser.Scene {
     }
     const bed = this.home.bedNear(playerTile, 1.1);
     if (bed && (!tile || this.home.at(tile.x, tile.y)?.id === bed.id)) {
+      if (isLanActive()) { this.ui.toast('Na partida em rede, o tempo continua passando para todos.'); return; }
       const preview = sleepUntilMorning(this.state);
       if (!preview.ok) { this.ui.toast(preview.message); return; }
       this.ui.showSleep(() => {

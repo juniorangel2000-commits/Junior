@@ -38,11 +38,12 @@ async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,
  });
  server.requestTimeout=10000;server.headersTimeout=10000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,()=>{server.off('error',reject);resolve();});});
- const heartbeat=setInterval(()=>{for(const response of streams.values())response.write(': conectado\n\n');},10000);heartbeat.unref();
+ const heartbeat=setInterval(()=>{state.tick();broadcast('presence');},1000);heartbeat.unref();
+ const checkpoint=setInterval(()=>{try{state.tick();state.flush();}catch(error){onEvent({kind:'warning',message:'Não foi possível salvar o relógio da sala: '+error.message});}},15000);checkpoint.unref();
  return{state,port:server.address().port,
   commit:request=>{const result=state.commit(state.host,request);if(result.ok)broadcast('world');return result;},
   pose:pose=>{if(state.setPose(state.host,pose))broadcast('presence');},
-  close:async()=>{closed=true;clearInterval(heartbeat);onEvent({kind:'closed',message:'A partida em rede foi encerrada.'});for(const response of streams.values())response.end(`data: ${JSON.stringify({kind:'closed',message:'O anfitrião encerrou a partida.'})}\n\n`);streams.clear();await new Promise(resolve=>server.close(resolve));server.closeAllConnections();},
+  close:async()=>{closed=true;clearInterval(heartbeat);clearInterval(checkpoint);try{state.tick();state.flush();}catch(error){onEvent({kind:'warning',message:'Não foi possível salvar o relógio da sala: '+error.message});}onEvent({kind:'closed',message:'A partida em rede foi encerrada.'});for(const response of streams.values())response.end(`data: ${JSON.stringify({kind:'closed',message:'O anfitrião encerrou a partida.'})}\n\n`);streams.clear();await new Promise(resolve=>server.close(resolve));server.closeAllConnections();},
  };
 }
 function lanAddress(value){
