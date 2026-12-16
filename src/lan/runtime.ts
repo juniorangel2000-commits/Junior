@@ -110,7 +110,8 @@ export class LanRuntime {
    if(player.id===this.client.session.playerId||!player.pose?.profile||player.pose.area!==space(scene,this.client.session.playerId))continue;
    const pose=player.pose;visible.add(player.id);let remote=this.remotes.get(player.id);
    if(remote?.scene!==scene){remote?.sprite.destroy();remote?.label.destroy();remote=undefined;}
-   const texture=createCharacterFrames(scene,pose.profile!,`lan-player-${player.id}-${pose.running?'run':'walk'}`,pose.running?'run':'walk');
+   const textureKey=`lan-player-${player.id}-${pose.running?'run':'walk'}`;
+   const texture=scene.textures.exists(textureKey)?textureKey:createCharacterFrames(scene,pose.profile!,textureKey,pose.running?'run':'walk');
    if(!remote){remote={scene,profile:pose.profile!,sprite:scene.add.sprite(pose.x,pose.y,texture).setData('lan-player',player.id).setOrigin(.5,1).setDisplaySize(CHARACTER_WIDTH,CHARACTER_HEIGHT),label:scene.add.text(pose.x,pose.y-CHARACTER_HEIGHT-6,player.name,{fontFamily:'Georgia',fontSize:'12px',color:'#fff4d4',backgroundColor:'#2b3a2cbb',padding:{x:5,y:2}}).setOrigin(.5,1)};this.remotes.set(player.id,remote);}
    if(remote.sprite.texture.key!==texture)remote.sprite.setTexture(texture);
    remote.sprite.setFrame(scene.textures.get(texture).has(String(pose.frame))?pose.frame:0).setPosition(pose.x,pose.y);
