@@ -61,3 +61,7 @@ Quatro guias: ofertas reais por dia (dez primeiros anos), comparação do valor 
 ## Wiki 4.1 — Exploração e acesso ao Vale
 
 O planejador do Atlas considera a apresentação de Wener, o centro comunitário, a ponte e a estação restaurada. As passagens têm direções e instruções, o trem tem tarifa e duração por embarque. Dois novos guias detalham coleta regional e descobertas (solução das Ruínas recolhida). Veja [AUDITORIA-4.1.md](AUDITORIA-4.1.md).
+
+## Wiki 4.2 — Enciclopédia interligada
+
+As 177 fichas exibem obtenção, compras e vendas, receitas, máquinas, obras e objetivos relacionados, com links ilustrados entre os itens e pesquisa direta. Consulte [AUDITORIA-4.2.md](AUDITORIA-4.2.md).

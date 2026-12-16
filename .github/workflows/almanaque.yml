@@ -56,6 +56,8 @@ jobs:
         run: python3 scripts/almanaque/auditar39.py
       - name: Audit links and assets
         run: python3 scripts/almanaque/validar.py
+      - name: Audit 4.2 item relationship graph
+        run: python3 scripts/almanaque/testar_itens42.py
       - name: Verify cooperative and save behavior against game tests
         run: npx vitest run tests/lan-*.test.ts tests/save-library.test.ts tests/save-recovery.test.ts tests/save-migration.test.ts --maxWorkers=2 --testTimeout=30000
       - name: Verify commerce, balance and project rules
@@ -129,8 +131,10 @@ jobs:
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
-      - name: Test Wiki 4.1 navigation, inventory and responsive layout
+      - name: Test Wiki 4.2 navigation, inventory and responsive layout
         run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-wiki.cjs
+      - name: Test linked encyclopedia on desktop and mobile
+        run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-itens42.cjs
       - name: Publish generated wiki
         run: |
           git config user.name "github-actions[bot]"

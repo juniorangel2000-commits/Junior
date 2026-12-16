@@ -116,3 +116,7 @@ Dados dinâmicos do comércio e pratos para 1.120 dias, estoque de Bento por cic
 ## Revisão 4.1 — Exploração
 
 13 passagens físicas verificadas com dados de mapas e transições; rotas dirigidas e condicionais, incluindo ponte e trem. Coleta fixa em quatro regiões, sazonalidade do pomar, rendimento de ipês, pistas das Ruínas, acesso à cidade, Mina e acampamento. As referências não substituem a simulação de todos os estados e colisões de uma partida.
+
+## Revisão 4.2 — Fichas interligadas
+
+Todos os itens possuem origem documentada, comércio ou indicação de legado. Relações de obtenção, transformação, comércio, obras e objetivos conectam as fichas com o guia correspondente; ver auditoria de limites e validação.

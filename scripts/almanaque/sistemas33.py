@@ -61,11 +61,18 @@ def render_systems(D,N,sprite,link,cost,table):
  guide('sobreviventes','Sobreviventes e tarefas','Existem dois sistemas distintos: Marina e Rui, acolhidos na propriedade, e os visitantes recrutados para a casa comunitária.',body,['src/systems/survivor-camp.ts','src/systems/survivor-residents.ts','src/systems/property-survivors.ts','src/systems/village-services.ts'])
  # All chapters, actual dependency graph, simple personal checklist.
  ch=D['chapters']; titles={c['id']:c['title'] for c in ch}
+ mission_items={}
+ for ref in D.get('itemMissions',[]):
+  mission_items.setdefault((ref['chapterId'],ref['mission']),[]).append(ref['item'])
+ def mission_li(chapter,text):
+  ids=mission_items.get((chapter,text),[])
+  links=' · '.join(link(i) for i in dict.fromkeys(ids))
+  return '<li>'+E(text)+(('<br><small>Itens relacionados: '+links+'</small>') if links else '')+'</li>'
  body='<p>As missões individuais podem ser registradas antes de o capítulo abrir. A conquista só é concedida quando o capítulo e seus pré-requisitos estiverem completos. Marque os capítulos conquistados para acompanhar seu progresso aqui; a marcação é local, não lê nem modifica o save.</p><div class="progress-summary"><strong id="chapter-count" aria-live="polite">0 de '+str(len(ch))+' capítulos marcados</strong><progress id="chapter-progress" max="'+str(len(ch))+'" value="0"></progress><button id="chapter-reset" type="button">Limpar marcações</button></div>'
  for label, group in [('Trilha principal',[c for c in ch if not c['side'] and c['id']!='vale-renasceu']),('Capítulos paralelos',[c for c in ch if c['side']]),('Conclusão',[c for c in ch if c['id']=='vale-renasceu'])]:
   body+=f'<h3>{label}</h3>'
   for c in group:
    after=c['after']; requires='Todas as outras conquistas' if c['id']=='vale-renasceu' else ', '.join(titles[k] for k in after) or 'Disponível desde o início'
-   body+=f'<div class="progress-chapter"><label><input type="checkbox" data-chapter="{E(c["id"])}"><span><strong>{E(c["title"])}</strong><small>Conquista: {E(c["achievement"])} · {len(c["missions"])} missão(ões)</small></span></label><p>Pré-requisito: {E(requires)}</p><details><summary>Ver objetivos</summary><ul>'+''.join(f'<li>{E(t)}</li>' for t in c['missions'])+'</ul></details></div>'
+   body+=f'<div class="progress-chapter"><label><input type="checkbox" data-chapter="{E(c["id"])}"><span><strong>{E(c["title"])}</strong><small>Conquista: {E(c["achievement"])} · {len(c["missions"])} missão(ões)</small></span></label><p>Pré-requisito: {E(requires)}</p><details><summary>Ver objetivos</summary><ul>'+''.join(mission_li(c['id'],t) for t in c['missions'])+'</ul></details></div>'
  guide('trilha-missoes','Trilha de progresso e conquistas','Veja a sequência real de desbloqueios do jogo e marque o que já concluiu, sem interferir na sua partida.',body,['src/data/missions.ts','src/systems/missions.ts'])
  return ''.join(pages)

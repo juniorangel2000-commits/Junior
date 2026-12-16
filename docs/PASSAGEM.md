@@ -186,3 +186,7 @@ A exportação sistemas40-dados.ts chama diretamente getMerchant, dishOfDay, qua
 ## Wiki 4.1 — Passagens e exploração
 
 Dados exportados em sistemas41-dados.ts: 13 passagens físicas, 26 direções a pé, um atalho de ponte em sentido único e seis direções de trem. O atlas usa os pontos dos mapas de autoria e constantes de transição; o planejador distingue os requisitos de entrada. Incluídos dois guias, coleta por região e estação e descobertas do Vale. Testes wiki41.test.ts e casos existentes de mapas, coleta, exploração e desbloqueio fazem parte da publicação.
+
+## Wiki 4.2 — Relações do inventário
+
+`itens42.py` organiza as fichas a partir dos catálogos exportados; `itens42-dados.ts` mapeia referências explícitas dos objetivos de missão. Mantidas as 177 fichas, os 104 tópicos e as calculadoras. Novas verificações automáticas de cobertura, reciprocidade e navegação de fichas em desktop e celular.
