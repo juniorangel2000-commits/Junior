@@ -6,12 +6,18 @@
 - **Por:** Codex
 - **Continuar a partir de:** `release/v0.10.0-preview.54`.
 - **Última versão publicada:** `v0.10.0-preview.53`, commit `4971086`. Workflow Windows `49702398835` concluído; instalador e portátil disponíveis na Release. `main` continua no commit da tag.
-- **Base desta rodada:** `d96fe69`, conferido no remoto após `git fetch --all --tags`; árvore limpa. Lidos AGENTS.md e este arquivo inteiro antes de editar.
-- **Estado:** launcher concluído e enviado ao branch: implementação `02188ef`, limpeza seletiva de cache `d7b4a8f`, QA nativo `42234ad`. Check, 2.379 testes e build passaram; nove verificações no Electron real, sem erros. Nenhuma release/instalador novo gerado.
-- **Publicação:** Junior pediu um launcher para atualizar pelo computador; não pediu nova release nem novo instalador nesta rodada. Não criar tag nem avançar `main`. `package.json` continua em `0.10.0-preview.53`; ajustar para preview.54 somente ao preparar a próxima publicação autorizada.
+- **Base desta rodada:** `a5971d2`, conferido no remoto após `git fetch --all --tags`; árvore limpa. Lidos AGENTS.md e este arquivo inteiro antes de editar.
+- **Estado:** Junior respondeu “faã isso” ao próximo passo de gerar/validar o instalador. Pacote preview.54 preparado em `83b244f`. Execução Windows em andamento: `49713255528`, com instalação da preview.53 e atualização para .54, preservação de save/backup/dados LAN e abertura da partida. Conferir o resultado antes de entregar.
+- **Publicação:** pedido atual autoriza gerar e testar o instalador, sem nova release. `package.json`/lock já estão em `0.10.0-preview.54` para identificar o pacote. Não criar tag nem avançar `main`; publicar somente mediante pedido posterior.
 - **Atenção ao publicar:** preparar `NOTAS-<versão>.md` e `LEIA-<versão>.md` em `docs/cenarios/`. Usar destino explícito `HEAD:refs/heads/<branch>` no push, pois há tags antigas com nomes semelhantes a branches. Nunca mover tags publicadas.
 
-## Feito nesta rodada — launcher
+## Feito nesta rodada — instalador Windows
+
+- `83b244f`: versão .54, guia LEIA, workflow manual com opção `test_installer`, scripts de QA Windows e ajuste dos testes de caminhos para multiplataforma.
+- Workflow `49713255528`: `https://github.com/juniorangel2000-commits/Junior/actions/runs/49713255528`. Branch de trabalho, sem tag; etapa de publicação deve ficar ignorada.
+- Teste planejado: instalar .53 num runner descartável, criar partida v4 com nome/moedas/madeira/progresso do Wener conhecidos, backup e arquivo LAN; instalar .54 no mesmo local e verificar preservação/launcher/continuação. Resultado ainda pendente.
+
+## Launcher (rodada anterior)
 
 - O aplicativo desktop abre um launcher local com **Jogar**, **Procurar atualização**, **Baixar atualização** e **Instalar e fechar**. A versão web continua abrindo diretamente no jogo.
 - Consulta automática ao abrir e consulta manual às 100 releases mais recentes da API pública de `juniorangel2000-commits/Junior`. Ordenação numérica; sem downgrade. Previews aceitam previews e versões finais novas; instalações finais aceitam somente finais. Rascunhos e releases sem instalador/SHA256 são ignorados.
@@ -46,8 +52,8 @@
 
 ## Em andamento e próximo passo exato
 
-- Quando Junior pedir pacote/publicação, preparar a primeira instalação com launcher e conferir uma atualização real no Windows, além do cooperativo nos dois PCs físicos. O QA Linux não executou o instalador Windows. Sem pedido de pacote/publicação, continuar outras melhorias no mesmo branch.
-- Na próxima publicação, ajustar versão para `0.10.0-preview.54`, preservar assets NSIS e `SHA256SUMS.txt`, completar notas/LEIA e seguir o protocolo do AGENTS.md. O instalador novo é necessário uma primeira vez para passar a ter o launcher.
+- Acompanhar a execução Windows `49713255528`, corrigir eventuais falhas e baixar o artefato do instalador após sucesso. Atualizar este arquivo e entregar o pacote. Conferência no Wi-Fi físico dos dois PCs continua pendente.
+- Na próxima publicação, manter versão `0.10.0-preview.54`, preservar assets NSIS e `SHA256SUMS.txt`, completar notas e seguir o protocolo do AGENTS.md (LEIA já preparado). O instalador novo é necessário uma primeira vez para passar a ter o launcher.
 - Servidores de QA usam Vite sem HMR/watch. `scripts/qa-lan.cjs` aceita `QA_URL`; `qa-launcher.cjs` e `qa-lan-room.cjs` precisam de `dist` compilado. Scripts lançam Electron real; não rodar vários pares simultâneos devido à memória.
 - Depois de mudar dados do jogo, rodar `npm run almanaque`; launcher não muda catálogo/dados e não exige regeneração.
 
@@ -70,6 +76,8 @@
 
 ## Testes
 
+- **Base para o instalador:** `npm ci`, check e suíte completa passaram: 2.379 testes, 2 pulados. Log `/tmp/installer54-baseline.log`. Check, 12 testes focados e geração da partida v4 de QA também passaram após ajustar caminhos Windows. Validação Windows final em andamento.
+
 - **Base desta rodada:** `npm ci --cache /tmp/afterrain-npm-cache`, `npm run check` e `npm test` passaram: **2.367 testes**, 2 pulados, 297 arquivos passando e 2 pulados. Log `/tmp/launcher-baseline.log`.
 - **Launcher focado:** check e 12 testes passaram. Cobrem previews numéricas, downgrade, rascunhos/URL externa/assets incompletos, download verificado sem execução automática, corrupção/truncamento, adulteração antes de instalar, falha de abertura no Windows, rede/API indisponível, concorrência, portátil/desenvolvimento, restrição de frames/partida e limpeza seletiva do cache. Log `/tmp/launcher-focused.log`.
 - **Final desta rodada:** `npm run check`, `npm test` e `npm run build` passaram. **2.379 testes passaram**, 2 pulados; 298 arquivos passaram, 2 pulados (300 ao todo). Logs `/tmp/launcher-check.log`, `/tmp/launcher-final.log` e `/tmp/launcher-build.log`. Build comprimiu 1.931 de 1.932 imagens da distribuição, de 435,5 para 275,2 MiB, preservando originais; aviso habitual de bundle grande. Nenhum instalador foi gerado.
@@ -84,4 +92,4 @@
 - Release: `https://github.com/juniorangel2000-commits/Junior/releases/tag/v0.10.0-preview.53`.
 - Assets: instalador `After-Rain-0.10.0-preview.53-Setup-Windows-x64.exe`, portátil, `SHA256SUMS.txt` e `LEIA.md`. Windows CI nativo concluído com sucesso.
 - Cópia local anterior em `/workspace/afterrain-preview53-download/`, com guia e SHA256. Conferidos PE/NSIS e `app.asar`. A extração `UninstallerReader` foi habilitada somente no `node_modules` local para gerar sem Wine; `npm ci` desfaz essa alteração. Não é dependência do jogo.
-- Nenhum instalador/release/tag novo foi solicitado ou gerado nesta rodada do launcher.
+- Novo instalador solicitado depois por “faã isso”; geração e teste Windows em andamento. Nenhuma tag ou release nova criada.
