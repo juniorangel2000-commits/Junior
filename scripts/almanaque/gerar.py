@@ -310,6 +310,19 @@ if adv:
   bestiary+=table(['Espécie','Bônus comum','Bônus raro'],[[E(dc['pets'][p['species']]['name']),E(p['common']),E(p['rare'])] for p in adv['petBonuses']])
   bestiary+='<p>Os bônus passivos permanecem ativos enquanto o companheiro estiver equipado, inclusive durante sua recuperação.</p>'
 
+# Individual equipment and permanent XP training.
+eq=D.get('equipment')
+if eq:
+  tool_tbl+='<h3>Equipamentos individuais e desgaste</h3><p>Cada ferramenta física possui condição própria. Se houver várias cópias, selecione a que deseja utilizar. O desgaste afeta a cópia ativa; o reparo restaura a durabilidade máxima do nível atual. Ferramentas sem melhoria de metal permanecem no nível básico.</p>'
+  tool_tbl+=table(['Equipamento','Desgaste','Melhoria de metal'],[[illustrated(k,N(k)),'Sim' if k in eq['wearing'] else 'Não','Sim' if k in D['tools'] else 'Não'] for k in eq['individual']])
+  bestiary+='<h3>Treinamento individual e custo de experiência</h3><p>Personagem e companheiros têm reservas de XP separadas. O companheiro participante recebe a mesma quantidade de XP concedida ao personagem ao encerrar a expedição. Cada atributo pode chegar ao nível 20; os níveis temporários da partida não são preservados.</p><p>Companheiros: velocidade, resistência, percepção, proteção e eficiência. Personagem: força, resistência, agilidade, vitalidade, precisão e sobrevivência.</p>'
+  total_c=total_p=0; xp_rows=[]
+  for v in eq['costs']:
+    total_c+=v['character']; total_p+=v['pet']
+    xp_rows.append([str(v['rank']+1),str(v['character']),str(v['pet']),str(total_c),str(total_p)])
+  bestiary+=table(['Nível desejado','XP personagem','XP companheiro','Total personagem','Total companheiro'],xp_rows)
+  bestiary+='<p>Os totais correspondem à evolução de um único atributo desde o nível zero. Cada compra consome XP da reserva correspondente.</p>'
+
 tpl=open(sys.argv[2]).read().replace('{{FISHDETAIL}}',fish_details).replace('{{FISHPAGES}}',''.join(fish_sections)).replace('{{BESTIARY}}',bestiary).replace('{{BOSSPAGES}}',''.join(boss_sections)).replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
