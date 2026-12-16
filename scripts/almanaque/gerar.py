@@ -86,7 +86,7 @@ for c in D['crops']:
   art=''.join('<div style="text-align:center;min-width:76px">'+(sprite(k) or '<small>Arte indisponível</small>')+'<br><small>'+E(label)+'</small></div>' for k,label in frames)
   seasons=' · '.join(SEAS[x] for x in c['seasons'])
   regrow=f' · Rebrota: {c["regrow"]} dias' if c.get('regrow') else ''
-  growth_cards.append(f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{E(c["name"])}</h3><p>{E(seasons)} · {c["days"]} dias{regrow}</p><p>Semente: {link(c["seed"])} ({c["seedPrice"]} C) · Colheita: {link(c["harvest"])} ({c["salePrice"]} C)</p><div style="display:flex;flex-wrap:wrap;gap:10px">{art}</div></article>')
+  growth_cards.append(f'<article class="illustrated-card"><h3>{E(c["name"])}</h3><p>{E(seasons)} · {c["days"]} dias{regrow}</p><p>Semente: {link(c["seed"])} ({c["seedPrice"]} C) · Colheita: {link(c["harvest"])} ({c["salePrice"]} C)</p><div style="display:flex;flex-wrap:wrap;gap:10px">{art}</div></article>')
 crops_tbl+='<h3>Atlas de crescimento das plantas</h3><p>Sequência visual original do jogo. O tempo total de cultivo consta em cada ficha.</p>'+''.join(growth_cards)
 
 # Dishes
@@ -155,7 +155,7 @@ if friend:
   guide+=table(['Reação','Afinidade'],[[labels[k],f'{v:+d}'] for k,v in friend['affinity'].items()])
   guide+=table(['Nível','Afinidade'],[[E(l['label']),str(l['at'])] for l in friend['levels']])
   for npc,tastes in friend['tastes'].items():
-    guide+=f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{E(npcFull.get(npc,npc))}</h3>'
+    guide+=f'<article class="illustrated-card"><h3>{E(npcFull.get(npc,npc))}</h3>'
     for taste in ('loved','liked','disliked'):
       guide+=f'<h4>{labels[taste]}</h4><div style="display:flex;flex-wrap:wrap;gap:8px">'+''.join(illustrated(k,N(k)) for k in tastes[taste])+'</div>'
     guide+=table(['Afinidade','Recompensa'],[[str(level),cost(reward['items'])] for level,reward in zip(friend['rewardLevels'],friend['rewards'][npc])])+'</article>'
@@ -194,7 +194,7 @@ for kind,name,home,food,product,period,tool,cap in [
         im.crop((x,y,x+w,y+h)).convert('RGBA').save(dest/filename)
       art=f'<img class="creature-art" src="sprites/{filename}" alt="{name}" width="96" height="96">'
   extra='<p>Uma pena a cada quatro ovos de pato recolhidos.</p>' if kind=='duck' else ''
-  animal_cards.append(f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{name}</h3>{art}<p>Habitação: {E(D["farm"][home]["name"])} · Cocho: {cap} porções.</p><p>Alimentação: {food} (uma porção às 06:00).</p><p>Produto: {illustrated(product,N(product))} · {period}.</p>'+ (f'<p>Ferramenta: {link(tool)}.</p>' if tool else '')+extra+'</article>')
+  animal_cards.append(f'<article class="illustrated-card"><h3>{name}</h3>{art}<p>Habitação: {E(D["farm"][home]["name"])} · Cocho: {cap} porções.</p><p>Alimentação: {food} (uma porção às 06:00).</p><p>Produto: {illustrated(product,N(product))} · {period}.</p>'+ (f'<p>Ferramenta: {link(tool)}.</p>' if tool else '')+extra+'</article>')
 farm_tbl+='<h3>Enciclopédia dos animais</h3>'+''.join(animal_cards)+'<h3>Cuidados e qualidade</h3><p>Amizade de 0 a 30: +1 por manhã alimentada, +1 por carinho diário e −2 por manhã sem alimento. Animais de raça produzem no mínimo qualidade boa. O galinheiro possui seis ninhos compartilhados; o chiqueiro possui quatro pontos de esterco. Leite pendente não acumula. A recuperação de produção fora da propriedade é limitada a sete manhãs.</p>'
 
 # Festivals
@@ -421,7 +421,7 @@ def calculator(title,options,fields,script,note):
   opts=''.join(f'<option value="{i}">{E(name)}</option>' for i,name in enumerate(options))
   inputs=''.join(f'<label style="display:block;margin:8px 0">{E(label)} <input name="{key}" type="number" min="0" max="100000" step="1" value="{value}" style="width:100px"></label>' for key,label,value in fields)
   handler="const f=this;const n=k=>Math.max(0,Math.min(100000,Math.floor(Number(f.elements[k].value)||0)));"+script
-  return f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{E(title)}</h3><form oninput="{E(handler,quote=True)}"><label>Selecione <select name="choice">{opts}</select></label>{inputs}<button type="button" onclick="this.form.dispatchEvent(new Event(\'input\'))">Calcular</button><p><output aria-live="polite">Escolha os valores e calcule.</output></p></form><small>{E(note)}</small></article>'
+  return f'<article class="calculator"><h3>{E(title)}</h3><form oninput="{E(handler,quote=True)}"><label>Selecione <select name="choice">{opts}</select></label>{inputs}<button type="button" onclick="this.form.dispatchEvent(new Event(\'input\'))">Calcular</button><p><output aria-live="polite">Escolha os valores e calcule.</output></p></form><small>{E(note)}</small></article>'
 cropdata=json.dumps([[c['days'],c.get('regrow',0),c['yieldCount'],c['seedPrice'],c['salePrice']] for c in D['crops']])
 cropcalc=calculator('Simulador de lucro agrícola',[c['name'] for c in D['crops']],[('plants','Plantas',10),('days','Dias disponíveis de cultivo',28)],'const [d,r,y,p,v]='+cropdata+'[Number(f.choice.value)];const t=n("days"),a=n("plants"),h=t<d?0:r?1+Math.floor((t-d)/r):1;const units=a*h*y;f.querySelector("output").textContent="Colheitas: "+h+" | Unidades: "+units+" | Sementes: "+a*p+" C | Receita: "+units*v+" C | Saldo: "+(units*v-a*p)+" C";','Uma plantação inicial, regada diariamente, em estação compatível. Sem replantio, sementes recuperadas, bônus de qualidade ou outros custos.')
 mr=D['machineRecipes']
@@ -445,7 +445,7 @@ for si,season in enumerate(SEAS):
     days.append([events,rests,crops,harvest])
   calendar_data.append(days)
 calendar_script="""const f=this;const data=DATA;const day=Number(f.elements.day.value);const row=data[Number(f.elements.season.value)][day-1];const labels=['Festivais','Folgas previstas','Plantios com tempo até o fim da estação','Colheitas previstas de primeiro ciclo'];const out=f.querySelector('output');out.replaceChildren();row.forEach((items,i)=>{const p=document.createElement('p');const b=document.createElement('strong');b.textContent=labels[i]+': ';p.append(b,document.createTextNode(items.join(', ')||'Nenhum registrado'));out.append(p);});""".replace('DATA',json.dumps(calendar_data,ensure_ascii=False))
-calendar_html='<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>Calendário interativo do vale</h3><p>Quatro estações de 28 dias; 112 dias por ano.</p><form oninput="'+E(calendar_script,quote=True)+'"><label>Estação <select name="season">'+''.join(f'<option value="{i}">{E(n)}</option>' for i,n in enumerate(SEAS.values()))+'</select></label> <label>Dia <select name="day">'+''.join(f'<option>{d}</option>' for d in range(1,29))+'</select></label> <button type="button" onclick="this.form.dispatchEvent(new Event(&quot;input&quot;))">Consultar</button><output style="display:block" aria-live="polite">Selecione a estação e o dia.</output></form><small>Previsão agrícola conservadora: plantio + dias de crescimento, com rega diária, sem bônus ou rebrota. Folgas são previstas; clima, missões e deslocamento podem alterar a rotina.</small></article>'
+calendar_html='<article class="calculator"><h3>Calendário interativo do vale</h3><p>Quatro estações de 28 dias; 112 dias por ano.</p><form oninput="'+E(calendar_script,quote=True)+'"><label>Estação <select name="season">'+''.join(f'<option value="{i}">{E(n)}</option>' for i,n in enumerate(SEAS.values()))+'</select></label> <label>Dia <select name="day">'+''.join(f'<option>{d}</option>' for d in range(1,29))+'</select></label> <button type="button" onclick="this.form.dispatchEvent(new Event(&quot;input&quot;))">Consultar</button><output style="display:block" aria-live="polite">Selecione a estação e o dia.</output></form><small>Previsão agrícola conservadora: plantio + dias de crescimento, com rega diária, sem bônus ou rebrota. Folgas são previstas; clima, missões e deslocamento podem alterar a rotina.</small></article>'
 tpl=tpl.replace(fest_tbl,calendar_html+fest_tbl,1)
 # Insert before the existing topic tables, retaining the page navigation.
 for marker,calc in [(crops_tbl,cropcalc),(mach_tbl,machinecalc),(farm_tbl,animalcalc)]:
@@ -460,6 +460,12 @@ if frame.exists():
   target=Path(sys.argv[3]).parent/'sprites'/'cozy-frame.svg'
   target.parent.mkdir(exist_ok=True)
   shutil.copyfile(frame,target)
+# Recursos visuais originais da interface e da abertura, em tamanho web.
+for source,name,size in [(Path('public/assets/ui/toolbar-icons.png'),'wiki-toolbar.png',(420,420)),(Path('public/assets/visual/title/abandoned-property.png'),'wiki-landscape.webp',(1200,675))]:
+  with Image.open(source) as original:
+    original=original.convert('RGBA')
+    original.thumbnail(size,Image.Resampling.NEAREST if name=='wiki-toolbar.png' else Image.Resampling.LANCZOS)
+    original.save(dest/name,quality=86,method=6) if name.endswith('.webp') else original.save(dest/name,optimize=True)
 def page_link(k):
   return f'<a href="{E(k)}.html">{E(N(k))}</a>' if k in it else E(N(k))
 def ingredients(d):
@@ -497,7 +503,7 @@ for k,v in it.items():
   forage=[E(str(f['area']))+' · recurso coletável' for f in D['forage'] if f['item']==k]
   sections=block('Comércio — preços base',commerce)+block('Cultivo',crops)+block('Receitas relacionadas',recipes)+block('Produção e máquinas',machines)+block('Obras e construções',projects+buildings)+block('Coleta',list(dict.fromkeys(forage)))
   pic=sprite(k).replace('src="sprites/','src="../sprites/')
-  body='<header class="top"><div class="eyebrow">After Rain · Enciclopédia</div><h1>'+E(v['name'])+'</h1><p>'+E(v.get('desc') or '')+'</p></header>'
-  body+='<section>'+pic+'<p>Identificador: <code>'+E(k)+'</code></p><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section>'
+  body='<header class="item-hero">'+(pic or '<i class="hud-icon icon-bag" aria-hidden="true"></i>')+'<div><div class="eyebrow">After Rain · Enciclopédia</div><h1>'+E(v['name'])+'</h1><p>'+E(v.get('desc') or '')+'</p><p class="item-meta">Identificador: <code>'+E(k)+'</code></p></div></header>'
+  body+='<section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section>'
   body+=sections or '<section><p>Não há relações adicionais nos catálogos exportados.</p></section>'
-  (pages/(k+'.html')).write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(v['name'])+' | After Rain</title><style>'+style+'</style><main style="max-width:900px;margin:auto;padding:20px"><a href="../almanaque.html#catalogo">← Voltar à enciclopédia</a>'+body+'</main></html>',encoding='utf-8')
+  (pages/(k+'.html')).write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+E(v['name'])+' | After Rain</title><style>'+style+'</style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a>'+body+'</main></html>',encoding='utf-8')

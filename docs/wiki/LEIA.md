@@ -11,3 +11,9 @@ npm run almanaque
 - `scripts/almanaque/exportar.ts` lê os dados do jogo e grava `scripts/almanaque/dados.json`.
 - `scripts/almanaque/gerar.py` monta as tabelas no `scripts/almanaque/modelo.html`.
 - Os textos que não são tabela, como as dicas, os atalhos e as explicações, ficam escritos no modelo.
+
+## Wiki 3.0
+
+A interface usa a moldura original do HUD, o atlas de ícones da barra e a arte de abertura em tamanho web. O atlas é a página inicial; a barra superior permite pesquisar em qualquer tópico e o diário lateral pode ser recolhido. A enciclopédia apresenta os itens em slots ilustrados e mantém a tabela original em uma vista detalhada.
+
+Para verificar a interface gerada, use `python3 scripts/almanaque/validar.py` e `node scripts/almanaque/qa-wiki.cjs` com Playwright instalado (ou `PLAYWRIGHT_MODULE` apontando para a instalação). O teste cobre desktop, celular de 390 px e celular de 375 px.

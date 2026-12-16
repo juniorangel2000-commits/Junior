@@ -10,6 +10,15 @@
 - **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
 - **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
 
+## Wiki 3.0 — reformulação visual independente da versão do jogo
+
+- Base pública da Wiki: `e49f3c9`. Preservadas as alterações da preview.56 em andamento; esta rodada publica apenas o almanaque do GitHub Pages, sem nova tag ou instalador.
+- O modelo usa a moldura original em nove partes, os ícones reais do toolbar e a arte de abertura redimensionada. Atlas com mapa e painel regional, diário recolhível em desktop e celular, pesquisa integrada, grade de inventário e fichas individuais com sprites. Mantidas as tabelas, conteúdos e fórmulas.
+- Comparação dos HTMLs gerados: 55 tópicos com texto idêntico, 4 cálculos com handlers idênticos, referências originais de 276 imagens idênticas; 177 fichas individuais; nenhum sprite anterior alterado.
+- QA adicional em `scripts/almanaque/qa-wiki.cjs`: desktop 1440 × 900, iPhone simulado 390 × 844 e celular 375 × 667; navegação, busca, menu, zoom, filtros, fichas, quatro cálculos e 267 imagens únicas decodificadas. O workflow existente conserva suas verificações e roda também este teste.
+- `npm run check` aprovado. Suíte do jogo: 2.389 aprovados, 2 pulados e 1 falha de ambiente em `lan-service.test.ts` (`uv_interface_addresses` não disponível); código do jogo não alterado. `npm run almanaque` e auditoria de 178 páginas aprovados.
+- Próximo passo: conferir a publicação do workflow Almanaque do Vale e a aparência no Safari do iPhone físico.
+
 ## Wener na passagem para o Lago e moradores em rede
 
 - Junior relatou que o anfitrião ficou preso na passagem do Acesso da Vila para o Lago. No código anterior, personagem e Wener podiam chegar no mesmo ponto e bloquear a saída um do outro. Em `198cc49`, a chegada e a recuperação de uma posição salva procuram espaço livre, e a colisão com Wener permite sair de uma sobreposição que ocorra depois.
