@@ -139,16 +139,30 @@ tool_tbl=table(['Ferramenta','Nível','Eficiência','Durabilidade','Mão de obra
 metal_tbl=table(['Metal','Tempo de fundição (min)','Taxa'],[[E(n),str(eco['smeltMinutes'][k]),str(eco['smeltFee'][k])+' C'] for k,n in D['metals'].items()])
 # Atlas esquemático: posições documentadas em docs/cenarios/MAPA-DO-VALE.md.
 layout={'property':(0,0),'village':(3072,0),'orchard':(6144,192),'forest':(-3072,0),'fishingLake':(0,-2304),'cityForest':(3072,-2304),'ruins':(6144,-2112),'railway':(9216,-2112),'highland':(537,-3328),'survivorCamp':(-3488,-2304),'swamp':(-3072,2304),'openFields':(0,2304),'coast':(0,4608)}
+def creature_art(key):
+  folder=root/'assets/visual/dungeons'
+  manifest=folder/(key+'.json')
+  if not manifest.is_file():return ''
+  data=json.loads(manifest.read_text())
+  source=root/data['file']
+  if not source.is_file():return ''
+  f=data['frames'].get('idle-south') or data['frames'].get('south-0')
+  if not f:return ''
+  shutil.copyfile(source,dest/(key+'.png'))
+  # SVG viewport isolates the original idle frame without image processing dependencies.
+  return f'<svg class="creature-art" viewBox="{f["x"]} {f["y"]} {f["width"]} {f["height"]}" width="96" height="96" aria-hidden="true"><image href="sprites/{key}.png"/></svg>'
 dc=D['dungeonCatalog']; bal=dc['balance']
 attacks=['Impacto no chão','Investida','Varredura de correntes','Contaminação','Alterna os quatro ataques']
 boss_rows=[]
 boss_sections=[]
 for i,b in enumerate(dc['bosses']):
   anchor='chefe-'+b['art']
-  boss_rows.append([f'<a href="#{anchor}">{E(b["name"])}</a>',str(b['tier']),f"{b['at']//60} min",str(b['health']),str(b['damage']),str(b['speed']),str(b['xp']),attacks[i]])
-  boss_sections.append(f'<section id="{anchor}" data-title="{E(b["name"])}"><p><a href="#bestiario">← Bestiário</a></p><h2>{E(b["name"])}</h2><p>Rodada {b["tier"]} ou minuto {b["at"]//60} da Praça Central Abandonada.</p><p>Vida do perfil: {b["health"]} · Dano do perfil: {b["damage"]} · Multiplicador de velocidade: {b["speed"]} · XP: {b["xp"]}.</p><h3>Ataque</h3><p>{attacks[i]}. Observe a indicação de perigo e saia da área antes da fase ativa.</p><p>Valores do perfil, sujeitos às regras da simulação.</p></section>')
+  boss_rows.append([f'{creature_art("boss-"+b["art"])}<a href="#{anchor}">{E(b["name"])}</a>',str(b['tier']),f"{b['at']//60} min",str(b['health']),str(b['damage']),str(b['speed']),str(b['xp']),attacks[i]])
+  boss_sections.append(f'<section id="{anchor}" data-title="{E(b["name"])}"><p><a href="#bestiario">← Bestiário</a></p><h2>{E(b["name"])}</h2>{creature_art("boss-"+b["art"])}<p>Rodada {b["tier"]} ou minuto {b["at"]//60} da Praça Central Abandonada.</p><p>Vida do perfil: {b["health"]} · Dano do perfil: {b["damage"]} · Multiplicador de velocidade: {b["speed"]} · XP: {b["xp"]}.</p><h3>Ataque</h3><p>{attacks[i]}. Observe a indicação de perigo e saia da área antes da fase ativa.</p><p>Valores do perfil, sujeitos às regras da simulação.</p></section>')
 bestiary=table(['Chefe','Rodada','Praça','Vida','Dano','Velocidade (fator)','XP','Ataque'],boss_rows)
 bestiary+=f'<h3>Horda de zumbis</h3><p>Parâmetros base: vida {bal["enemyHealth"]}, dano {bal["enemyDamage"]}, velocidade {bal["enemySpeed"]} e XP {bal["enemyXP"]}. A pressão aumenta com o progresso; variantes especiais e corredores alteram o comportamento. Entregador e morador são variantes visuais.</p>'
+bestiary+='<div class="creature-gallery">'+''.join('<div>'+creature_art(k)+'<p>'+n+'</p></div>' for k,n in [('zombie-resident','Zumbi morador'),('zombie-courier','Zumbi entregador')])+'</div>'
+bestiary+='<h3>Criaturas fora das masmorras</h3><p><b>Mina Antiga:</b> zumbis dormentes podem reagir ao ruído da picareta. Morcegos têm 6 pontos de vida e podem ser pacíficos, reativos ou agressivos. Os pacíficos fogem quando perturbados; os demais podem preparar um mergulho de ataque.</p><p><b>Pântano:</b> o registro do mapa de 22/11 documenta um jacaré na lagoa da passarela. Atributos e recompensas ainda não auditados.</p>'
 bestiary+=table(['Arma','Dano base','Intervalo (s)','Alcance'],[[E(w['name']),str(w['damage']),str(w['cooldown']),str(w['range'])] for w in dc['weapons'].values()])
 bestiary+=table(['Companheiro','Vida','Dano','Velocidade'],[[E(w['name']),str(w['health']),str(w['damage']),str(w['speed'])] for w in dc['pets'].values()])
 resident_rows=[]
