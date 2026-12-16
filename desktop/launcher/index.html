@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>After Rain — Launcher</title>
+<link rel="stylesheet" href="launcher.css">
+<script defer src="launcher.js"></script>
+</head>
+<body>
+<main>
+  <section class="welcome">
+    <img src="../resources/icon.png" width="140" height="140" alt="">
+    <p class="eyebrow">Jardim Depois da Chuva</p>
+    <h1>After Rain</h1>
+    <p>Seu cantinho no vale está esperando.</p>
+    <button id="launcher-play" class="primary">Jogar</button>
+    <small id="version">Carregando versão…</small>
+  </section>
+  <section class="updates" aria-labelledby="updates-title">
+    <p class="eyebrow">Pronto para voltar?</p>
+    <h2 id="updates-title">Atualizações do jogo</h2>
+    <p id="status" role="status" aria-live="polite">Carregando…</p>
+    <progress id="progress" max="100" value="0" hidden aria-label="Download do instalador"></progress>
+    <div class="actions">
+      <button id="launcher-check">Procurar atualização</button>
+      <button id="launcher-download" hidden>Baixar atualização</button>
+      <button id="launcher-install" class="primary" hidden>Instalar e fechar</button>
+    </div>
+    <p class="hint">Seus saves continuam na pasta atual. A atualização só será instalada quando você escolher “Instalar e fechar”.</p>
+    <p class="hint">Para jogar em rede, atualizem os dois computadores para a mesma versão.</p>
+    <p id="portable" class="hint" hidden>Você está usando a edição portátil. A atualização instalará o jogo no Windows; depois, abra pelo novo atalho After Rain. O portátil antigo continuará na versão anterior.</p>
+    <details id="release-notes" hidden><summary>O que mudou</summary><pre id="notes"></pre></details>
+  </section>
+</main>
+</body>
+</html>

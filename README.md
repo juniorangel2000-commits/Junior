@@ -16,6 +16,8 @@
 
 # After Rain
 
+Em desenvolvimento na preview.54: [launcher e atualização pelo próprio computador](docs/ATUALIZACOES.md). A preview.53 publicada ainda abre diretamente no jogo.
+
 Uma pequena clareira, uma casa que resistiu e a chance de recomeçar. **After Rain**, anteriormente chamado Jardim Depois da Chuva, é um jogo original para navegador e computador, com exploração, cultivo e construção em pixel art 2D top-down. Sua história se passa após uma chuva que transformou pessoas em zumbis. Continua no mesmo projeto, com TypeScript, Phaser 3 e Vite e aplicativo desktop em Electron.
 
 O registro histórico abaixo descreve a versão **0.8.0**. O personagem tem arte detalhada, oito direções e oito quadros de caminhada por direção a 10 fps, além da pose parada. A criação de personagem reúne nome, quatro tons de pele, dois penteados e quatro cores de roupa. As árvores adultas ficaram 60% maiores, mantendo seus troncos e colisões nos mesmos lugares.

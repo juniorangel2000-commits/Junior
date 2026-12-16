@@ -9,6 +9,7 @@ const exportPath = '/tmp/after-rain-editor-native-export.json';
   try {
     const page = await app.firstWindow();
     const errors = []; page.on('pageerror', e => errors.push(e.message));
+    if (await page.locator('#launcher-play').count()) await page.locator('#launcher-play').click();
     await page.locator('#edit-map').waitFor();
     assert.equal(new URL(page.url()).protocol, 'chuva:');
     await page.evaluate(() => localStorage.clear());

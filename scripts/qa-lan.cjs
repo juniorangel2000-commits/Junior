@@ -7,7 +7,7 @@ const check=(name,ok)=>{checks.push({name,ok:!!ok});console.log(ok?'PASS':'FAIL'
 async function launch(name){
  const app=await electron.launch({executablePath:require('electron'),args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader',path.resolve(__dirname,'..')],env:{...process.env,DISPLAY:process.env.DISPLAY||':99',AFTER_RAIN_QA_USER_DATA:path.join(out,name+'-profile'),AFTER_RAIN_QA_URL:process.env.QA_URL||'http://127.0.0.1:5191'},timeout:120000});
  applications.push(app);const page=await app.firstWindow();page.setDefaultTimeout(180000);page.on('pageerror',e=>{errors.push(name+': '+e.message);console.log('ERROR',name,e.message);});
- await page.setViewportSize({width:960,height:640});await page.locator('#play-lan').waitFor();
+ await page.setViewportSize({width:960,height:640});await page.locator('#launcher-play').click();await page.locator('#play-lan').waitFor();
  return{app,page};
 }
 (async()=>{

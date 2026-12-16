@@ -8,6 +8,7 @@ directories:
 files:
   - dist/**/*
   - desktop/*.cjs
+  - desktop/launcher/**/*
   - desktop/resources/icon.png
   - package.json
   - '!node_modules/**/*'
