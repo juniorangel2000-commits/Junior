@@ -42,6 +42,23 @@ for c in D['crops']:
   rg=c.get('regrow')
   crow.append([illustrated(c['harvest'],c['name']),' · '.join(SEAS[s] for s in c['seasons']),f'{c["seedPrice"]} C',f'{c["salePrice"]} C',f'{c["days"]} dias',f'a cada {rg} dias' if rg else '—'])
 crops_tbl=table(['Planta','Estações','Semente','Venda','Fica pronta','Rebrota'],crow,'crops')
+# Illustrated growth atlas, using the same four textures as src/crop-art.ts.
+growth_cards=[]
+register('crop-planted-seed',['crops/planted-seed.png'])
+for c in D['crops']:
+  cid=c['id']
+  frames=[('crop-planted-seed','Plantio')]
+  for stage in range(4):
+    key=f'crop-{cid}-stage-{stage}'
+    register(key,[f'crops/{cid}/stage-{stage}.png'])
+    frames.append((key,f'Estágio {stage+1}'))
+  frames.append((c['harvest'],'Colheita'))
+  art=''.join('<div style="text-align:center;min-width:76px">'+(sprite(k) or '<small>Arte indisponível</small>')+'<br><small>'+E(label)+'</small></div>' for k,label in frames)
+  seasons=' · '.join(SEAS[x] for x in c['seasons'])
+  regrow=f' · Rebrota: {c["regrow"]} dias' if c.get('regrow') else ''
+  growth_cards.append(f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{E(c["name"])}</h3><p>{E(seasons)} · {c["days"]} dias{regrow}</p><p>Semente: {link(c["seed"])} ({c["seedPrice"]} C) · Colheita: {link(c["harvest"])} ({c["salePrice"]} C)</p><div style="display:flex;flex-wrap:wrap;gap:10px">{art}</div></article>')
+crops_tbl+='<h3>Atlas de crescimento das plantas</h3><p>Sequência visual original do jogo. O tempo total de cultivo consta em cada ficha.</p>'+''.join(growth_cards)
+
 # Dishes
 stmap={'oven':'Forno de barro (ou fogão da cozinha nova)','campfire':'Fogueira'}
 srcmap={'mine':'Anotação perdida na Mina','survivors':'Sobreviventes do acampamento','oldMap':'Segredo do mapa antigo','campfire':'Já se sabe','helena':'Helena ensina'}
