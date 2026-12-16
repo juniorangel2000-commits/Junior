@@ -27,10 +27,11 @@ mnames={k:v['name'] for k,v in D['machines'].items()}
 npcN={'bento':'Bento','tobias':'Tobias','helena':'Helena','augusto':'Augusto','icaro':'Ícaro'}
 mrow=[]
 for k,m in D['machines'].items():
-  if k=='beehive':continue
-  recs=[r for r in D['machineRecipes'] if r['machine']==k and not r['id'].startswith('oven-')]
-  what='; '.join(f"{r['amount']} {E(N(r['input']))}{(' + '+cost(r['extra'])) if r.get('extra') else ''} → {r['quantity']} {E(N(r['output']))} ({r['minutes']//60} h)" for r in recs) or 'Pratos de forno (12 h cada)'
-  mrow.append([f'<b>{E(m["name"])}</b>',what,f'{npcN.get(m["npc"],m["npc"])} · {m["learnFee"]} C',cost(m['cost'])])
+  recs=[r for r in D['machineRecipes'] if r['machine']==k]
+  what='; '.join(f"{cost(r['ingredients']) if 'ingredients' in r else str(r['amount'])+' '+E(N(r['input']))}{(' + '+cost(r['extra'])) if r.get('extra') else ''} → {r['quantity']} {E(N(r['output']))} ({r['minutes']} min)" for r in recs)
+  if k=='beehive':what='Produção automática de mel a cada 4 dias; sem carga.'
+  teacher='Enxame dos ipês; não se aprende' if k=='beehive' else f'{npcN.get(m["npc"],m["npc"])} · {m["learnFee"]} C'
+  mrow.append([f'<b>{E(m["name"])}</b>',what,teacher,cost(m['cost']) or '—'])
 mach_tbl=table(['Máquina','O que faz','Quem ensina','Materiais para montar'],mrow)
 # Crafting
 skip=set()
@@ -44,9 +45,9 @@ fish_tbl=table(['Peixe','Raridade','Tamanho','Como é'],frow)
 mer=[]
 owners={'general':'Armazém do Augusto','seeds':'Sementes da Rosa','blacksmith':'Ferraria do Bento','herbalist':'Ervas da Amélia','carpenter':'Carpintaria do Tobias','traveler':'Nilo, o viajante','tailor':'Ateliê da Celina','fisher':'Cabana do Wener','inn':'Pousada da Helena','mechanic':'Oficina do Ícaro'}
 for k,m in D['merchants'].items():
-  sells=', '.join(f'{E(N(a))} {b}' for a,b in (m['buy'] or {}).items() if not a.endswith('Seeds') or k!='seeds')
-  if k=='seeds':sells='Todas as sementes da horta, adubo (22 C)'
-  mer.append([f'<b>{E(m["name"])}</b>',owners.get(k,k),sells,E(m.get('description') or '')])
+  sells=cost(m['buy'] or {})
+  buys=cost(m['sell'] or {})
+  mer.append([f'<b>{E(m["name"])}</b>',owners.get(k,k),sells or '—',buys or '—'])
 shop_tbl=table(['Morador','Loja','Vende (preço em coroas)','O que compra de você'],mer)
 # Services
 npcFull={'rosa':'Rosa','augusto':'Augusto','tobias':'Tobias','amelia':'Amélia','nilo':'Nilo','helena':'Helena','celina':'Celina','damiao':'Wener','icaro':'Ícaro','bento':'Bento','lucia':'Lúcia','jonas':'Jonas'}
@@ -82,6 +83,7 @@ for c in chs:
   else:n+=1;lab=f'Capítulo {n}'
   mrow.append([f'<b>{E(c["title"])}</b><br><small>{lab}</small>','<br>'.join('• '+E(x) for x in c['missions']),f'<b>{E(c["achievement"])}</b><br><small>{E(c["description"])}</small>'])
 miss_tbl=table(['Capítulo','Missões','Conquista'],mrow)
+items_tbl=table(['Item','Identificador','Descrição'],[[E(v['name']),E(k),E(v.get('desc') or '')] for k,v in sorted(it.items(),key=lambda kv:kv[1]['name'].casefold())])
 tpl=open(sys.argv[2]).read()
-for k,v in dict(CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
+for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
