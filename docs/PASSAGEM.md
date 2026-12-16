@@ -4,20 +4,26 @@
 
 - **Atualizado em:** 2026-12-16
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.54`.
-- **Última versão publicada:** `v0.10.0-preview.53`, commit `4971086`. Workflow Windows `49702398835` concluído; instalador e portátil disponíveis na Release. `main` continua no commit da tag.
-- **Base desta rodada:** `9b2c367`, conferido no remoto após `git fetch --all --tags`; árvore limpa. Lidos AGENTS.md e este arquivo inteiro antes de editar.
-- **Estado:** correções dos travamentos nas ações em LAN, sono cooperativo e restrições com vigor zerado implementadas no branch. O instalador preview.54 já entregue foi gerado antes desta rodada.
-- **Publicação:** preparar um pacote atualizado ou uma release somente quando Junior pedir. A última versão publicada permanece a preview.53. A prévia local de teste segue com versão de pacote `0.10.0-preview.54`.
-- **Atenção ao publicar:** preparar `NOTAS-<versão>.md` e `LEIA-<versão>.md` em `docs/cenarios/`. Usar destino explícito `HEAD:refs/heads/<branch>` no push, pois há tags antigas com nomes semelhantes a branches. Nunca mover tags publicadas.
+- **Continuar a partir de:** `release/v0.10.0-preview.55` para consultar a versão publicada. Iniciar trabalho novo em `release/v0.10.0-preview.56` a partir daqui.
+- **Última versão publicada:** `v0.10.0-preview.55`, commit `3af05f1`. A `main` aponta para o mesmo commit da tag.
+- **Base desta rodada:** `32a09c8`, conferido no remoto antes de criar o branch da preview.55.
+- **Estado:** preview.55 pública, com launcher, correções do cooperativo, sono em dupla e regras de vigor. O atualizador da .54 detectou e baixou a .55 com o SHA256 correto.
+- **Publicação:** Junior pediu “faça isso” para disponibilizar o download pelo launcher. Foi usada a versão .55 porque a .54 já tinha sido distribuída como teste e o launcher só oferece versões superiores à instalada.
 
-## Feito nesta rodada — ações em rede, sono e vigor
+## Publicação preview.55
+
+- Tag anotada `v0.10.0-preview.55`. Execução Windows [49727559460](https://github.com/juniorangel2000-commits/Junior/actions/runs/49727559460) concluída com sucesso. Check, compilação e 2.388 testes passaram no Windows, com 2 pulados. Na preparação local, check, a mesma suíte e build também passaram.
+- [Release pública](https://github.com/juniorangel2000-commits/Junior/releases/tag/v0.10.0-preview.55), com o instalador Windows x64 (441.960.016 bytes), edição portátil, LEIA e SHA256SUMS. Versão e notas também registradas no README.
+- O código do atualizador foi comparado com o conteúdo da preview.54 empacotada. Em teste executado no Linux com a versão instalada simulada como .54, ele consultou a API pública, selecionou a .55, baixou o instalador completo e chegou a `ready` com tamanho e SHA256 conferidos. Arquivo com cabeçalho PE; a execução do Setup .55 no Windows do Junior continua pendente.
+- Logs `/tmp/afterrain55-base.log`, `/tmp/afterrain55-build.log`, `/workspace/afterrain-preview55-windows.log` e `/tmp/afterrain55-launcher.log`.
+
+## Rodada anterior — ações em rede, sono e vigor
 
 - Junior esclareceu que as ações de ambos travavam a partida. O envio de posições copiava toda a fazenda a cada mensagem. Agora a presença usa somente jogadores e relógio, o convidado mantém no máximo uma pose em trânsito e a mais recente em espera, e o movimento remoto é interpolado entre mensagens. Ações que mudam somente o personagem não retransmitem o mundo.
 - O anfitrião grava a base inicializada quando abre a partida. As mudanças comuns de horta, capim, ipês, recursos, cuidados dos animais, fogueiras e itens no chão são aplicadas na cena existente. Mudanças estruturais e rollback ainda têm o caminho de recarga. Ações simultâneas que soltam itens comuns em pontos diferentes recebem IDs distintos, com a mesma proteção contra colher ou recolher o mesmo item duas vezes.
 - Quando duas presenças recentes estão dentro da casa da propriedade, qualquer um dos jogadores pode usar a cama e confirmar o descanso à noite. O servidor grava a mudança de horário, a colheita em crescimento e a recuperação do vigor em uma transação. Os dois acordam às 08:00. Se alguém saiu ou a gravação falha, o relógio segue no horário corrente.
 - Com vigor zerado e sem o vigor extra do café, o jogador caminha em ritmo reduzido e não corre, trabalha, fabrica, coleta, pesca ou ataca. Alimentos e itens de recuperação e o uso da cama continuam disponíveis. A expedição mantém a movimentação e suspende os ataques automáticos e a coleta do personagem exausto.
-- Código enviado em `4437913`, `41f9fc9` e `7ce2306`. Guia atualizado em [Como jogar em rede](COMO-JOGAR-EM-REDE.md). As mudanças aguardam um pacote novo para os dois PCs Windows.
+- Código enviado em `4437913`, `41f9fc9` e `7ce2306`. Guia atualizado em [Como jogar em rede](COMO-JOGAR-EM-REDE.md). As mudanças estão incluídas na preview.55.
 - Em QA com dois Electron, colheita nos dois sentidos preservou a instância do jogador do outro lado. O jogo recusou o sono com o convidado fora e recuperou o vigor dos dois com ambos dentro. Na primeira passagem, a coordenada do roteiro dentro do móvel não permitia salvar. O roteiro passou a escolher uma posição válida ao lado da cama. O reteste automatizado confirmou 11 verificações, sem erros, em duas instâncias do Electron. Resultados e capturas em `/workspace/afterrain-preview54-qa/sono-lan-final/`.
 
 ## Instalador Windows (rodada anterior)
@@ -65,8 +71,8 @@
 
 ## Em andamento e próximo passo exato
 
-- O instalador anterior foi validado no Windows. Para conferir as mudanças desta rodada, preparar um pacote atualizado quando pedido e instalar a mesma compilação nos dois computadores. Testar colheita, sono, vigor, trocas de cenário, pausas e relógio no Wi-Fi físico.
-- Na próxima publicação, manter versão `0.10.0-preview.54`, preservar assets NSIS e `SHA256SUMS.txt`, completar NOTAS, retirar o aviso de pacote de teste do LEIA e seguir o protocolo do AGENTS.md (LEIA já preparado). O instalador novo é necessário uma primeira vez para passar a ter o launcher.
+- Nos dois PCs, atualizar pelo launcher para a preview.55. Depois conferir colheita, sono, vigor, trocas de cenário e relógio no Wi-Fi físico.
+- Em futuras releases, preservar os nomes do instalador e de `SHA256SUMS.txt`. A versão precisa ser superior a todas as compilações já entregues para aparecer no launcher.
 - Servidores de QA usam Vite sem HMR/watch. `scripts/qa-lan.cjs` aceita `QA_URL`; `qa-launcher.cjs` e `qa-lan-room.cjs` precisam de `dist` compilado. Scripts lançam Electron real; não rodar vários pares simultâneos devido à memória.
 - Depois de mudar dados do jogo, rodar `npm run almanaque`; launcher não muda catálogo/dados e não exige regeneração.
 
@@ -107,4 +113,4 @@
 - Release: `https://github.com/juniorangel2000-commits/Junior/releases/tag/v0.10.0-preview.53`.
 - Assets: instalador `After-Rain-0.10.0-preview.53-Setup-Windows-x64.exe`, portátil, `SHA256SUMS.txt` e `LEIA.md`. Windows CI nativo concluído com sucesso.
 - Cópia local anterior em `/workspace/afterrain-preview53-download/`, com guia e SHA256. Conferidos PE/NSIS e `app.asar`. A extração `UninstallerReader` foi habilitada somente no `node_modules` local para gerar sem Wine; `npm ci` desfaz essa alteração. Não é dependência do jogo.
-- Novo instalador solicitado depois por “faã isso”; preview.54 concluída e entregue pelo artifact indicado acima. Última release pública continua .53; `main` e tags não foram alteradas.
+- Novo instalador solicitado depois por “faã isso”; preview.54 concluída e entregue pelo artifact indicado acima. Naquela rodada, a última release pública era .53. A publicação seguinte foi a .55.
