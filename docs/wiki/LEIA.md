@@ -29,3 +29,7 @@ A página inicial é o catálogo de 18 categorias, mantendo duas colunas em celu
 ## Wiki 3.3 — Guias de sistemas e progressão
 
 Nove guias novos derivados dos catálogos e funções do jogo (pesca, alimentos, cultivo avançado, ecologia, reciclagem, expedições na mina, casinha de companheiros, sobreviventes e trilha de missões). A trilha usa as dependências de capítulos e tem marcações locais ao navegador, sem integração com o save. Os guias incluem fontes e referências cruzadas; a matriz de cobertura registra o escopo verificado e a fila ainda não auditada.
+
+## Wiki 3.4 — Inventário, oficina, irrigação e combate
+
+Seis novos guias de mecânicas: mochila/atalhos, condição e reparação de ferramentas, irrigação e aspersores, oficina e produção, progressão das expedições e arsenal. O planejador de irrigação permite marcar canteiros num grid de 7 × 7 e verificar o alcance circular. Simulação local, sem alterar o save do jogo. Os 70 tópicos mantêm as 18 categorias, 177 fichas, quatro calculadoras e o Atlas de 13 regiões.

@@ -216,20 +216,20 @@ miss_tbl=table(['Capítulo','Missões','Conquista'],mrow)
 items_tbl=table(['Item','Identificador','Descrição'],[[illustrated(k,v['name']),E(k),E(v.get('desc') or '')] for k,v in sorted(it.items(),key=lambda kv:kv[1]['name'].casefold())])
 # Wiki 3.2: links to category hubs, not arbitrary first chapters.
 portal_entries=[
- ('primeiros','Primeiros dias','Comece sua jornada','hatchet',['comecando','controles','tempo','vigor','exaustao','alimentos-efeitos']),
- ('agricultura','Agricultura','Sementes e colheitas','turnip',['horta','estufa','cultivo-avancado']),
+ ('primeiros','Primeiros dias','Comece sua jornada','hatchet',['comecando','controles','tempo','vigor','exaustao','alimentos-efeitos','mochila-atalhos']),
+ ('agricultura','Agricultura','Sementes e colheitas','turnip',['horta','estufa','cultivo-avancado','irrigacao-automatica']),
  ('animais','Animais','Criação e produtos','egg',['animais','fauna','abrigos']),
- ('maquinas','Máquinas','Produção e processamento','cheesePress',['maquinas']),
+ ('maquinas','Máquinas','Produção e processamento','cheesePress',['maquinas','automacao-producao']),
  ('culinaria','Culinária','Pratos e ingredientes','campfire',['cozinha','alimentos-efeitos']),
  ('pesca','Pesca','Espécies e equipamentos','fishingRod',['pesca','pesca-progresso','peixe-*']),
- ('mineracao','Mineração','Minérios e ferramentas','pickaxe',['mina','mina-expedicoes','evolucao-ferramentas']),
- ('fabricacao','Fabricação','Receitas e materiais','@work',['fabricacao']),
+ ('mineracao','Mineração','Minérios e ferramentas','pickaxe',['mina','mina-expedicoes','evolucao-ferramentas','oficina-ferramentas']),
+ ('fabricacao','Fabricação','Receitas e materiais','@work',['fabricacao','oficina-ferramentas','automacao-producao']),
  ('moradores','Moradores','Comércio e serviços','@house',['vila','rotinas-moradores','servicos-detalhados','sobreviventes']),
  ('construcoes','Construções','Melhorias da propriedade','plank',['obras','abrigos']),
  ('exploracao','Exploração','Regiões do vale','oldMap',['atlas','cenarios','regiao-*']),
- ('combate','Combate','Inimigos e masmorras','sword',['companheiros','casinha-companheiros','bestiario','chefe-*']),
+ ('combate','Combate','Inimigos e masmorras','sword',['companheiros','casinha-companheiros','combate-expedicoes','armas-expedicoes','bestiario','chefe-*']),
  ('missoes','Missões','Capítulos e conquistas','@journal',['missoes','trilha-missoes']),
- ('itens','Itens','Enciclopédia completa','backpack',['catalogo']),
+ ('itens','Itens','Enciclopédia completa','backpack',['catalogo','mochila-atalhos']),
  ('coleta','Coleta','Recursos e natureza','branch',['coleta','recursos-detalhados','ecologia','reciclagem']),
  ('cooperativo','Cooperativo','Jogue em rede','@controls',['cooperativo']),
  ('economia','Economia','Renda e comércio','goldIngot',['dinheiro','servicos-detalhados','reciclagem']),
@@ -463,8 +463,18 @@ def block(title,rows):
 import re
 from sistemas33 import render_systems
 tpl=tpl.replace('{{SYSTEMGUIDES}}',render_systems(D,N,sprite,link,cost,table))
+from sistemas34 import render_systems34
+tpl=tpl.replace('{{GUIDES34}}',render_systems34(D,N,sprite,link,cost))
 # Contextual cross-links keep existing topic text intact and make the new guides discoverable.
 related={'vigor':[('alimentos-efeitos','Alimentos, vigor e efeitos')],'cozinha':[('alimentos-efeitos','Efeitos e recuperação dos pratos')],'horta':[('cultivo-avancado','Qualidade, adubo e estufas')],'estufa':[('cultivo-avancado','Regras de cultivo e qualidade')],'pesca':[('pesca-progresso','Diário e evolução da pesca')],'coleta':[('ecologia','Árvores e recursos renováveis'),('reciclagem','Sucata e reciclagem')],'mina':[('mina-expedicoes','Expedições, perigos e pedidos da Mina')],'evolucao-ferramentas':[('mina-expedicoes','Expedições e renovação da Mina')],'companheiros':[('casinha-companheiros','Etapas e materiais da casinha')],'vila':[('sobreviventes','Sobreviventes e tarefas')],'missoes':[('trilha-missoes','Trilha de progresso e conquistas')],'dinheiro':[('reciclagem','Reciclagem com Ícaro')]}
+for id, entries in {
+ 'comecando':[('mochila-atalhos','Mochila e atalhos')],
+ 'horta':[('irrigacao-automatica','Planejador de aspersores')],
+ 'maquinas':[('automacao-producao','Produção contínua')],
+ 'evolucao-ferramentas':[('oficina-ferramentas','Reparação e custos')],
+ 'bestiario':[('combate-expedicoes','Progressão nas expedições'),('armas-expedicoes','Armas e melhorias')],
+ 'catalogo':[('mochila-atalhos','Mochila e equipamentos')]
+}.items(): related.setdefault(id,[]).extend(entries)
 for id,links in related.items():
   html_links='<div class="guide-related">'+''.join(f'<a href="#{target}">{E(title)} ›</a>' for target,title in links)+'</div>'
   tpl=re.sub(r'(<section id="'+re.escape(id)+r'"[^>]*>)(.*?)(</section>)',lambda m:m[1]+m[2]+html_links+m[3],tpl,count=1,flags=re.S)
@@ -480,7 +490,7 @@ def topic_art(id,fallback):
   if id.startswith('chefe-') and (dest/('boss-'+id[6:]+'.png')).exists():return f'<img class="topic-thumb" src="sprites/boss-{id[6:]}.png" alt="" loading="lazy">'
   if id=='fauna':return '<img class="topic-thumb" src="sprites/animal-goat.png" alt="" loading="lazy">'
   if id=='abrigos':return portal_art('@house')
-  distinct={'pesca-progresso':'fishingRod','mina-expedicoes':'lantern','alimentos-efeitos':'heartyBreakfast','cultivo-avancado':'fertilizer','ecologia':'oakSeed','reciclagem':'gear','casinha-companheiros':'@house','sobreviventes':'@house','trilha-missoes':'@journal','controles':'@controls','tempo':'@journal','vigor':'herbalTonic','exaustao':'homemadeBread','estufa':'strawberry','evolucao-ferramentas':'hammer','rotinas-moradores':'@journal','servicos-detalhados':'goldIngot','bestiario':'lantern','recursos-detalhados':'stone','versoes':'@journal'}
+  distinct={'mochila-atalhos':'backpack','oficina-ferramentas':'hammer','irrigacao-automatica':'waterPump','automacao-producao':'forge','combate-expedicoes':'sword','armas-expedicoes':'sword','pesca-progresso':'fishingRod','mina-expedicoes':'lantern','alimentos-efeitos':'heartyBreakfast','cultivo-avancado':'fertilizer','ecologia':'oakSeed','reciclagem':'gear','casinha-companheiros':'@house','sobreviventes':'@house','trilha-missoes':'@journal','controles':'@controls','tempo':'@journal','vigor':'herbalTonic','exaustao':'homemadeBread','estufa':'strawberry','evolucao-ferramentas':'hammer','rotinas-moradores':'@journal','servicos-detalhados':'goldIngot','bestiario':'lantern','recursos-detalhados':'stone','versoes':'@journal'}
   return portal_art(distinct.get(id,fallback))
 category_pages=[]
 for key,name,desc,art,patterns in portal_entries:

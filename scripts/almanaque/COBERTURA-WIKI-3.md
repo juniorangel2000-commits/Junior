@@ -45,3 +45,16 @@ A série 3.1 resolveu a navegação regional e a 3.2 organizou as categorias. Ne
 | Missions | Trilha de progresso | dependências, 47 capítulos, 269 objetivos; checklist local não lê o save |
 
 Ainda não certificamos cobertura integral de todos os módulos. Próxima auditoria: inventário/atalhos, ferramentas individuais e reparos, energia e irrigação automatizada, estados completos de Bento, sistema de diálogo e eventos, mapas internos e mecânicas de combate/atributos e modos de rede. A documentação já existente desses sistemas é mantida; a fila indica investigação adicional, não ausência absoluta.
+
+## Revisão 3.4 — Mecânicas práticas
+
+| Módulo | Guia e fonte |
+|---|---|
+| Inventário, atalhos e chão | capacidade e pilhas, cópias individuais, ordenação e expiração |
+| Ferramentas e Bento | desgaste, quatro materiais, reparação e custos de melhoria, encomendas e aprendizado |
+| Aspersor | raio circular, instalação, regador, planejador de 28 canteiros possíveis |
+| Máquinas e forja | dimensões, receitas de construção, trabalho por máquina, fundição própria |
+| Expedições | dois modos, parâmetros, curva de XP, arsenal e progresso permanente |
+| Armas | parâmetros base e descrições, evoluções e melhorias elegíveis |
+
+Fontes vinculadas em cada guia. Valores exportados em `sistemas34-dados.ts`; sem mudança de balanceamento. Permanecem para auditoria: diálogos e eventos, mapas internos, casos específicos de resgate, detalhes de atributos permanentes, cooperativo e estados de sincronização. Não é certificação de cobertura integral.

@@ -10,6 +10,11 @@
 - **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
 - **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
 
+## Wiki 3.4 — Mecânicas práticas
+- Seis guias: inventário, oficina, aspersores, produção, progressão de combate e arsenal; valores derivados de catálogos e funções do código.
+- Planejador interativo de irrigação, 28 canteiros no alcance de um aspersor livre. 70 tópicos, 177 fichas, quatro calculadoras anteriores e 18 categorias.
+- Sem alteração no jogo ou save; testes automatizados estendidos para os novos guias e o planejador.
+
 ## Wiki 3.3 — Guias de sistemas e progressão
 
 - Nove tópicos novos, exportação de constantes/funções reais de pesca, recuperação de vigor, agricultura, ecologia, sucata, mina, casinha e sobreviventes. Trilha de progressão com dependências dos 47 capítulos, 269 objetivos e checklist local no navegador.
