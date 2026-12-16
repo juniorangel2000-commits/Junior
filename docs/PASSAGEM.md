@@ -10,6 +10,11 @@
 - **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
 - **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
 
+## Wiki 3.5 — Diário social
+- Seis novos tópicos de moradores, presentes, histórias, conversas, saídas e festivais; 76 tópicos, 177 fichas de itens, quatro calculadoras anteriores e 18 categorias.
+- Consulta de presentes derivada da função real de gosto do jogo; previsão de afinidade local. Dez sprites de moradores extraídos de quadros originais e corrigidos.
+- Guias anteriores preservados. Alterações exclusivamente documentais e testes, sem modificação no jogo.
+
 ## Wiki 3.4 — Mecânicas práticas
 - Seis guias: inventário, oficina, aspersores, produção, progressão de combate e arsenal; valores derivados de catálogos e funções do código.
 - Planejador interativo de irrigação, 28 canteiros no alcance de um aspersor livre. 70 tópicos, 177 fichas, quatro calculadoras anteriores e 18 categorias.

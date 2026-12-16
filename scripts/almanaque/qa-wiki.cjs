@@ -93,7 +93,7 @@ const output = process.env.WIKI_SCREENSHOTS;
       assert(await get('.item-hero img').evaluate(img=>img.complete&&img.naturalWidth>0));await noOverflow();await screenshot('ficha');
       await get('.back-link').click();await page.waitForURL(/#catalogo$/);
       // 3.3: new source-based guides and personal chapter tracking.
-      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes','mochila-atalhos','oficina-ferramentas','irrigacao-automatica','automacao-producao','combate-expedicoes','armas-expedicoes']){
+      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes','mochila-atalhos','oficina-ferramentas','irrigacao-automatica','automacao-producao','combate-expedicoes','armas-expedicoes','fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos']){
         await page.goto(root+'#'+id);await get('#'+id).waitFor({state:'visible'});await noOverflow();
         assert(await get('#'+id+' .guide-source').count()===1);
         if(mobile)assert(await get('#'+id+' .guide-table').evaluateAll(tables=>tables.every(t=>t.scrollWidth<=t.clientWidth+1)),'guide table clipped');
@@ -105,6 +105,16 @@ const output = process.env.WIKI_SCREENSHOTS;
       await get('.irrigation-cell.covered').first().click();await get('.irrigation-cell.outside').first().click();
       assert.equal(await get('#irrigation-result').textContent(),'1 irrigados · 1 fora do alcance');await screenshot('irrigacao');
       await get('#irrigation-reset').click();assert.equal(await get('#irrigation-result').textContent(),'0 irrigados · 0 fora do alcance');
+      await page.goto(root+'#trilha-missoes');await get('#trilha-missoes').waitFor({state:'visible'});
+      await page.goto(root+'#fichas-moradores');await get('#fichas-moradores').waitFor({state:'visible'});
+      assert.equal(await get('.resident-gift-link').count(),10);await screenshot('moradores');
+      await get('.resident-gift-link[data-resident="bento"]').click();await get('#presentes-amizade').waitFor({state:'visible'});
+      assert.equal(await get('#gift-npc').inputValue(),'bento');await get('#gift-item').selectOption('ironIngot');
+      assert.equal(await get('#gift-result').textContent(),'Adora · +4 de afinidade');
+      await get('#gift-conversation').selectOption('2');assert.equal(await get('#gift-days').textContent(),'5 dia(s) de presentes · 6 de afinidade por dia');await screenshot('presentes');
+      await get('#gift-item').selectOption('daisy');await get('#gift-conversation').selectOption('0');assert.equal(await get('#gift-days').textContent(),'Este plano não aumenta a afinidade.');
+      assert.equal(await get('.social-story').count(),10);assert.equal(await get('.social-festival').count(),4);
+      await page.goto(root+'#historias-moradores');await get('#historias-moradores').waitFor({state:'visible'});await get('.social-story summary').first().click();await noOverflow();await screenshot('historias');
       await page.goto(root+'#trilha-missoes');await get('#trilha-missoes').waitFor({state:'visible'});
       const tracker=get('#trilha-missoes');const checks=tracker.locator('[data-chapter]');
       assert.equal(await checks.count(),47);
@@ -120,7 +130,7 @@ const output = process.env.WIKI_SCREENSHOTS;
         const failures=[];for(const src of srcs){const im=new Image();im.src=src;try{await im.decode();if(!im.naturalWidth)throw Error('empty')}catch{failures.push(src)}}
         return {forms:forms.length,sprites:srcs.length,failures,sections:document.querySelectorAll('main section').length,cards:document.querySelectorAll('.inventory-card').length};
       });
-      assert.equal(audit.forms,4);assert.equal(audit.sections,70);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
+      assert.equal(audit.forms,4);assert.equal(audit.sections,76);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
       console.log(name,JSON.stringify(audit));await page.close();
     }
   } finally {await browser.close()}

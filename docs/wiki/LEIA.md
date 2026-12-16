@@ -33,3 +33,7 @@ Nove guias novos derivados dos catálogos e funções do jogo (pesca, alimentos,
 ## Wiki 3.4 — Inventário, oficina, irrigação e combate
 
 Seis novos guias de mecânicas: mochila/atalhos, condição e reparação de ferramentas, irrigação e aspersores, oficina e produção, progressão das expedições e arsenal. O planejador de irrigação permite marcar canteiros num grid de 7 × 7 e verificar o alcance circular. Simulação local, sem alterar o save do jogo. Os 70 tópicos mantêm as 18 categorias, 177 fichas, quatro calculadoras e o Atlas de 13 regiões.
+
+## Wiki 3.5 — Diário social
+
+Seis tópicos sociais organizados em Moradores: fichas ilustradas, consulta de presentes e planejador de afinidade, histórias pessoais, conversas e memórias, saídas e encontros, festivais e concursos. A ferramenta de presentes usa as reações obtidas executando as funções de jogo sobre todos os itens presenteáveis, sem alterar o save. Dez retratos de sprites reais (quadros south corrigidos quando disponíveis). Os guias anteriores permanecem. Sem romance ou casamento documentados na implementação social atual.

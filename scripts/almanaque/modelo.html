@@ -5,7 +5,7 @@
 <title>After Rain | Almanaque do Vale</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Wiki 3.4 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.5 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -286,7 +286,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.4: Home directory; card proportions retained. */
+/* Wiki 3.5: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -339,9 +339,20 @@ main{gap:10px}
 .irrigation-cell.outside[aria-pressed=true]::after{content:'×';color:#8a3528}
 .irrigation-key{display:flex;flex-wrap:wrap;gap:8px;font-size:.85em}.irrigation-key span{display:flex;align-items:center;gap:5px}.irrigation-key i{display:inline-block;width:14px;height:14px;border:1px solid #79613d}
 .irrigation-planner output{font-weight:bold;text-align:center}.irrigation-planner #irrigation-reset{min-height:44px}
+/* Social diary: actual resident sprites, responsive cards and gift planning. */
+.resident-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.resident-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start;border:1px solid #b69765;background:#fff3d3;padding:12px}
+.resident-card:not(:has(img)){grid-template-columns:1fr}.resident-card>.game-sprite{width:76px;height:112px;object-fit:contain;image-rendering:pixelated}
+.resident-card h3,.resident-card p{margin:0 0 6px}.resident-card p{font-size:.9em;overflow-wrap:anywhere}.resident-gift-link{min-height:44px;max-width:100%;padding:5px 9px}
+.social-planner{max-width:560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;align-items:center;border:2px solid #a77d48;background:#ead7af;padding:14px;border-radius:4px;margin-bottom:20px}
+.social-planner label{font-weight:bold}.social-planner input,.social-planner select{min-height:44px;width:100%;min-width:0;font-size:16px}
+.social-planner h3,.social-planner output{grid-column:1/-1;margin:0}.social-planner output{display:block;background:#fff3d3;border:1px solid #b49363;padding:10px;min-height:44px;font-weight:bold;overflow-wrap:anywhere}
+.social-story{border:1px solid #b49363;background:#fff3d3;padding:9px;margin:8px 0}.social-story summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:bold;min-height:48px}.social-story summary::before{content:'▸';color:#6c522d}.social-story[open] summary::before{content:'▾'}.social-story summary img{width:42px;height:60px;object-fit:contain}.social-story h4{margin-bottom:5px}
+.social-festival{border:1px solid #b49363;background:#fff3d3;padding:12px;margin:12px 0}.social-festival h3{margin-top:0}.festival-items{display:flex;flex-wrap:wrap;gap:6px}.festival-items span{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #b49363;max-width:100%}.festival-items img{width:32px;height:32px;object-fit:contain}
+@media(max-width:500px){.social-planner{grid-template-columns:minmax(0,1fr);gap:6px}.social-planner label:not(:first-child){margin-top:5px}.resident-card{grid-template-columns:64px minmax(0,1fr)}.resident-card>.game-sprite{width:64px;height:96px}}
 </style>
 
-<header class="hud-bar"><button id="drawer-open" aria-label="Abrir ou recolher menu lateral" aria-controls="toc-nav" aria-expanded="true">☰ <span>Diário</span></button><a class="hud-brand" href="#inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><span><strong>After Rain</strong><small>Almanaque do Vale · Wiki 3.4</small></span></a><div class="hud-search"><input id="busca" type="search" aria-label="Pesquisar no almanaque" placeholder="Pesquisar na Wiki…" autocomplete="off"><select id="search-category" aria-label="Categoria da pesquisa"><option value="all">Todos</option><option value="0">Primeiros passos</option><option value="1">Propriedade</option><option value="2">Exploração</option><option value="3">Vale e progresso</option><option value="extra">Regiões e fichas</option></select></div><a class="hud-action" href="#catalogo" aria-label="Enciclopédia de itens"><i class="hud-icon icon-bag" aria-hidden="true"></i><span>Itens</span></a></header><button id="drawer-shade" aria-label="Fechar menu" hidden></button><div class="wrap">
+<header class="hud-bar"><button id="drawer-open" aria-label="Abrir ou recolher menu lateral" aria-controls="toc-nav" aria-expanded="true">☰ <span>Diário</span></button><a class="hud-brand" href="#inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><span><strong>After Rain</strong><small>Almanaque do Vale · Wiki 3.5</small></span></a><div class="hud-search"><input id="busca" type="search" aria-label="Pesquisar no almanaque" placeholder="Pesquisar na Wiki…" autocomplete="off"><select id="search-category" aria-label="Categoria da pesquisa"><option value="all">Todos</option><option value="0">Primeiros passos</option><option value="1">Propriedade</option><option value="2">Exploração</option><option value="3">Vale e progresso</option><option value="extra">Regiões e fichas</option></select></div><a class="hud-action" href="#catalogo" aria-label="Enciclopédia de itens"><i class="hud-icon icon-bag" aria-hidden="true"></i><span>Itens</span></a></header><button id="drawer-shade" aria-label="Fechar menu" hidden></button><div class="wrap">
 <nav id="toc-nav" class="toc" aria-label="Diário de navegação"><div class="journal-heading"><i class="hud-icon icon-journal" aria-hidden="true"></i>Diário<button id="menu-toggle" aria-label="Recolher menu" aria-expanded="true">×</button></div><ol id="toc"></ol></nav>
 <main><div id="topic-path" hidden><a href="#inicio">Início</a><span id="parent-path"></span> / <span id="current-path"></span></div>
 <header class="top" id="inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><div>
@@ -688,7 +699,7 @@ main{gap:10px}
 <section id="fauna" data-title="Fauna capturável"><h2>Fauna capturável</h2><p>Os animais de criação são encontrados soltos e levados com a corda. Cada manhã há um novo sorteio de animais disponíveis; os já alojados saem do sorteio. Os números abaixo são limites do sorteio, não garantia de encontro.</p>{{WILDDETAIL}}<h3>Retorno à propriedade</h3><ul><li>Bosque e Campos Abertos: retorno direto.</li><li>Pântano: pelo Bosque.</li><li>Costa: pelos Campos Abertos.</li><li>Pomar: pela Vila.</li><li>Ruínas: pela Floresta da Cidade e Vila.</li><li>Estação: pelas Ruínas, Floresta da Cidade e Vila.</li></ul><p><a href="#abrigos">Consulte os abrigos antes de capturar.</a></p></section>
 <section id="abrigos" data-title="Dimensões e capacidade dos abrigos"><h2>Dimensões e capacidade dos abrigos</h2><p>As construções destinadas aos animais exigem madeira nobre. O silo armazena palha; sua capacidade não representa vagas de animais.</p>{{BUILDDETAIL}}<p>A base inicial exige 4 madeiras e 4 pedras, separadamente dos materiais da tabela.</p></section>
 <section id="evolucao-ferramentas" data-title="Evolução das ferramentas"><h2>Evolução das ferramentas</h2><p>Foice e pá começam no ferro. A espada não se desgasta. Os valores são parâmetros base do código; a primeira compra de foice (80 C) ou pá (90 C) exige também 3 lingotes de ferro e 2 madeiras. Ferramentas de metal negro exigem 9 lingotes de metal negro e 4 de ouro.</p>{{TOOLDETAIL}}<h3>Fundição</h3><p>São necessários nove fragmentos por lingote. Depósitos raros regeneram em 30 dias; comércio mineral a partir do dia 31.</p>{{METALDETAIL}}</section>
-{{REGIONPAGES}}<section id="bestiario" data-title="Bestiário"><h2>Bestiário das masmorras</h2><p>Perfis extraídos do código de combate. Os atributos efetivos podem variar durante a partida.</p>{{BESTIARY}}</section>{{BOSSPAGES}}{{SYSTEMGUIDES}}{{GUIDES34}}<p id="vazio" class="empty" hidden>Nada encontrado. Tente outra palavra, como "leite", "Wener" ou "Inverno".</p>
+{{REGIONPAGES}}<section id="bestiario" data-title="Bestiário"><h2>Bestiário das masmorras</h2><p>Perfis extraídos do código de combate. Os atributos efetivos podem variar durante a partida.</p>{{BESTIARY}}</section>{{BOSSPAGES}}{{SYSTEMGUIDES}}{{GUIDES34}}{{GUIDES35}}<p id="vazio" class="empty" hidden>Nada encontrado. Tente outra palavra, como "leite", "Wener" ou "Inverno".</p>
 <footer>Almanaque do Vale — revisão documental de 16/12/2026 (preview.55 publicada; preview.56 em desenvolvimento). Catálogos gerados separadamente. Preços em coroas (C).</footer>
 </main>
 </div>
@@ -741,5 +752,12 @@ document.getElementById('search-category').addEventListener('change',()=>input.d
 })();
 const irrigation=document.querySelector('.irrigation-planner');
 if(irrigation){const cells=[...irrigation.querySelectorAll('.irrigation-cell')];const update=()=>{const selected=cells.filter(c=>c.getAttribute('aria-pressed')==='true');const wet=selected.filter(c=>c.dataset.covered==='1').length;irrigation.querySelector('output').textContent=wet+' irrigados · '+(selected.length-wet)+' fora do alcance'};cells.forEach(c=>c.addEventListener('click',()=>{c.setAttribute('aria-pressed',String(c.getAttribute('aria-pressed')!=='true'));update()}));irrigation.querySelector('#irrigation-reset').addEventListener('click',()=>{cells.forEach(c=>c.setAttribute('aria-pressed','false'));update()});}
+const socialPlanner=document.getElementById('gift-planner');
+if(socialPlanner){
+ const data=JSON.parse(document.getElementById('gift-data').textContent),npc=document.getElementById('gift-npc'),item=document.getElementById('gift-item'),current=document.getElementById('gift-current'),target=document.getElementById('gift-target'),talk=document.getElementById('gift-conversation');
+ const update=()=>{const taste=data.tastes[npc.value][item.value],gain=data.affinity[taste],daily=gain+Number(talk.value),from=Math.max(-100,Math.min(100,Number(current.value))),to=Number(target.value);document.getElementById('gift-result').textContent=data.labels[taste]+' · '+(gain>0?'+':'')+gain+' de afinidade';const days=Math.ceil((to-from)/daily);document.getElementById('gift-days').textContent=from>=to?'Objetivo já alcançado.':daily<=0?'Este plano não aumenta a afinidade.':days+' dia(s) de presentes · '+daily+' de afinidade por dia';};
+ socialPlanner.addEventListener('input',update);socialPlanner.addEventListener('change',update);update();
+ document.querySelectorAll('.resident-gift-link').forEach(b=>b.addEventListener('click',()=>{npc.value=b.dataset.resident;update();location.hash='presentes-amizade'}));
+}
 </script>
 </html>

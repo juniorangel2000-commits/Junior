@@ -58,3 +58,16 @@ Ainda não certificamos cobertura integral de todos os módulos. Próxima audito
 | Armas | parâmetros base e descrições, evoluções e melhorias elegíveis |
 
 Fontes vinculadas em cada guia. Valores exportados em `sistemas34-dados.ts`; sem mudança de balanceamento. Permanecem para auditoria: diálogos e eventos, mapas internos, casos específicos de resgate, detalhes de atributos permanentes, cooperativo e estados de sincronização. Não é certificação de cobertura integral.
+
+## Revisão 3.5 — Diário social
+
+| Módulo | Cobertura adicional |
+|---|---|
+| Moradores | fichas, papéis, gostos, folgas e saídas; dez sprites do jogo |
+| Presentes | consulta por morador/item, reação real, projeção diária de afinidade, recompensas 8/15/25 |
+| Histórias | 10 histórias, 30 partes sequenciais com entregas e recompensas; spoilers recolhidos |
+| Conversas e relações | sorteio, resposta diária, sete tipos de memória e relações entre pares |
+| Saídas | sete rotinas, dias de estação, presentes, clima, folga, pousada |
+| Festivais | quatro datas, horários, anfitriões, todas as opções de concurso, recompensa e afinidade |
+
+Exportação: `sistemas35-dados.ts`, consulta real de `giftTaste` e `giftable`, sem mudança de balanceamento. O planejador estima ações repetidas, não lê o save e não prevê presença por clima; a Wiki não afirma que exista romance ou casamento. Permanecem para auditoria detalhada mapas internos, resgates e atributos permanentes, sincronização/cooperativo e eventos de outros sistemas.
