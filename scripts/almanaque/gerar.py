@@ -35,6 +35,23 @@ def png_dimensions(path):
   with path.open('rb') as f:
     header=f.read(24)
   return int.from_bytes(header[16:20],'big'),int.from_bytes(header[20:24],'big')
+for k,p in {'daisyHoney':'kitchen/daisy-honey.png','sunflowerHoney':'kitchen/sunflower-honey.png','ruinSeal':'ruins/bronze-seal.png'}.items():
+  register(k,[p])
+# Standalone SVG wrappers preserve the original ecology atlas coordinates.
+import base64
+ecology=root/'assets/visual/ecology'
+source=ecology/'herbal-trees.png'
+if source.is_file() and (ecology/'manifest.json').is_file():
+  aw,ah=png_dimensions(source)
+  encoded=base64.b64encode(source.read_bytes()).decode('ascii')
+  for f in json.loads((ecology/'manifest.json').read_text())['frames']:
+    if f['id'] not in ('oakSeed','pineSeed','herbs','herbalTonic','fungalInfusion'):continue
+    k='herb' if f['id']=='herbs' else f['id']
+    target=dest/(k+'.svg')
+    target.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{f["x"]} {f["y"]} {f["width"]} {f["height"]}"><image href="data:image/png;base64,{encoded}" width="{aw}" height="{ah}"/></svg>')
+    icons[k]=target.name
+for k,fragment in [('fish','tilapia'),('rareFish','dourado')]:
+  icons[k]='catch-fish.svg#'+fragment
 def sprite(k):
   return f'<img class="game-sprite" src="sprites/{E(icons[k])}" alt="" loading="lazy" width="48" height="48">' if k in icons else ''
 def illustrated(k,name):
@@ -388,6 +405,8 @@ for i,key in enumerate(layout):
   region_sections[i]=region_sections[i].replace('</section>',extra+'</section>')
 atlas_index_html+='<h3>Conexões do vale</h3><p>Planeje deslocamentos pelas regiões vizinhas. As conexões são esquemáticas, não indicam distância percorrida nem garantem acesso antes dos desbloqueios.</p>'+table(['Região','Passagens catalogadas'],[[f'<a href="#regiao-{k}">{E(areas.get(k,k))}</a>',' · '.join(f'<a href="#regiao-{n}">{E(areas.get(n,n))}</a>' for n in [b if a==k else a for a,b in connections if k in (a,b)])] for k in layout])
 
+# Visual audit, included in the existing item encyclopedia.
+items_tbl+='<h3>Galeria de auditoria dos sprites</h3><p>Arte original associada a cada identificador. Itens sem referência própria são sinalizados.</p>'+table(['Sprite','Item','Identificador','Estado'],[[sprite(k) or 'Sem arte',link(k),E(k),'Referência encontrada' if k in icons else 'Revisar'] for k in sorted(it,key=N)])
 tpl=open(sys.argv[2]).read().replace('{{FISHDETAIL}}',fish_details).replace('{{FISHPAGES}}',''.join(fish_sections)).replace('{{BESTIARY}}',bestiary).replace('{{BOSSPAGES}}',''.join(boss_sections)).replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
