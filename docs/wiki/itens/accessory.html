@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Acessórios | After Rain</title><style>
-/* Wiki 3.7 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.8 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('../sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -280,7 +280,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.7: Home directory; card proportions retained. */
+/* Wiki 3.8: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -377,4 +377,18 @@ main{gap:10px}
 .recovery-items{padding:0;list-style:none;margin:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.recovery-items li{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}.recovery-items img{width:28px;height:28px;object-fit:contain;flex-shrink:0}
 @media(max-width:820px){.pet-profile-grid,.recovery-grid{grid-template-columns:1fr}.xp-attribute-grid{grid-template-columns:1fr}.xp-inputs input,.xp-inputs select{font-size:16px}.xp-planner{padding:10px}.xp-summary strong{font-size:1.05rem}}
 @media(max-width:360px){.recovery-items,.xp-inputs{grid-template-columns:1fr}}
+
+/* Wiki 3.8: network and recovery guides, consistent with existing parchment panels. */
+.lan-role-grid,.lan-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:960px;margin:12px 0}
+.lan-card,.lan-note,.lan-diagnostic{padding:14px;background:#fff1d1;border:1px solid #b89a66;min-width:0;max-width:960px;margin:10px 0}
+.lan-note{background:#ead6af;border-left:4px solid #60724d}.lan-card h3,.lan-card h4,.lan-diagnostic h3,.lan-diagnostic h4{margin:0 0 6px}.lan-card p,.lan-note p{margin:5px 0}
+.lan-steps{padding-left:24px;margin:12px 0}.lan-steps li{padding:4px 0 8px;margin-bottom:6px;border-bottom:1px solid #d6bc8b}.lan-steps li::marker{font-weight:bold;color:#526944}.lan-steps li p{margin:5px 0}
+.lan-domain-list{list-style:none;padding:0;margin:0}.lan-domain-list li{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0;border-bottom:1px solid #dfc69b}.lan-domain-list img{width:34px;height:34px;object-fit:contain;flex-shrink:0}
+.lan-flow{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:440px;margin:15px auto}.lan-flow div{width:100%;padding:10px;background:#e8d2a8;border:1px solid #ac8e5e;text-align:center}.lan-flow div:nth-of-type(2){background:#4d653f;color:#fff4d8}.lan-flow strong,.lan-flow div span{display:block}.lan-flow>span{color:#536e46;font-size:1.4em;font-weight:bold;line-height:1}
+.lan-keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lan-keys code{overflow-wrap:anywhere;max-width:100%;background:#ead6af;padding:4px;font-size:.82em}
+.lan-metrics>div{min-width:0;padding:10px;background:#4d653f;color:#fff4d8;border:1px solid #354c2b}.lan-metrics strong,.lan-metrics small,.lan-metrics span{display:block;color:#fff4d8}.lan-metrics strong{font-size:1.25em;overflow-wrap:anywhere}.lan-metrics span{font-size:.85em}
+.lan-save-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:960px}.lan-save-states .lan-card{margin:0}
+.lan-diagnostic{background:#efdbb3;max-width:800px}.lan-diagnostic-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.lan-diagnostic-options button{font:inherit;font-weight:600;min-height:44px;padding:9px;border:1px solid #a78655;border-radius:3px;color:#4b371f;background:#fff1d0;text-align:left;overflow-wrap:anywhere;cursor:pointer}.lan-diagnostic-options button[aria-pressed=true]{color:#fff4db;background:#4f6842;border-color:#344e2b}.lan-diagnostic-results{padding:12px;background:#fff1d0;border:1px solid #b89a66}
+@media(max-width:820px){.lan-role-grid,.lan-save-states{grid-template-columns:1fr}.lan-diagnostic,.lan-note,.lan-card{padding:10px}.lan-diagnostic-options{grid-template-columns:repeat(2,minmax(0,1fr))}.lan-diagnostic-options button{font-size:.9rem;min-height:48px;padding:7px}.lan-metrics strong{font-size:1.05em}}
+@media(max-width:340px){.lan-diagnostic-options{grid-template-columns:1fr}}
 </style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a><header class="item-hero"><img class="game-sprite" src="../sprites/accessory.png" alt="" loading="lazy" width="48" height="48"><div><div class="eyebrow">After Rain · Enciclopédia</div><h1>Acessórios</h1><p>Peças de costura feitas para acompanhar a exploração.</p><p class="item-meta">Identificador: <code>accessory</code></p></div></header><section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section><section><h2>Comércio — preços base</h2><ul><li>Comprar de Celina: 70 C</li></ul></section><section><h2>Receitas relacionadas</h2><ul><li>Acessório de pesca: <a href="cloth.html">Tecidos</a> × 2, <a href="rareHerb.html">Ervas raras</a> × 1</li></ul></section></main></html>
