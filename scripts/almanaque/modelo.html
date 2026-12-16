@@ -92,6 +92,7 @@ h2{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:12px}
 .grid2>div{border-radius:12px;background:var(--bg)}.note{background:var(--chip);padding:12px 16px}
 @media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);padding-top:12px;gap:12px}nav.toc{padding:12px;position:sticky;top:0;z-index:5;max-height:none;border-radius:12px;gap:8px}.brand{font-size:1.25rem}.brand small{display:none}.toc a{font-size:.8rem;padding:7px 10px}.search label{display:none}.search input{font-size:16px;padding:8px 12px}header.top{padding:26px 20px;border-radius:16px}section{padding:16px;scroll-margin-top:155px}h2{font-size:1.55rem}.tbl table{min-width:480px}.hero-stats span{padding:6px 9px}.grid2{grid-template-columns:minmax(0,1fr)}}
 .sprite-label{display:flex;align-items:center;gap:10px;min-width:120px}.game-sprite{flex:none;width:48px;height:48px;object-fit:contain;image-rendering:pixelated;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.portal-grid a{display:flex;align-items:center;gap:12px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);min-height:80px}.portal-grid a:hover{border-color:var(--moss);background:var(--chip)}.portal-grid strong{display:block}.portal-grid small{display:block;color:var(--muted)}.portal-grid img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}.portal-heading{font-family:var(--display);font-size:1.6rem;color:var(--moss)}
 </style>
 
 <div class="wrap">
@@ -109,6 +110,7 @@ h2{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:12px}
  <div class="season-strip" aria-hidden="true"><span style="background:#8cc49c"></span><span style="background:#e2b75e"></span><span style="background:#c57a3d"></span><span style="background:#9fc4d6"></span></div>
 </header>
 
+<div id="portal"><h2 class="portal-heading">Explore o vale</h2><div class="portal-grid">{{PORTAL}}</div></div>
 <section id="comecando" data-title="Primeiros dias">
 <h2>Primeiros dias</h2>
 <p>Você chega a uma propriedade abandonada depois da grande chuva. O painel de <b>Missões</b>, à esquerda da tela, guia os primeiros passos.</p>
@@ -437,6 +439,8 @@ h2{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:12px}
 <p><a href="https://github.com/juniorangel2000-commits/Junior/blob/main/docs/PASSAGEM.md">Registro técnico e testes</a> · <a href="https://github.com/juniorangel2000-commits/Junior/releases">Versões publicadas</a>.</p>
 </section>
 
+<section id="recursos-detalhados" data-title="Atlas de recursos"><h2>Atlas de recursos</h2><p>Locais de coleta e regeneração conforme o código do jogo.</p>{{FORAGE}}</section>
+<section id="servicos-detalhados" data-title="Serviços dos moradores"><h2>Serviços dos moradores</h2><p>Catálogo de serviços consultado com um personagem de referência no dia 200. Desbloqueios podem variar.</p>{{DETAILSERV}}</section>
 <p id="vazio" class="empty" hidden>Nada encontrado. Tente outra palavra, como "leite", "Wener" ou "Inverno".</p>
 <footer>Almanaque do Vale — revisão documental de 16/12/2026 (preview.55 publicada; preview.56 em desenvolvimento). Catálogos gerados separadamente. Preços em coroas (C).</footer>
 </main>
@@ -452,7 +456,7 @@ h2{font-size:1.9rem;border-bottom:1px solid var(--line);padding-bottom:12px}
  let season='';
  const units=s=>[...s.querySelectorAll('tbody tr, :scope > ul > li, :scope > ol > li, .grid2 > div, :scope > p, .keys')];
  function apply(){
-  const q=norm(input.value.trim());let any=false;
+  const q=norm(input.value.trim());let any=false;document.getElementById('portal').hidden=!!q;
   for(const s of sections){
    let hit=!q||norm(s.dataset.title).includes(q);let found=false;
    for(const u of units(s)){
