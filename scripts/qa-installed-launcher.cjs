@@ -2,7 +2,7 @@
 const {_electron:electron}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const mode=process.argv[2],exe=process.env.QA_INSTALLED_EXE,out=process.env.QA_OUT;
-if(process.platform!=='win32'||!exe||!out||!['before','after'].includes(mode))throw Error('Informe before/after, QA_INSTALLED_EXE e QA_OUT em um Windows de teste.');
+if(process.env.GITHUB_ACTIONS!=='true'||process.platform!=='win32'||!exe||!out||!['before','after'].includes(mode))throw Error('Este teste exige um runner Windows descartável, modo before/after, QA_INSTALLED_EXE e QA_OUT.');
 fs.mkdirSync(out,{recursive:true});
 const checks=[],errors=[],check=(name,condition)=>{assert.ok(condition,name);checks.push(name);console.log('PASS',name);};
 (async()=>{

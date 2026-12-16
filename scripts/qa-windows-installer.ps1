@@ -1,5 +1,8 @@
 # Instala a preview.53 e atualiza para o pacote novo em um runner descartável.
 $ErrorActionPreference = 'Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or -not $env:RUNNER_TEMP) {
+  throw 'Este teste só pode ser executado em um runner descartável do GitHub Actions.'
+}
 $previous = Join-Path $env:RUNNER_TEMP 'after-rain-previous'
 $target = Join-Path $env:RUNNER_TEMP 'after-rain-installed'
 $env:QA_OUT = Join-Path $env:RUNNER_TEMP 'after-rain-installer-qa'
