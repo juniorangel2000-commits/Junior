@@ -121,7 +121,23 @@ for f in D['forage']:
   forage_rows.append([E(str(area)),illustrated(f['item'],N(f['item'])),E(str(f.get('regrow','—'))),E(str(f.get('amount','—')))])
 forage_tbl=table(['Região','Recurso','Regeneração (valor do código)','Quantidade'],forage_rows)
 detailserv=table(['Morador','Serviço','Descrição'],[[E(npcFull.get(n,n)),E(o['label']),E(o.get('desc') or '—')] for n,opts in D['services'].items() for o in opts])
-tpl=open(sys.argv[2]).read().replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
+animal_names={'chicken':'Galinha','duck':'Pato','cow':'Vaca','goat':'Cabra','sheep':'Ovelha','pig':'Porco','horse':'Cavalo'}
+wild_rows=[]
+for area,groups in D['wild'].items():
+  for g in groups:
+    wild_rows.append([E(animal_names.get(g['kind'],g['kind'])),E(str(areas.get(area,area) if isinstance(areas,dict) else area)),f"{g['min']}–{g['max']}",str(len(g['ids']))])
+wild_tbl=table(['Animal','Região','Sorteio diário (mín.–máx.)','Total de IDs no grupo'],wild_rows)
+building_tbl=table(['Abrigo','Dimensões (blocos)','Capacidade','Materiais','Função'],[[E(b['name']),f"{b['width']} × {b['height']}",str(b['capacity']),cost(b['cost']),E(b['description'])] for b in D['farm'].values()])
+eco=D['economy']
+tiers=['Pedra','Ferro','Ouro','Metal Negro']
+tool_rows=[]
+for k in D['tools']:
+  for i,t in enumerate(tiers):
+    if i==0 and k in ('sickle','shovel'):continue
+    tool_rows.append([illustrated(k,N(k)),t,str(eco['efficiency'][i])+'×',str(eco['durability'][i]) if k!='sword' else 'Sem desgaste',str(eco['labor'][k][i])+' C',str(eco['ingots'][k][i]),str(eco['workDays'][i])])
+tool_tbl=table(['Ferramenta','Nível','Eficiência','Durabilidade','Mão de obra','Lingotes','Dias'],tool_rows)
+metal_tbl=table(['Metal','Tempo de fundição (min)','Taxa'],[[E(n),str(eco['smeltMinutes'][k]),str(eco['smeltFee'][k])+' C'] for k,n in D['metals'].items()])
+tpl=open(sys.argv[2]).read().replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
 
