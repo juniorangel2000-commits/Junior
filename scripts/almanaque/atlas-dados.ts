@@ -1,3 +1,4 @@
+import {physicalPassages} from './sistemas41-dados';
 /** Dados geográficos da Wiki extraídos de catálogos do jogo, sem executar as cenas. */
 import {VALLEY_LAYOUT} from '../../src/data/valley-seams';
 import {RESOURCE_DEFINITIONS} from '../../src/systems/resources';
@@ -13,18 +14,13 @@ import {FIELDS_IPES} from '../../src/data/open-fields';
 import {CAMP_CENTER} from '../../src/data/survivor-camp';
 import {CABIN_APPROACH} from '../../src/data/fisher-cabin';
 const tile=(x:number,y:number)=>({x:(x+.5)*32,y:(y+.5)*32});
-// Passagens confirmadas em MAPA-DO-VALE.md e nos pontos de transição das cenas.
-// Cada extremidade é um ponto local, não uma coordenada do atlas global.
-const edges=[
- ['property','village',94,52,1,52],['property','forest',1,52,94,52],['property','fishingLake',75,1,75,70],['property','openFields',25,69,25,2],['village','orchard',94,62,1,56],['village','cityForest',50,1,48,70],['fishingLake','cityForest',94,33,1,33],['fishingLake','highland',34,18,8,30],['cityForest','ruins',94,10,1,4],['ruins','railway',94,4,1,4],['forest','survivorCamp',35,2,48,70],['forest','swamp',18,70,18,2],['openFields','coast',28,70,28,1],
-] as const;
 const labels:Record<string,string>={armazem:'Armazém',ferraria:'Ferraria',ervas:'Ervas medicinais',carpintaria:'Carpintaria',sementes:'Loja de sementes',antiquario:'Antiquário',costura:'Costura',pescador:'Loja do pescador',pousada:'Pousada',oficina:'Oficina'};
 const landmark=(key:string,name:string,point:{x:number;y:number})=>({id:key,name,...point});
 const encodedLandmarks=(records:Readonly<Record<string,{name:string}>>)=>Object.entries(records).flatMap(([id,v])=>{const m=id.match(/-(\d+)-(\d+)$/);return m?[landmark(id,v.name,tile(Number(m[1]),Number(m[2])))]:[]});
 export function atlasData(){
  return {
   layout:VALLEY_LAYOUT,
-  passages:edges.map(([a,b,ax,ay,bx,by])=>({a,b,from:tile(ax,ay),to:tile(bx,by),requirement:b==='survivorCamp'?'Concluir as três etapas do centro comunitário da Vila':null})),
+  passages:physicalPassages(),
   dynamic:{limits:RESOURCE_LIMITS,types:SPAWN_KINDS.map(id=>({id,...RESOURCE_DEFINITIONS[id],minutes:resourceRespawnMinutes(id)}))},
   forage:FORAGE_SPOTS,
   orchard:{fruit:createOrchardLayout().fruit,seasons:ORCHARD_FRUIT_SEASONS,regrow:ORCHARD_REGROW_DAYS},

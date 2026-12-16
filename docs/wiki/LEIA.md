@@ -57,3 +57,7 @@ A revisão identifica correções de início de jogo, relógio, teclas e produç
 ## Wiki 4.0 — Fidelidade ao comércio e à progressão
 
 Quatro guias: ofertas reais por dia (dez primeiros anos), comparação do valor de lotes de máquinas, rotas de desbloqueio das 11 obras e serviços condicionais. Veja [AUDITORIA-4.0.md](AUDITORIA-4.0.md). O site não lê o save nem simula integralmente a economia: preços e estoque são referências de catálogo; o resultado depende do inventário, rotina e progresso.
+
+## Wiki 4.1 — Exploração e acesso ao Vale
+
+O planejador do Atlas considera a apresentação de Wener, o centro comunitário, a ponte e a estação restaurada. As passagens têm direções e instruções, o trem tem tarifa e duração por embarque. Dois novos guias detalham coleta regional e descobertas (solução das Ruínas recolhida). Veja [AUDITORIA-4.1.md](AUDITORIA-4.1.md).

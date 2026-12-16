@@ -226,11 +226,11 @@ portal_entries=[
  ('fabricacao','Fabricação','Receitas e materiais','@work',['fabricacao','oficina-ferramentas','automacao-producao']),
  ('moradores','Moradores','Comércio e serviços','@house',['fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','visitas-propriedade','festivais-concursos','vila','rotinas-moradores','ofertas-diarias','servicos-condicionais','servicos-detalhados','quadro-pedidos','sobreviventes','progresso-resgates']),
  ('construcoes','Construções','Melhorias da propriedade','plank',['obras','rotas-obras','construir-manter','abrigos','interior-casa','interior-animais','interior-estufa']),
- ('exploracao','Exploração','Regiões do vale','oldMap',['atlas','atlas-interiores','interiores-historicos','viagens-montaria','transporte-agua','cenarios','regiao-*']),
+ ('exploracao','Exploração','Regiões do vale','oldMap',['atlas','descobertas-vale','coleta-regional','atlas-interiores','interiores-historicos','viagens-montaria','transporte-agua','cenarios','regiao-*']),
  ('combate','Combate','Inimigos e masmorras','sword',['companheiros','fichas-companheiros','casinha-companheiros','atributos-permanentes','progresso-resgates','combate-expedicoes','armas-expedicoes','bestiario','chefe-*']),
  ('missoes','Missões','Capítulos e conquistas','@journal',['missoes','trilha-missoes']),
  ('itens','Itens','Enciclopédia completa','backpack',['catalogo','mochila-atalhos','equipamentos-exploracao']),
- ('coleta','Coleta','Recursos e natureza','branch',['coleta','recursos-detalhados','ecologia','reciclagem']),
+ ('coleta','Coleta','Recursos e natureza','branch',['coleta','coleta-regional','recursos-detalhados','ecologia','reciclagem']),
  ('cooperativo','Cooperativo','Jogue em rede','@controls',['cooperativo','lan-entrada','lan-mundo','lan-sono','lan-conexao','partidas-salvas']),
  ('economia','Economia','Renda e comércio','goldIngot',['dinheiro','ofertas-diarias','valor-processamento','servicos-condicionais','rotas-obras','quadro-pedidos','servicos-detalhados','reciclagem']),
  ('atualizacoes','Atualizações','Versões e launcher','hammer',['launcher','versoes']),
@@ -481,8 +481,10 @@ from sistemas39 import render_systems39
 tpl=tpl.replace('{{GUIDES39}}',render_systems39(D,N,sprite,link,cost))
 from sistemas40 import render_systems40
 tpl=tpl.replace('{{GUIDES40}}',render_systems40(D,N,sprite,link,cost,npcFull))
+from sistemas41 import render_systems41
+tpl=tpl.replace('{{GUIDES41}}',render_systems41(D,N,sprite,link,cost))
 # Contextual cross-links keep existing topic text intact and make the new guides discoverable.
-related={'vigor':[('alimentos-efeitos','Alimentos, vigor e efeitos')],'cozinha':[('alimentos-efeitos','Efeitos e recuperação dos pratos')],'horta':[('cultivo-avancado','Qualidade, adubo e estufas')],'estufa':[('cultivo-avancado','Regras de cultivo e qualidade')],'pesca':[('pesca-progresso','Diário e evolução da pesca')],'coleta':[('ecologia','Árvores e recursos renováveis'),('reciclagem','Sucata e reciclagem')],'mina':[('mina-expedicoes','Expedições, perigos e pedidos da Mina')],'evolucao-ferramentas':[('mina-expedicoes','Expedições e renovação da Mina')],'companheiros':[('casinha-companheiros','Etapas e materiais da casinha')],'vila':[('sobreviventes','Sobreviventes e tarefas')],'missoes':[('trilha-missoes','Trilha de progresso e conquistas')],'dinheiro':[('reciclagem','Reciclagem com Ícaro')]}
+related={'vigor':[('alimentos-efeitos','Alimentos, vigor e efeitos')],'cozinha':[('alimentos-efeitos','Efeitos e recuperação dos pratos')],'horta':[('cultivo-avancado','Qualidade, adubo e estufas')],'estufa':[('cultivo-avancado','Regras de cultivo e qualidade')],'pesca':[('pesca-progresso','Diário e evolução da pesca')],'coleta':[('coleta-regional','Coleta por região e estação'),('ecologia','Árvores e recursos renováveis'),('reciclagem','Sucata e reciclagem')],'mina':[('mina-expedicoes','Expedições, perigos e pedidos da Mina')],'evolucao-ferramentas':[('mina-expedicoes','Expedições e renovação da Mina')],'companheiros':[('casinha-companheiros','Etapas e materiais da casinha')],'vila':[('sobreviventes','Sobreviventes e tarefas')],'missoes':[('trilha-missoes','Trilha de progresso e conquistas')],'dinheiro':[('reciclagem','Reciclagem com Ícaro')]}
 for id, entries in {
  'maquinas':[('valor-processamento','Valor do processamento')],
  'servicos-detalhados':[('servicos-condicionais','Serviços e ofertas condicionais'),('ofertas-diarias','Ofertas diárias e estoque'),('presentes-amizade','Planejador de amizade'),('historias-moradores','Histórias pessoais')],
@@ -500,7 +502,7 @@ for id, entries in {
  'sobreviventes':[('progresso-resgates','Recrutamento e progressão')],
  'abrigos':[('interior-animais','Plantas dos abrigos')],
  'estufa':[('interior-estufa','Planta da estufa')],
- 'cenarios':[('atlas-interiores','Atlas de interiores'),('viagens-montaria','Viagens e montaria')],
+ 'cenarios':[('descobertas-vale','Descobertas e passagens especiais'),('coleta-regional','Coleta por região'),('atlas-interiores','Atlas de interiores'),('viagens-montaria','Viagens e montaria')],
  'mina':[('interiores-historicos','Planta do salão')],
  'rotinas-moradores':[('saidas-moradores','Saídas e encontros'),('conversas-memorias','Conversas e memórias')],
  'tempo':[('festivais-concursos','Festivais e concursos')],

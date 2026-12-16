@@ -36,7 +36,9 @@ def render_atlas(D,dest,areas,N,sprite,link,cost,animal_names,resident_tbl):
   for p in a['passages']:
    if key not in (p['a'],p['b']):continue
    other=p['b'] if p['a']==key else p['a']; loc=p['from'] if p['a']==key else p['to']
-   desc=p.get('requirement') or 'Passagem direta documentada.'
+   direction=p['forward'] if p['a']==key else p['back']
+   gate=p.get('forwardGate') if p['a']==key else p.get('backGate')
+   desc=direction+(' · '+D['systems41']['gates'][gate] if gate else ' · Passagem direta documentada.')
    connections.append(itemrow('',regionlink(other),E(desc)))
    point('passagens',areas[other],loc,desc)
   resources=[]; collectible=set()
@@ -54,8 +56,9 @@ def render_atlas(D,dest,areas,N,sprite,link,cost,animal_names,resident_tbl):
     delay=f'{r["minutes"]//1440} dias' if r['minutes']>=1440 else f'{r["minutes"]//60} h no jogo'
     resources.append(itemrow(sprite(next(iter(drops))),E(r['label']),f'{tool} · {r["hits"]} ação(ões) · {cost(drops)} · {delay}'))
   if key=='openFields':
-   for k in ('freshGrass','hardwood'):
-    resources.append(itemrow(sprite(k),link(k),'Coleta na região; consulte a ficha do item.'));collectible.add(k)
+   for k,c in Counter(p['item'] for p in D['systems41']['meadow']).items():
+    patch=next(p for p in D['systems41']['meadow'] if p['item']==k);resources.append(itemrow(sprite(k),link(k),f'{c} pontos · {patch["amount"]} por ponto · {patch["regrow"]} dias'));collectible.add(k)
+   resources.append(itemrow(sprite('hardwood'),link('hardwood'),'Ipês: machadinha de ferro ou melhor; 6 golpes, 7 dias para rebrotar.'));collectible.add('hardwood')
   if resources:categories.add('recursos')
   animals=[]
   for g in D['wild'].get(key,[]):
@@ -85,6 +88,9 @@ def render_atlas(D,dest,areas,N,sprite,link,cost,animal_names,resident_tbl):
   filters=''.join(f'<button data-region-filter="{k}" aria-pressed="false">{v}</button>' for k,v in CAT.items() if any(p[0]==k for p in points))
   maphtml=f'<div class="region-map"><div class="atlas-toolbar region-map-tools"><button data-region-zoom="-50">−</button><button data-region-zoom="50">+</button><button data-region-zoom="0">Ajustar</button></div><div class="region-map-viewport"><div class="region-map-layer"><img class="region-map-image" src="sprites/{art}" width="{round(w*.2)}" height="{round(h*.2)}" alt="Recorte histórico de {E(name)}">{markers}</div></div><div class="atlas-toolbar region-map-filters"><button data-region-filter="todos" aria-pressed="true">Todos</button>{filters}</div><p class="region-map-detail" aria-live="polite">Toque em um marcador para ver os detalhes.</p><small class="region-map-note">Imagem do mapa de 22/11/2026; marcadores aproximados a partir das coordenadas do jogo. Não representa alterações durante a partida.</small></div>'
   body=block('Acesso e conexões','<div class="atlas-records">'+''.join(connections)+'</div>')
+  extras=[e for e in D['systems41']['edges'] if e['from']==key and e['mode']!='walk']
+  if extras:body+=block('Atalhos e transporte','<div class="atlas-records">'+''.join(itemrow('',regionlink(e['to']),E(e['instruction']+' · '+D['systems41']['gates'][e['gate']]+(f' {e["coins"]} C / {e["minutes"]} min.' if e['mode']=='train' else ''))) for e in extras)+'</div>')
+  body+='<div class="guide-related"><a href="#coleta-regional">Coleta por região e estação ›</a><a href="#descobertas-vale">Descobertas e passagens especiais ›</a></div>'
   for heading,rows in [('Recursos e coleta',resources),('Fauna capturável',animals),('Locais de interesse',landmarks),('Perigos registrados',enemies)]:
    if rows:
     intro='<p>Os recursos naturais variam de posição. O limite do campo de geração é '+str(a['dynamic']['limits'][key])+' pontos; os valores abaixo são rendimentos-base.</p>' if heading=='Recursos e coleta' and key in a['dynamic']['limits'] else ''

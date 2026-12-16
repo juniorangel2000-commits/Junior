@@ -49,7 +49,15 @@ const output = process.env.WIKI_SCREENSHOTS;
       assert.equal(await get('#route-result a').count(),3);
       assert((await get('#route-result').innerText()).includes('Campos Abertos'));
       await get('#route-to').selectOption('survivorCamp');await get('#route-plan').click();
-      assert((await get('#route-result').innerText()).includes('centro comunitário'));await noOverflow();
+      assert((await get('#route-result').innerText()).includes('centro comunitário'));assert.equal(await get('#route-result a').count(),0);
+      await get('[data-route-gate="community"]').check();assert.equal(await get('#route-result a').count(),3);
+      await get('#route-from').selectOption('cityForest');await get('#route-to').selectOption('village');await get('#route-plan').click();assert((await get('#route-result').innerText()).includes('Wener'));assert.equal(await get('#route-result a').count(),0);
+      await get('[data-route-gate="wener"]').check();assert.equal(await get('#route-result a').count(),2);
+      await get('#route-from').selectOption('village');await get('#route-to').selectOption('ruins');await get('#route-plan').click();assert.equal(await get('#route-result a').count(),3);
+      await get('[data-route-gate="bridge"]').check();assert.equal(await get('#route-result a').count(),2);assert((await get('#route-result').innerText()).includes('pela ponte'));
+      await get('#route-to').selectOption('coast');await get('#route-plan').click();await get('[data-route-gate="train"]').check();assert.equal(await get('#route-result a').count(),2);assert((await get('#route-result').innerText()).includes('30 C / 30 min'));
+      await get('[data-route-gate="train"]').uncheck();await get('#route-preview').check();assert((await get('#route-result').innerText()).includes('Bloqueado'));await noOverflow();await screenshot('rota-desbloqueios');
+      await get('#route-preview').uncheck();
       const regionCards=get('#poi-grid > .region-card');
       assert.equal(await regionCards.count(),13);
       assert.equal(await get('#poi-grid > *').count(),13);
@@ -158,6 +166,9 @@ const output = process.env.WIKI_SCREENSHOTS;
       await page.goto(root+'#valor-processamento');await get('#process-machine').selectOption('cheesePress');assert.equal(await get('.process-card:visible').count(),2);assert((await get('.process-card:visible').first().textContent()).includes('+40 C'));await noOverflow();await screenshot('processamento');
       await page.goto(root+'#rotas-obras');await get('#project-target').selectOption('vale-estacao');assert.equal(await get('.project-plan:visible .project-path li').count(),4);assert.equal(await get('.project-plan:visible .project-total').textContent(),'320.000 C');await noOverflow();await screenshot('rotas-obras');
       await page.goto(root+'#servicos-condicionais');const dish=await get('#dish-result').textContent();await get('#dish-quality').selectOption('2');assert.notEqual(await get('#dish-result').textContent(),dish);await noOverflow();await screenshot('servicos');
+      await page.goto(root+'#coleta-regional');await get('#resource-region').waitFor({state:'visible'});await get('#resource-region').selectOption('orchard');await get('#resource-season').selectOption('summer');assert.equal(await get('.regional-yield:visible').count(),1);assert((await get('.regional-yield:visible').textContent()).includes('Pera'));await noOverflow();await screenshot('coleta-regional');
+      await get('#resource-region').selectOption('coast');assert.equal(await get('.regional-yield:visible').count(),2);
+      await page.goto(root+'#descobertas-vale');await get('#descobertas-vale').waitFor({state:'visible'});const spoiler=get('#descobertas-vale details').first();assert.equal(await spoiler.evaluate(e=>e.open),false);await spoiler.locator('summary').click();assert.equal(await spoiler.evaluate(e=>e.open),true);assert((await spoiler.textContent()).includes('Pedestal entalhado'));await noOverflow();await screenshot('descobertas');
       await page.goto(root+'#trilha-missoes');await get('#trilha-missoes').waitFor({state:'visible'});
       const tracker=get('#trilha-missoes');const checks=tracker.locator('[data-chapter]');
       assert.equal(await checks.count(),47);
@@ -173,7 +184,7 @@ const output = process.env.WIKI_SCREENSHOTS;
         const failures=[];for(const src of srcs){const im=new Image();im.src=src;try{await im.decode();if(!im.naturalWidth)throw Error('empty')}catch{failures.push(src)}}
         return {forms:forms.length,sprites:srcs.length,failures,sections:document.querySelectorAll('main section').length,cards:document.querySelectorAll('.inventory-card').length};
       });
-      assert.equal(audit.forms,4);assert.equal(audit.sections,102);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
+      assert.equal(audit.forms,4);assert.equal(audit.sections,104);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
       console.log(name,JSON.stringify(audit));await page.close();
     }
   } finally {await browser.close()}

@@ -112,3 +112,7 @@ A matriz explícita `docs/wiki/AUDITORIA-3.9.md` associa todos os módulos de `s
 ## Revisão 4.0 — Economia e desbloqueios
 
 Dados dinâmicos do comércio e pratos para 1.120 dias, estoque de Bento por ciclo, serviços condicionais, comparação de lotes e dependências das 11 obras. Os quatro novos guias preservam a estrutura anterior. A auditoria documental não implica verificação de todos os estados possíveis.
+
+## Revisão 4.1 — Exploração
+
+13 passagens físicas verificadas com dados de mapas e transições; rotas dirigidas e condicionais, incluindo ponte e trem. Coleta fixa em quatro regiões, sazonalidade do pomar, rendimento de ipês, pistas das Ruínas, acesso à cidade, Mina e acampamento. As referências não substituem a simulação de todos os estados e colisões de uma partida.

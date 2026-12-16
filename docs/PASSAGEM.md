@@ -182,3 +182,7 @@ Seis novos guias, correção de informações obsoletas e matriz em `docs/wiki/A
 ## Wiki 4.0 — Economia e desbloqueios
 
 A exportação sistemas40-dados.ts chama diretamente getMerchant, dishOfDay, qualityPrice, stockInfo e projectStatus; o gerador inclui quatro tópicos e vínculos nas categorias existentes. A suíte tests/wiki40.test.ts cruza 1.120 dias e os ciclos de estoque; a publicação valida a economia, os projetos e a interface antes do deploy. Relatório: docs/wiki/AUDITORIA-4.0.md.
+
+## Wiki 4.1 — Passagens e exploração
+
+Dados exportados em sistemas41-dados.ts: 13 passagens físicas, 26 direções a pé, um atalho de ponte em sentido único e seis direções de trem. O atlas usa os pontos dos mapas de autoria e constantes de transição; o planejador distingue os requisitos de entrada. Incluídos dois guias, coleta por região e estação e descobertas do Vale. Testes wiki41.test.ts e casos existentes de mapas, coleta, exploração e desbloqueio fazem parte da publicação.

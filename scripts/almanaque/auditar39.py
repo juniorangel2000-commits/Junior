@@ -24,7 +24,7 @@ if set(assigned)!=files:raise SystemExit(f'Módulos fora da matriz: {sorted(file
 html=(root/'docs/wiki/almanaque.html').read_text()
 ids=set(re.findall(r'<section id="([^"]+)"',html))
 assert len(ids)>=98
-assert {"ofertas-diarias","valor-processamento","rotas-obras","servicos-condicionais"}<=ids
+assert {"ofertas-diarias","valor-processamento","rotas-obras","servicos-condicionais","coleta-regional","descobertas-vale"}<=ids
 out=['# Auditoria de cobertura — Wiki 3.9','', 'Base do jogo: 0.10.0-preview.56. O levantamento classifica cada módulo de src/systems e os domínios complementares por tópicos existentes. Associação não equivale a teste de todos os caminhos; funcionalidades de desenvolvimento, renderização e edição não são tratadas como conteúdo jogável.','',f'- {len(files)} módulos de sistemas classificados; {98} tópicos publicados, 18 categorias e 177 fichas.','- Todos os tópicos da 3.8 preservados; seis novos guias.','- Verificação automática do inventário de módulos, âncoras, sprites, links e funções de navegação.','', '## Domínios dos sistemas','']
 for name,topics,stems in groups:
  for key in topics.split(', '):
