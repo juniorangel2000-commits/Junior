@@ -362,6 +362,18 @@ proj_tbl+='<p>Personalize o piso (madeira clara, madeira escura ou pedra recuper
 building_tbl+='<h3>Plantas dos interiores dos animais</h3>'+table(['Construção','Dimensões','Piso','Instalações'],[['Galinheiro','10 × 8','Palha','Cocho, bebedouro, 6 ninhos'],['Aprisco','12 × 9','Palha','Cocho, bebedouro, área de tosquia'],['Chiqueiro','10 × 8','Palha','Cocho, bebedouro, 4 pontos de esterco'],['Curral','14 × 10','Tábuas','4 baias, cocho, bebedouro']])
 building_tbl+='<p>Os interiores usam blocos de 32 pixels. A saída fica no centro da parede sul; divisórias e equipamentos sólidos bloqueiam a passagem.</p>'
 
+# Atlas regional navigation and resource planning from the existing exported catalogs.
+for i,key in enumerate(layout):
+  neighbors=[b if a==key else a for a,b in connections if key in (a,b)]
+  routes=' · '.join(f'<a href="#regiao-{k}">{E(areas.get(k,k))}</a>' for k in neighbors)
+  resources=list(dict.fromkeys(f['item'] for f in D['forage'] if f['area']==key))
+  x,y=layout[key]
+  w,h=(1536,1024) if key=='highland' else (3072,2304)
+  extra=f'<h3>Passagens para outras regiões</h3><p>{routes or "Sem passagem catalogada."}</p><h3>Ficha geográfica</h3><p>Origem no atlas: ({x}, {y}) px. Extensão: {w} × {h} px. Recursos distintos catalogados: {len(resources)}.</p>'
+  if resources:extra+='<h3>Lista de coleta</h3><p>Marque os recursos que pretende procurar nesta visita. As marcações são temporárias.</p>'+''.join(f'<label style="display:block;padding:5px"><input type="checkbox"> {sprite(k)} {link(k)}</label>' for k in resources)
+  region_sections[i]=region_sections[i].replace('</section>',extra+'</section>')
+atlas_index_html+='<h3>Conexões do vale</h3><p>Planeje deslocamentos pelas regiões vizinhas. As conexões são esquemáticas, não indicam distância percorrida nem garantem acesso antes dos desbloqueios.</p>'+table(['Região','Passagens catalogadas'],[[f'<a href="#regiao-{k}">{E(areas.get(k,k))}</a>',' · '.join(f'<a href="#regiao-{n}">{E(areas.get(n,n))}</a>' for n in [b if a==k else a for a,b in connections if k in (a,b)])] for k in layout])
+
 tpl=open(sys.argv[2]).read().replace('{{FISHDETAIL}}',fish_details).replace('{{FISHPAGES}}',''.join(fish_sections)).replace('{{BESTIARY}}',bestiary).replace('{{BOSSPAGES}}',''.join(boss_sections)).replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
