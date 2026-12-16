@@ -10,6 +10,8 @@ on:
       - '.github/workflows/almanaque.yml'
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency:
   group: almanaque-main
   cancel-in-progress: false
@@ -17,6 +19,9 @@ jobs:
   generate:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,3 +54,12 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "docs: regenerar almanaque a partir do jogo"
           git push origin HEAD:main
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
