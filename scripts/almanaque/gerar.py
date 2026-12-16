@@ -303,6 +303,21 @@ for rec in mr:
   machine_data.append([[[N(k),v] for k,v in ins.items()],N(rec['output']),rec['quantity'],rec['minutes']])
 machinecalc=calculator('Planejador de processamento',[mnames[r['machine']]+' — '+N(r['output']) for r in mr],[('batches','Lotes',10),('machines','Máquinas disponíveis',1)],'const [ins,out,q,t]='+json.dumps(machine_data,ensure_ascii=False)+'[Number(f.choice.value)];const b=n("batches"),m=Math.max(1,n("machines"));f.querySelector("output").textContent="Ingredientes: "+ins.map(([k,v])=>k+": "+v*b).join(", ")+" | Produção: "+q*b+" "+out+" | Tempo ideal: "+Math.ceil(b/m)*t+" min";','Lotes iguais, máquinas disponíveis em paralelo, recarga imediata; não inclui espera ou construção.')
 animalcalc=calculator('Planejador de alimentação e produção',['Galinha','Pato','Vaca','Cabra','Ovelha','Porco'],[('animals','Animais',4),('days','Manhãs alimentadas',7)],'const i=Number(f.choice.value),a=n("animals"),d=n("days"),p=[1,2,1,1,3,1][i];f.querySelector("output").textContent="Alimento: "+a*d+" porções | Produção estimada: "+a*Math.floor(d/p)+" "+["ovos","ovos de pato","leites","leites de cabra","lãs","estercos"][i];','Estimativa a partir de ciclo zerado, com coleta regular, espaço livre, cochos reabastecidos e ferramentas disponíveis. Não inclui penas ou qualidade.')
+
+# Calendar: 28 days per season, as defined in src/systems/calendar.ts.
+calendar_data=[]
+for si,season in enumerate(SEAS):
+  days=[]
+  for day in range(1,29):
+    events=[f['name']+' · '+hhmm(f['start'])+'–'+hhmm(f['end']) for f in fest if f['seasonIndex']==si and f['dayOfSeason']==day]
+    rests=[npcFull.get(k,k) for k,v in D['restWeekday'].items() if v is not None and day%7==v]
+    crops=[c['name'] for c in D['crops'] if season in c['seasons'] and day+c['days']<=28]
+    harvest=[c['name']+' (plantar dia '+str(day-c['days'])+')' for c in D['crops'] if season in c['seasons'] and day-c['days']>=1]
+    days.append([events,rests,crops,harvest])
+  calendar_data.append(days)
+calendar_script="""const f=this;const data=DATA;const day=Number(f.elements.day.value);const row=data[Number(f.elements.season.value)][day-1];const labels=['Festivais','Folgas previstas','Plantios com tempo até o fim da estação','Colheitas previstas de primeiro ciclo'];const out=f.querySelector('output');out.replaceChildren();row.forEach((items,i)=>{const p=document.createElement('p');const b=document.createElement('strong');b.textContent=labels[i]+': ';p.append(b,document.createTextNode(items.join(', ')||'Nenhum registrado'));out.append(p);});""".replace('DATA',json.dumps(calendar_data,ensure_ascii=False))
+calendar_html='<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>Calendário interativo do vale</h3><p>Quatro estações de 28 dias; 112 dias por ano.</p><form oninput="'+E(calendar_script,quote=True)+'"><label>Estação <select name="season">'+''.join(f'<option value="{i}">{E(n)}</option>' for i,n in enumerate(SEAS.values()))+'</select></label> <label>Dia <select name="day">'+''.join(f'<option>{d}</option>' for d in range(1,29))+'</select></label> <button type="button" onclick="this.form.dispatchEvent(new Event(&quot;input&quot;))">Consultar</button><output style="display:block" aria-live="polite">Selecione a estação e o dia.</output></form><small>Previsão agrícola conservadora: plantio + dias de crescimento, com rega diária, sem bônus ou rebrota. Folgas são previstas; clima, missões e deslocamento podem alterar a rotina.</small></article>'
+tpl=tpl.replace(fest_tbl,calendar_html+fest_tbl,1)
 # Insert before the existing topic tables, retaining the page navigation.
 for marker,calc in [(crops_tbl,cropcalc),(mach_tbl,machinecalc),(farm_tbl,animalcalc)]:
   tpl=tpl.replace(marker,calc+marker,1)
