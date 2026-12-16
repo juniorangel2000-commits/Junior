@@ -2,7 +2,11 @@ import type {SaveData} from '../types';
 import type {LanBridge,LanEvent,LanPlayer,LanSession} from './contract';
 import {validateSave} from '../systems/save';
 const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
-export const worldValue=(save:SaveData,key:keyof SaveData):unknown=>{const value=structuredClone(save[key]);if(key==='openFields'&&value&&typeof value==='object')delete (value as {animals?:unknown}).animals;return value;};
+function sharedValue(save:SaveData,key:keyof SaveData):unknown{
+ if(key!=='openFields'||!save.openFields)return save[key];
+ const {animals:_,...shared}=save.openFields;return shared;
+}
+export const worldValue=(save:SaveData,key:keyof SaveData):unknown=>structuredClone(sharedValue(save,key));
 /** A confirmação do anfitrião é a fonte da mochila, dinheiro e mudanças compartilhadas. */
 export class LanClient {
  players:LanPlayer[]=[];
@@ -11,6 +15,8 @@ export class LanClient {
  private world:Partial<SaveData>={};
  private live:Partial<SaveData>={};
  private rejected=false;
+ private comparedPending?:SaveData;
+ private changedKeys: (keyof SaveData)[]=[];
  online=true;
  constructor(readonly session:LanSession,private bridge:LanBridge,private message:(text:string)=>void){this.accepted=structuredClone(session.save);this.readWorld(session.save);this.live=structuredClone(this.world);}
  private readWorld(save:SaveData):void{this.world=Object.fromEntries(this.session.sharedKeys.filter(k=>save[k]!==undefined).map(k=>[k,worldValue(save,k)]));}
@@ -35,14 +41,14 @@ export class LanClient {
  }
  commit(save:SaveData):boolean{
   if(!this.online||this.rejected)return false;
-  const changes=this.session.sharedKeys.filter(key=>key!=='day'&&key!=='time').filter(key=>!equal(this.world[key],worldValue(save,key))).map(key=>({key,before:structuredClone(this.world[key]),after:worldValue(save,key)}));
+  const changes=this.session.sharedKeys.filter(key=>key!=='day'&&key!=='time').filter(key=>!equal(this.world[key],sharedValue(save,key))).map(key=>({key,before:structuredClone(this.world[key]),after:worldValue(save,key)}));
   const reply=this.bridge.commit({save,changes});
   if(!reply.ok){
    if(reply.save&&validateSave(reply.save)){this.accepted=structuredClone(reply.save);this.live=Object.fromEntries(this.session.sharedKeys.filter(k=>reply.save![k]!==undefined).map(k=>[k,worldValue(reply.save!,k)]));this.rejected=true;this.pending=structuredClone(reply.save);}
    this.message(reply.message||'Não foi possível confirmar a ação no anfitrião.');return false;
   }
   if(!reply.save||!validateSave(reply.save)){this.online=false;this.message('A atualização da partida não pôde ser lida. Reconecte para continuar.');return false;}
-  const unseen=this.session.sharedKeys.some(key=>key!=='day'&&key!=='time'&&!equal(worldValue(save,key),worldValue(reply.save!,key)));
+  const unseen=this.session.sharedKeys.some(key=>key!=='day'&&key!=='time'&&!equal(sharedValue(save,key),sharedValue(reply.save!,key)));
   this.accepted=structuredClone(reply.save);this.readWorld(unseen?save:reply.save);this.live=Object.fromEntries(this.session.sharedKeys.filter(k=>reply.save![k]!==undefined).map(k=>[k,worldValue(reply.save!,k)]));this.session.revision=reply.revision??this.session.revision;
   if(unseen||this.pending)this.pending=structuredClone(reply.save);
   // Sistemas que confirmam rascunhos passam a usar o estado efetivamente gravado.
@@ -50,6 +56,13 @@ export class LanClient {
   Object.assign(save,structuredClone(reply.save));return true;
  }
  get needsRollback(){return this.rejected;}
+ pendingWorldKeys(): readonly (keyof SaveData)[]{
+  if(this.comparedPending!==this.pending){
+   this.comparedPending=this.pending;
+   this.changedKeys=this.session.sharedKeys.filter(key=>key!=='day'&&key!=='time'&&!equal(this.world[key],this.live[key]));
+  }
+  return this.changedKeys;
+ }
  appliedWorld(save:SaveData):void{this.pending=undefined;this.readWorld(save);this.live=structuredClone(this.world);}
  clock(){return{day:this.live.day??this.accepted.day,time:this.live.time??this.accepted.time};}
  reloaded(save:SaveData):void{this.pending=undefined;this.accepted=structuredClone(save);this.readWorld(save);this.live=structuredClone(this.world);this.rejected=false;}

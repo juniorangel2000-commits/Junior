@@ -65,7 +65,12 @@ class LanState{
  }
  identify(code){if(!safeToken(code,this.code))throw Error('Código de entrada incorreto.');return this.id;}
  authenticate(token){return [...this.players.values()].find(p=>p.token&&safeToken(token,p.token));}
- snapshot(player){this.tick();const save={...clone(player.personal),...clone(this.world)};if(player.personal.openFields?.animals&&save.openFields)save.openFields.animals=clone(player.personal.openFields.animals);return save;}
+ combinedSave(player){
+  const save={...player.personal,...this.world};
+  if(player.personal.openFields?.animals&&save.openFields)save.openFields={...save.openFields,animals:player.personal.openFields.animals};
+  return save;
+ }
+ snapshot(player){this.tick();return clone(this.combinedSave(player));}
  welcome(player){return{worldId:this.id,playerId:player.id,resumeKey:player.resumeKey,token:player.token,role:player.role,revision:this.revision,sharedKeys:SHARED_KEYS,save:this.snapshot(player)};}
  join({code,save,resumeKey}){
   if(!safeToken(code,this.code))throw Error('Código de entrada incorreto.');
@@ -93,9 +98,9 @@ class LanState{
    if(!isDeepStrictEqual(change.after,worldValue(save,change.key)))return reject('Alteração não corresponde à partida enviada.');
   }
   const previousWorld=this.world,previousPersonal=player.personal,previousRevision=this.revision;
-  this.world=clone(this.world);for(const change of changes){const value=merged.has(change.key)?merged.get(change.key):change.after;if(value===undefined)delete this.world[change.key];else this.world[change.key]=clone(value);}
+  this.world={...this.world};for(const change of changes){const value=merged.has(change.key)?merged.get(change.key):change.after;if(value===undefined)delete this.world[change.key];else this.world[change.key]=clone(value);}
   player.personal=subset(save,false);
-  if(!validData(this.snapshot(player))){this.world=previousWorld;player.personal=previousPersonal;return reject('A partida resultante não pôde ser validada.');}
+  if(!validData(this.combinedSave(player))){this.world=previousWorld;player.personal=previousPersonal;return reject('A partida resultante não pôde ser validada.');}
   if(changes.length)this.revision++;
   try{this.flush();}catch{this.world=previousWorld;player.personal=previousPersonal;this.revision=previousRevision;return reject('Não foi possível gravar no computador anfitrião. Nada foi alterado.');}
   player.sequence=sequence;player.lastReply={ok:true,revision:this.revision,save:this.snapshot(player)};
@@ -105,7 +110,8 @@ class LanState{
   if(!pose||typeof pose.area!=='string'||pose.area.length>100||!['x','y'].every(k=>Number.isFinite(pose[k])&&Math.abs(pose[k])<1e6)||!Number.isSafeInteger(pose.frame)||pose.frame<0||pose.frame>1000||typeof pose.running!=='boolean')return false;
   player.pose={area:pose.area,x:pose.x,y:pose.y,frame:pose.frame,running:pose.running,profile:clone(player.personal.profile),id:player.id};return true;
  }
- publicState(){this.tick();return{revision:this.revision,world:clone(this.world),clock:{day:this.world.day,time:this.world.time},players:[...this.players.values()].filter(p=>p.connected).map(p=>({id:p.id,name:p.personal.profile.name,role:p.role,pose:clone(p.pose)}))};}
+ publicPresence(){this.tick();return{clock:{day:this.world.day,time:this.world.time},players:[...this.players.values()].filter(p=>p.connected).map(p=>({id:p.id,name:p.personal.profile.name,role:p.role,pose:clone(p.pose)}))};}
+ publicState(){const presence=this.publicPresence();return{revision:this.revision,world:clone(this.world),...presence};}
  export(){return{version:1,id:this.id,revision:this.revision,world:clone(this.world),players:[...this.players.values()].map(p=>({id:p.id,role:p.role,resumeKey:p.resumeKey,personal:clone(p.personal)}))};}
  flush(){this.persist(this.export());}
 }

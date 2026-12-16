@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type {SaveData,CharacterProfile} from '../types';
+import type {SaveData} from '../types';
 import type {GameUI} from '../ui';
 import type {LanBridge,LanSession,LanPose} from './contract';
 import {LanClient} from './client';
@@ -10,11 +10,13 @@ import {CHARACTER_WIDTH,CHARACTER_HEIGHT} from '../character-sprites';
 import {saveGame,validateSave} from '../systems/save';
 import {createSavedGame,activateSavedGame,listSavedGames} from '../systems/save-library';
 import {activeSaveKey} from '../systems/save-slot-keys';
+import {AvatarMotion,POSE_INTERVAL_MS} from './avatar-motion';
+import {applyRoutineWorld,type RoutineWorldScene} from './routine-world';
 
-interface LiveScene extends Phaser.Scene {
+interface LiveScene extends Phaser.Scene,RoutineWorldScene {
  farming?:Farming;state?:SaveData;player?:{x:number;y:number;isRunning:boolean;sprite:Phaser.GameObjects.Sprite};
  snapshotState?:()=>SaveData;getFishingState?:()=>SaveData;loadState?:(save:SaveData)=>void;
- paused?:boolean;running?:boolean;leaving?:boolean;fishing?:boolean;changingRoom?:boolean;
+ paused?:boolean;running?:boolean;leaving?:boolean;fishing?:boolean;changingRoom?:boolean;homeTransitionActive?:boolean;
  inHome?:boolean;inShop?:boolean;inCommunity?:boolean;inBlacksmith?:boolean;merchantRoom?:string;
  siteId?:string;toolBusy?:boolean;craftJob?:unknown;gather?:{active:boolean};swing?:{active:boolean};
  updateHUD?:()=>void;mainMenu?:()=>void;persist?:()=>boolean;setPaused?:(value:boolean)=>void;
@@ -22,12 +24,12 @@ interface LiveScene extends Phaser.Scene {
 const locationKeys:readonly (keyof SaveData)[]=['player','activeArea','homePosition','forestPosition','villagePosition','fishingLakePosition','cityForestPosition','highlandPosition','openFieldsPosition','swampPosition','ruinsPosition','railwayPosition','coastPosition','orchardPosition','survivorCampPosition','ruinsCellarPosition','railwayHallPosition','blacksmithInterior','merchantInterior','communityInterior','mineInterior','miningInterior','underground','dungeonRun','equippedTool','quickbar'];
 const privateActivity=(scene:LiveScene)=>['Dungeons','Mina','Mineracao'].includes(scene.sys.settings.key);
 const space=(scene:LiveScene,playerId:string)=>privateActivity(scene)?`${scene.sys.settings.key}:private:${playerId}`:`${scene.sys.settings.key}:${scene.merchantRoom??(scene.inCommunity?'community':scene.inBlacksmith?'smith':scene.inHome?'inside':scene.siteId??'outside')}`;
-interface Remote {scene:LiveScene;sprite:Phaser.GameObjects.Sprite;label:Phaser.GameObjects.Text;profile:CharacterProfile}
+interface Remote {scene:LiveScene;sprite:Phaser.GameObjects.Sprite;label:Phaser.GameObjects.Text;motion:AvatarMotion}
 export class LanRuntime {
  readonly client:LanClient;
  private unsubscribe:()=>void;
  private remotes=new Map<string,Remote>();
- private lastPose=0;private lastRefresh=0;private restoring=false;private opening=true;private stopped=false;
+ private lastPose=0;private sentPose?:LanPose;private lastRefresh=0;private restoring=false;private opening=true;private stopped=false;
  constructor(private game:Phaser.Game,private ui:GameUI,private bridge:LanBridge,session:LanSession,private ended:()=>void){
   this.client=new LanClient(session,bridge,message=>ui.toast(message));
   this.unsubscribe=bridge.subscribe(event=>{this.client.receive(event);if(event.kind==='closed'){const scene=this.active();if(scene){scene.paused=true;scene.input.keyboard?.resetKeys();}this.status.textContent='Conexão encerrada · voltar ao menu';}});
@@ -79,12 +81,31 @@ export class LanRuntime {
   if(!this.client.online){scene.paused=true;scene.input.keyboard?.resetKeys();return;}
   const now=performance.now(),clock=this.client.clock();
   scene.state.day=clock.day;scene.state.time=clock.time;
-  if(now-this.lastPose>100){
-   this.lastPose=now;
-   const pose:LanPose={area:space(scene,this.client.session.playerId),x:scene.player.x,y:scene.player.y,frame:Number(scene.player.sprite.frame.name)||0,running:scene.player.isRunning,day:scene.state.day,time:scene.state.time};this.bridge.pose(pose);
+  const area=space(scene,this.client.session.playerId);
+  if(area!==this.sentPose?.area||now-this.lastPose>=POSE_INTERVAL_MS){
+   const pose:LanPose={area,x:scene.player.x,y:scene.player.y,frame:Number(scene.player.sprite.frame.name)||0,running:scene.player.isRunning};
+   const sent=this.sentPose;
+   if(!sent||pose.area!==sent.area||pose.x!==sent.x||pose.y!==sent.y||pose.frame!==sent.frame||pose.running!==sent.running||now-this.lastPose>=500){
+    this.lastPose=now;this.sentPose=pose;this.bridge.pose(pose);
+   }
   }
-  this.drawRemotes(scene);
-  if(!this.client.pending||this.restoring||now-this.lastRefresh<1500||scene.paused||scene.leaving||scene.fishing||scene.changingRoom||scene.toolBusy||scene.gather?.active||scene.swing?.active||scene.craftJob||this.ui.isModalOpen())return;
+  this.drawRemotes(scene,area,now);
+  if(!this.client.pending||this.restoring||scene.paused||scene.leaving||scene.fishing||scene.changingRoom||scene.homeTransitionActive||scene.toolBusy||scene.gather?.active||scene.swing?.active||scene.craftJob||this.ui.isModalOpen())return;
+  if(!this.client.needsRollback&&!privateActivity(scene)){
+   try {
+    const pending=this.client.pending,changed=this.client.pendingWorldKeys();
+    if(applyRoutineWorld(scene,pending,changed)){
+     this.client.appliedWorld(pending);
+     if(changed.length)scene.updateHUD?.();
+     return;
+    }
+   } catch(error) {
+    this.client.online=false;
+    this.ui.toast(error instanceof Error?error.message:'Reconecte à partida para continuar.');
+    return;
+   }
+  }
+  if(now-this.lastRefresh<1500)return;
   // Uma colheita na fazenda não reinicia a expedição individual do amigo.
   // Nestes cenários a horta só existe no estado de fundo, sem objetos para redesenhar.
   if(privateActivity(scene)&&!this.client.needsRollback){
@@ -104,19 +125,22 @@ export class LanRuntime {
   }catch(error){this.client.online=false;this.ui.toast(error instanceof Error?error.message:'Reconecte à partida para continuar.');}
   finally{this.restoring=false;}
  }
- private drawRemotes(scene:LiveScene):void{
+ private drawRemotes(scene:LiveScene,area:string,now:number):void{
   const visible=new Set<string>();
   for(const player of this.client.players){
-   if(player.id===this.client.session.playerId||!player.pose?.profile||player.pose.area!==space(scene,this.client.session.playerId))continue;
+   if(player.id===this.client.session.playerId||!player.pose?.profile||player.pose.area!==area)continue;
    const pose=player.pose;visible.add(player.id);let remote=this.remotes.get(player.id);
-   if(remote?.scene!==scene){remote?.sprite.destroy();remote?.label.destroy();remote=undefined;}
+   if(remote?.scene!==scene||!remote.sprite.scene){remote?.sprite.destroy();remote?.label.destroy();remote=undefined;}
    const textureKey=`lan-player-${player.id}-${pose.running?'run':'walk'}`;
    const texture=scene.textures.exists(textureKey)?textureKey:createCharacterFrames(scene,pose.profile!,textureKey,pose.running?'run':'walk');
-   if(!remote){remote={scene,profile:pose.profile!,sprite:scene.add.sprite(pose.x,pose.y,texture).setData('lan-player',player.id).setOrigin(.5,1).setDisplaySize(CHARACTER_WIDTH,CHARACTER_HEIGHT),label:scene.add.text(pose.x,pose.y-CHARACTER_HEIGHT-6,player.name,{fontFamily:'Georgia',fontSize:'12px',color:'#fff4d4',backgroundColor:'#2b3a2cbb',padding:{x:5,y:2}}).setOrigin(.5,1)};this.remotes.set(player.id,remote);}
-   if(remote.sprite.texture.key!==texture)remote.sprite.setTexture(texture);
-   remote.sprite.setFrame(scene.textures.get(texture).has(String(pose.frame))?pose.frame:0).setPosition(pose.x,pose.y);
-   if(remote.sprite.depth!==pose.y)remote.sprite.setDepth(pose.y);
-   remote.label.setPosition(pose.x,pose.y-CHARACTER_HEIGHT-6);if(remote.label.depth!==pose.y+1)remote.label.setDepth(pose.y+1);
+   const frame=scene.textures.get(texture).has(String(pose.frame))?pose.frame:0;
+   if(!remote){remote={scene,motion:new AvatarMotion(pose,now),sprite:scene.add.sprite(pose.x,pose.y,texture,frame).setData('lan-player',player.id).setOrigin(.5,1).setDisplaySize(CHARACTER_WIDTH,CHARACTER_HEIGHT),label:scene.add.text(pose.x,pose.y-CHARACTER_HEIGHT-6,player.name,{fontFamily:'Georgia',fontSize:'12px',color:'#fff4d4',backgroundColor:'#2b3a2cbb',padding:{x:5,y:2}}).setOrigin(.5,1)};this.remotes.set(player.id,remote);}
+   if(remote.sprite.texture.key!==texture)remote.sprite.setTexture(texture,frame);
+   else if(String(remote.sprite.frame.name)!==String(frame))remote.sprite.setFrame(frame);
+   remote.motion.receive(pose,now);
+   const {x,y}=remote.motion.position(now);
+   if(remote.sprite.x!==x||remote.sprite.y!==y){remote.sprite.setPosition(x,y);remote.label.setPosition(x,y-CHARACTER_HEIGHT-6);}
+   if(remote.sprite.depth!==y){remote.sprite.setDepth(y);remote.label.setDepth(y+1);}
   }
   for(const[id,remote]of this.remotes)if(!visible.has(id)){remote.sprite.destroy();remote.label.destroy();this.remotes.delete(id);}
  }

@@ -5,9 +5,15 @@ function readJson(request){return new Promise((resolve,reject)=>{let size=0,body
 async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,onEvent=()=>{}}={}){
  const state=new LanState(save,{persist,restored}),streams=new Map();let closed=false;
  const broadcast=kind=>{
-  const current=state.publicState(),event=kind==='world'?{kind,...current}:{kind,players:current.players,clock:current.clock};
+  const event={kind,...(kind==='world'?state.publicState():state.publicPresence())};
   onEvent(event);const line=`data: ${JSON.stringify(event)}\n\n`;
   for(const response of streams.values()){if(response.writableLength>MAX_BYTES){response.destroy();continue;}response.write(line);}
+ };
+ const commit=(player,request,reply)=>{
+  const revision=state.revision,result=state.commit(player,request);
+  reply?.(200,result);
+  if(result.ok&&state.revision!==revision)broadcast('world');
+  return result;
  };
  const server=http.createServer(async(request,response)=>{
   const reply=(status,value)=>{if(!response.destroyed&&!response.headersSent){response.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});response.end(JSON.stringify(value));}};
@@ -25,7 +31,7 @@ async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,
     response.on('close',()=>{if(streams.get(player.id)===response){streams.delete(player.id);player.connected=false;player.pose=undefined;if(!closed)broadcast('presence');}});return;
    }
    if(request.method==='POST'&&request.url==='/commit'){
-    const result=state.commit(player,await readJson(request));reply(200,result);if(result.ok)broadcast('world');return;
+    commit(player,await readJson(request),reply);return;
    }
    if(request.method==='POST'&&request.url==='/pose'){
     const ok=state.setPose(player,await readJson(request));reply(ok?200:400,{ok});if(ok)broadcast('presence');return;
@@ -38,10 +44,10 @@ async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,
  });
  server.requestTimeout=10000;server.headersTimeout=10000;
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,()=>{server.off('error',reject);resolve();});});
- const heartbeat=setInterval(()=>{state.tick();broadcast('presence');},1000);heartbeat.unref();
+ const heartbeat=setInterval(()=>broadcast('presence'),1000);heartbeat.unref();
  const checkpoint=setInterval(()=>{try{state.tick();state.flush();}catch(error){onEvent({kind:'warning',message:'Não foi possível salvar o relógio da sala: '+error.message});}},15000);checkpoint.unref();
  return{state,port:server.address().port,
-  commit:request=>{const result=state.commit(state.host,request);if(result.ok)broadcast('world');return result;},
+  commit:request=>commit(state.host,request),
   pose:pose=>{if(state.setPose(state.host,pose))broadcast('presence');},
   close:async()=>{closed=true;clearInterval(heartbeat);clearInterval(checkpoint);try{state.tick();state.flush();}catch(error){onEvent({kind:'warning',message:'Não foi possível salvar o relógio da sala: '+error.message});}onEvent({kind:'closed',message:'A partida em rede foi encerrada.'});for(const response of streams.values())response.end(`data: ${JSON.stringify({kind:'closed',message:'O anfitrião encerrou a partida.'})}\n\n`);streams.clear();await new Promise(resolve=>server.close(resolve));server.closeAllConnections();},
  };

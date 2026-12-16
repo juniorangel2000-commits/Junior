@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{cre
 const {createLanServer,lanAddress,post,subscribe}=require('./lan-server.cjs');
 function atomicJson(file,data){fs.mkdirSync(path.dirname(file),{recursive:true});const next=file+'.tmp';fs.writeFileSync(next,JSON.stringify(data));fs.renameSync(next,file);}
 function createLanService({directory,emit=()=>{},port=28765}){
- let host,connection,unsubscribe,online=false,sequence=0;
+ let host,connection,unsubscribe,sendGuestPose,online=false,sequence=0;
  const resumeFile=path.join(directory,'guest-keys.json');
  const read=file=>{try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch(error){if(error.code==='ENOENT')return undefined;throw Error('Não foi possível ler a partida em rede. A cópia existente foi preservada.');}};
  const view=()=>{if(!connection)return undefined;const {token,resumeKey,...safe}=connection;return {...safe,online};};
@@ -13,7 +13,7 @@ function createLanService({directory,emit=()=>{},port=28765}){
   emit(event);
  };
  async function leave(){
-  online=false;unsubscribe?.();unsubscribe=undefined;
+  online=false;unsubscribe?.();unsubscribe=undefined;sendGuestPose=undefined;
   const previous=connection;connection=undefined;
   if(host){const previousHost=host;host=undefined;await previousHost.close();}
   else if(previous)await post(previous.origin,'/leave',{},previous.token).catch(()=>{});
@@ -31,6 +31,19 @@ function createLanService({directory,emit=()=>{},port=28765}){
   const welcome=await post(origin,'/join',{code,save,resumeKey:keys[invitation.worldId]??keys[origin]});
   keys[invitation.worldId]=welcome.resumeKey;atomicJson(resumeFile,keys);
   connection={...welcome,origin};sequence=0;online=true;
+  const joined=connection;
+  let queuedPose,sendingPose=false;
+  sendGuestPose=async data=>{
+   queuedPose=data;
+   if(sendingPose)return;
+   sendingPose=true;
+   try{
+    while(queuedPose&&online&&connection===joined){
+     const latest=queuedPose;queuedPose=undefined;
+     await post(origin,'/pose',latest,joined.token).catch(()=>{});
+    }
+   }finally{sendingPose=false;}
+  };
   unsubscribe=subscribe(origin,connection.token,received,error=>{if(online){online=false;emit({kind:'closed',message:error.message});}});
   return view();
  }
@@ -42,7 +55,7 @@ function createLanService({directory,emit=()=>{},port=28765}){
    return result;
   }catch(error){online=false;emit({kind:'closed',message:error.message});return{ok:false,message:error.message};}
  }
- async function pose(data){if(!connection||!online)return;if(host)host.pose(data);else await post(connection.origin,'/pose',data,connection.token).catch(()=>{});}
+ function pose(data){if(!connection||!online)return;if(host)host.pose(data);else void sendGuestPose?.(data);}
  return{start,join,commit,pose,leave,status:view};
 }
 function installLanIpc(ipcMain,getWindow,service){

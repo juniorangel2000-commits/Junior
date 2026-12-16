@@ -17,7 +17,7 @@ async function launch(name){
    const {createNewSave}=await import('/src/systems/save.ts'),{createCharacterProfile}=await import('/src/data/characters.ts'),{createSavedGame}=await import('/src/systems/save-library.ts');
    const {setVisualSettings}=await import('/src/visual-settings.ts');setVisualSettings({daylight:false,dynamicLighting:false});
    const save=createNewSave(createCharacterProfile('Casa LAN'));save.villageEconomy.coins=321;save.inventory.wood=5;
-   save.crops=[{x:25,y:21,crop:'turnip',growth:1,days:4,day:1,watered:true}];
+   save.crops=[{x:25,y:21,crop:'turnip',growth:1,days:4,day:1,watered:true},{x:26,y:21,crop:'turnip',growth:1,days:4,day:1,watered:true}];
    if(!createSavedGame(save,'Origem solo QA').ok)throw Error('Não foi possível criar o save de teste');
   });
   await host.page.locator('#play-lan').click();await host.page.locator('#lan-name').fill('Casa LAN');await host.page.locator('#lan-host').click();
@@ -42,11 +42,17 @@ async function launch(name){
   const moved=await guest.page.evaluate(()=>v.player.x);
   await host.page.waitForFunction(x=>v.children.list.some(o=>o.getData?.('lan-player')&&Math.abs(o.x-x)<3),moved);
   check('Movimento do convidado chega ao anfitrião',true);
+  await host.page.evaluate(()=>{window.beforeHarvest=v.player;});
   await guest.page.evaluate(()=>{v.ui.closeModal();v.setPaused(false);v.player.x=816;v.player.y=720;v.player.facing={x:0,y:-1};v.player.update(0,v.movementBlocked,v.movementBlockedPoint,false,v.swimmingPoint);v.selectTool('hand');v.interact({x:25,y:21});});
-  await guest.page.waitForFunction(()=>v.farming.crops.length===0);
+  await guest.page.waitForFunction(()=>v.farming.crops.length===1);
   await host.page.bringToFront();await host.page.evaluate(()=>{v.ui.closeModal();v.setPaused(false);game.loop.wake();});
+  await host.page.waitForFunction(()=>v.farming.crops.length===1);
+  check('Colheita do convidado atualiza o anfitrião sem recriar seu jogador',await host.page.evaluate(()=>v.player===window.beforeHarvest));
+  await guest.page.evaluate(()=>{window.beforeHarvest=v.player;});
+  await host.page.evaluate(()=>{v.player.x=848;v.player.y=720;v.player.facing={x:0,y:-1};v.player.update(0,v.movementBlocked,v.movementBlockedPoint,false,v.swimmingPoint);v.selectTool('hand');v.interact({x:26,y:21});});
   await host.page.waitForFunction(()=>v.farming.crops.length===0);
-  check('Colheita feita pelo convidado atualiza a horta do anfitrião',true);
+  await guest.page.waitForFunction(()=>v.farming.crops.length===0);
+  check('Colheita do anfitrião atualiza o convidado sem recriar seu jogador',await guest.page.evaluate(()=>v.player===window.beforeHarvest));
   // Os commits atravessam a mesma ponte síncrona usada por todas as ações do jogo.
   const own=await host.page.evaluate(()=>window.afterRainLan.commit({save:{version:4},changes:[]})).catch(()=>null);
   // O pedido inválido acima deve ser rejeitado sem alterar a sessão.

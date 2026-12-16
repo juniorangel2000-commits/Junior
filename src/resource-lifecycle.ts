@@ -10,12 +10,12 @@ import type {SaveData,ResourceNode} from './types';
 import {newResourceField,replenishResources,harvestSpawn,clockMinutes,RESOURCE_LIMITS,resourceRespawnMinutes,upgradeResourceTiming,upgradeResourceEcology,type ResourceArea,type SpawnKind,type ResourceField} from './systems/resource-spawns';
 interface ResourceWorld {editorObjects?:{id:string;x:number;y:number;kind:string;depleted?:boolean}[];removeResource?(id:string):void;isWater?(x:number,y:number):boolean;resources:ResourceNode[];setNaturalResources(nodes:readonly ResourceNode[],preserve?:readonly string[]):void}
 export class ResourceLifecycle {
- readonly field:ResourceField;
+ get field():ResourceField{return this.save.resourceFields![this.area];}
  private lastCheck=-Infinity;
  private lastGrowthDay=-1;
  private readonly treeCover=new TreeAvoidanceField();
- constructor(private readonly save:SaveData,private readonly area:ResourceArea,private readonly world:ResourceWorld,private readonly canPlace:(x:number,y:number)=>boolean){
-  save.resourceFields??={property:newResourceField(Math.floor(Math.random()*0x100000000)),forest:newResourceField(Math.floor(Math.random()*0x100000000))};this.field=save.resourceFields[area];upgradeResourceTiming(this.field);upgradeResourceEcology(this.field,area,clockMinutes(save));
+ constructor(private save:SaveData,private readonly area:ResourceArea,private readonly world:ResourceWorld,private readonly canPlace:(x:number,y:number)=>boolean){
+  save.resourceFields??={property:newResourceField(Math.floor(Math.random()*0x100000000)),forest:newResourceField(Math.floor(Math.random()*0x100000000))};upgradeResourceTiming(this.field);upgradeResourceEcology(this.field,area,clockMinutes(save));
   migrateTreeStumps(save,area,world.editorObjects??[]);this.syncWorld();
   const visible=new Set(world.resources.map(n=>n.id));
   for(const n of [...this.field.nodes])if(!visible.has(n.id)){harvestSpawn(this.field,n.id,clockMinutes(save));save.resourceProgress=save.resourceProgress.filter(p=>p.id!==n.id);}
@@ -26,6 +26,8 @@ export class ResourceLifecycle {
   for(const n of [...this.world.resources])if(isGrowingTreeId(n.id)){const next=byId.get(n.id);if(!next||next.kind!==n.kind||next.treeStage!==n.treeStage||next.treePlantingSoil!==n.treePlantingSoil)this.world.removeResource?.(n.id);}
   this.world.setNaturalResources([...this.field.nodes,...trees],this.save.resourceProgress.map(p=>p.id));
  }
+ /** Atualiza as árvores e os recursos recebidos sem rodar o sorteio de reposição como efeito colateral. */
+ applySharedResources(save:SaveData):void{this.save=save;this.syncWorld();}
  tick(force=false):void {
   const now=clockMinutes(this.save);if(!force&&this.lastGrowthDay===this.save.day&&now-this.lastCheck<15)return;this.lastCheck=now;this.lastGrowthDay=this.save.day;
   const fixed=this.world.resources.filter(n=>n.kind!=='standingTree'&&!n.id.startsWith('spawn-')).length;
