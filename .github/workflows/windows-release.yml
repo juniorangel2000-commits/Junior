@@ -21,6 +21,8 @@ jobs:
   windows:
     name: Gerar pacote Windows x64
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.build.outputs.version }}
     permissions:
       contents: write
     steps:
@@ -78,23 +80,7 @@ jobs:
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           Copy-Item "docs/cenarios/LEIA-$version.md" release/LEIA.md
 
-      - name: Validar instalação e atualização no Windows
-        if: github.event_name == 'workflow_dispatch' && inputs.test_installer
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
-        run: ./scripts/qa-windows-installer.ps1
-
-      - name: Guardar evidências da instalação
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.test_installer
-        uses: actions/upload-artifact@v6
-        with:
-          name: After-Rain-QA-instalacao-Windows
-          path: ${{ runner.temp }}/after-rain-installer-qa/
-          if-no-files-found: warn
-          retention-days: 30
-
-      - name: Disponibilizar o instalador validado para download
+      - name: Disponibilizar o instalador para o teste de atualização
         if: github.event_name == 'workflow_dispatch' && inputs.test_installer
         uses: actions/upload-artifact@v6
         with:
@@ -145,3 +131,37 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           gh release edit $tag --draft=false $previewFlag $latestFlag --repo $env:RELEASE_REPOSITORY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  installer-qa:
+    name: Instalar e atualizar o After Rain no Windows
+    needs: windows
+    if: github.event_name == 'workflow_dispatch' && inputs.test_installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Preparar os controles do teste
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm ci --no-audit --no-fund
+      - name: Obter o instalador gerado
+        uses: actions/download-artifact@v7
+        with:
+          name: After-Rain-${{ needs.windows.outputs.version }}-Instalador-Windows-x64
+          path: release
+      - name: Validar instalação e atualização no Windows
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: ./scripts/qa-windows-installer.ps1
+      - name: Guardar evidências da instalação
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: After-Rain-QA-instalacao-Windows
+          path: ${{ runner.temp }}/after-rain-installer-qa/
+          if-no-files-found: warn
+          retention-days: 30

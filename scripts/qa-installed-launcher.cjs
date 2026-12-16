@@ -23,8 +23,13 @@ const checks=[],errors=[],check=(name,condition)=>{assert.ok(condition,name);che
    const expected=require('../package.json').version;
    check('Instalador novo abre o launcher na versão correta',(await page.locator('#version').innerText()).includes(expected));
    check('Dados da sala preservados pelo instalador',fs.readFileSync(marker,'utf8')==='{"preservar":"dados da sala"}');
-   await page.waitForFunction(async()=>!['checking','idle'].includes((await window.afterRainLauncher.status()).phase));
-   const status=await page.evaluate(()=>window.afterRainLauncher.status());
+   const deadline=Date.now()+60000;
+   let status;
+   do {
+    status=await page.evaluate(()=>window.afterRainLauncher.status());
+    if(!['checking','idle'].includes(status.phase))break;
+    await new Promise(resolve=>setTimeout(resolve,250));
+   }while(Date.now()<deadline);
    console.log('Estado da consulta:',JSON.stringify(status));
    let diagnostic;
    if(status.phase==='error') {
