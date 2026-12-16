@@ -48,6 +48,47 @@ jobs:
           PY
       - name: Audit links and assets
         run: python3 scripts/almanaque/validar.py
+      - name: Install browser for wiki smoke tests
+        run: |
+          npm install --prefix /tmp/wiki-browser playwright
+          /tmp/wiki-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test wiki interactions on desktop and mobile
+        run: |
+          node <<'JS'
+          const {chromium}=require('/tmp/wiki-browser/node_modules/playwright');
+          const {pathToFileURL}=require('node:url');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try {
+              for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+                const page=await browser.newPage({viewport});
+                const errors=[];
+                page.on('pageerror',e=>errors.push(e.message));
+                await page.goto(pathToFileURL(process.cwd()+'/docs/wiki/almanaque.html').href);
+                const result=await page.evaluate(()=>{
+                  const forms=[...document.querySelectorAll('form[oninput]')];
+                  if(forms.length!==4)throw Error('Expected four interactive forms');
+                  for(const f of forms){
+                    f.dispatchEvent(new Event('input'));
+                    if(!f.querySelector('output')?.textContent.trim())throw Error('Empty calculator output');
+                  }
+                  const pins=document.querySelectorAll('#atlas-pins a');
+                  if(pins.length!==13)throw Error('Expected 13 atlas pins');
+                  document.querySelector('#zoom-in').click();
+                  if(document.querySelector('#atlas-layer').style.width!=='150%')throw Error('Zoom failed');
+                  document.querySelector('#zoom-reset').click();
+                  document.querySelector('#poi-filters [data-filter="pesca"]').click();
+                  if(![...pins].some(p=>p.hidden)||![...pins].some(p=>!p.hidden))throw Error('Filter failed');
+                  document.querySelector('#poi-filters [data-filter="todos"]').click();
+                  return {forms:forms.length,pins:pins.length};
+                });
+                if(errors.length)throw Error(errors.join('; '));
+                console.log(viewport,result);
+                await page.close();
+              }
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
       - name: Publish generated wiki
         run: |
           git config user.name "github-actions[bot]"
