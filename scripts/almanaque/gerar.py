@@ -117,6 +117,21 @@ for n,v in D['services'].items():
   labs=[l for l in labs if not l.startswith('Reparar ')]+(['Reparar ferramentas, vara, rede e tesoura'] if n=='bento' else [])
   srow.append([f'<b>{npcFull[n]}</b>',' · '.join(E(l) for l in labs)])
 serv_tbl=table(['Morador','Serviços'],srow)
+# Friendship guide, generated from the same catalog as the game.
+friend=D.get('friendship')
+if friend:
+  labels={'loved':'Adora','liked':'Gosta','neutral':'Neutro','disliked':'Não gosta'}
+  guide='<h3>Amizade e presentes</h3><p>Um presente por morador por dia. Pratos preparados são apreciados quando não há preferência explícita. As reações descobertas ficam registradas na mochila. Recompensas ficam pendentes se a mochila estiver cheia.</p>'
+  guide+=table(['Reação','Afinidade'],[[labels[k],f'{v:+d}'] for k,v in friend['affinity'].items()])
+  guide+=table(['Nível','Afinidade'],[[E(l['label']),str(l['at'])] for l in friend['levels']])
+  for npc,tastes in friend['tastes'].items():
+    guide+=f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{E(npcFull.get(npc,npc))}</h3>'
+    for taste in ('loved','liked','disliked'):
+      guide+=f'<h4>{labels[taste]}</h4><div style="display:flex;flex-wrap:wrap;gap:8px">'+''.join(illustrated(k,N(k)) for k in tastes[taste])+'</div>'
+    guide+=table(['Afinidade','Recompensa'],[[str(level),cost(reward['items'])] for level,reward in zip(friend['rewardLevels'],friend['rewards'][npc])])+'</article>'
+  guide+='<h3>Itens que não podem ser presenteados</h3><p>'+', '.join(link(k) for k in friend['excluded'])+'</p>'
+  serv_tbl+=guide
+
 # Projects
 prow=[[f'<b>{E(p["name"])}</b>',npcFull[p['npc']],f'{p["coins"]:,}'.replace(',','.')+' C',cost(p['items']),f'{p["days"]} dias',E(p['description'])] for p in D['projects']]
 proj_tbl=table(['Obra','Com quem','Coroas','Materiais','Fica pronta em','O que muda'],prow)
