@@ -93,7 +93,7 @@ const output = process.env.WIKI_SCREENSHOTS;
       assert(await get('.item-hero img').evaluate(img=>img.complete&&img.naturalWidth>0));await noOverflow();await screenshot('ficha');
       await get('.back-link').click();await page.waitForURL(/#catalogo$/);
       // 3.3: new source-based guides and personal chapter tracking.
-      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes','mochila-atalhos','oficina-ferramentas','irrigacao-automatica','automacao-producao','combate-expedicoes','armas-expedicoes','fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos','atlas-interiores','interior-casa','interior-animais','interior-estufa','interiores-historicos','viagens-montaria','atributos-permanentes','fichas-companheiros','equipamentos-exploracao','resgate-mina','progresso-resgates','lan-entrada','lan-mundo','lan-sono','partidas-salvas','lan-conexao','jornada-inicial','quadro-pedidos','ciclos-animais','visitas-propriedade','transporte-agua','construir-manter']){
+      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes','mochila-atalhos','oficina-ferramentas','irrigacao-automatica','automacao-producao','combate-expedicoes','armas-expedicoes','fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos','atlas-interiores','interior-casa','interior-animais','interior-estufa','interiores-historicos','viagens-montaria','atributos-permanentes','fichas-companheiros','equipamentos-exploracao','resgate-mina','progresso-resgates','lan-entrada','lan-mundo','lan-sono','partidas-salvas','lan-conexao','jornada-inicial','quadro-pedidos','ciclos-animais','visitas-propriedade','transporte-agua','construir-manter','ofertas-diarias','valor-processamento','rotas-obras','servicos-condicionais']){
         await page.goto(root+'#'+id);await get('#'+id).waitFor({state:'visible'});await noOverflow();
         assert(await get('#'+id+' .guide-source').count()===1);
         if(mobile)assert(await get('#'+id+' .guide-table').evaluateAll(tables=>tables.every(t=>t.scrollWidth<=t.clientWidth+1)),'guide table clipped');
@@ -148,6 +148,16 @@ const output = process.env.WIKI_SCREENSHOTS;
       await get('#request-day').fill('4');assert((await get('.request-next').first().textContent()).includes('dia 7'));assert((await get('.request-next').nth(2).textContent()).includes('dia 5'));await noOverflow();await screenshot('pedidos');
       await get('#request-day').fill('999999');assert((await get('.request-next').first().textContent()).includes('Calendário no limite'));
       await page.goto(root+'#ciclos-animais');await get('#ciclos-animais').waitFor({state:'visible'});assert((await get('#ciclos-animais').textContent()).includes('2 manhãs'));await noOverflow();await screenshot('ciclos-animais');
+      await page.goto(root+'#ofertas-diarias');await get('#shop-day').waitFor({state:'visible'});
+      assert.equal(await get('.shop-offer:visible').count(),4);
+      const original=await get('.shop-offer:visible').evaluateAll(a=>a.map(c=>c.dataset.item));
+      await get('#shop-day').fill('2');assert.equal(await get('.shop-offer:visible').count(),4);assert.notDeepEqual(await get('.shop-offer:visible').evaluateAll(a=>a.map(c=>c.dataset.item)),original);
+      await get('#shop-day').fill('30');await get('#shop-merchant').selectOption('blacksmith');assert.equal(await get('.shop-offer:visible').count(),2);
+      await get('#shop-day').fill('31');assert(await get('.shop-offer[data-item="ironIngot"]:visible').isVisible());assert((await get('.shop-offer[data-item="ironIngot"]:visible .shop-stock').textContent()).includes('dia 34'));
+      await get('#shop-side').selectOption('sell');await get('#shop-quality').selectOption('2');assert.equal(await get('.shop-offer[data-item="ironIngot"]:visible .shop-price').textContent(),'98 C');await noOverflow();await screenshot('ofertas');
+      await page.goto(root+'#valor-processamento');await get('#process-machine').selectOption('cheesePress');assert.equal(await get('.process-card:visible').count(),2);assert((await get('.process-card:visible').first().textContent()).includes('+40 C'));await noOverflow();await screenshot('processamento');
+      await page.goto(root+'#rotas-obras');await get('#project-target').selectOption('vale-estacao');assert.equal(await get('.project-plan:visible .project-path li').count(),4);assert.equal(await get('.project-plan:visible .project-total').textContent(),'320.000 C');await noOverflow();await screenshot('rotas-obras');
+      await page.goto(root+'#servicos-condicionais');const dish=await get('#dish-result').textContent();await get('#dish-quality').selectOption('2');assert.notEqual(await get('#dish-result').textContent(),dish);await noOverflow();await screenshot('servicos');
       await page.goto(root+'#trilha-missoes');await get('#trilha-missoes').waitFor({state:'visible'});
       const tracker=get('#trilha-missoes');const checks=tracker.locator('[data-chapter]');
       assert.equal(await checks.count(),47);
@@ -163,7 +173,7 @@ const output = process.env.WIKI_SCREENSHOTS;
         const failures=[];for(const src of srcs){const im=new Image();im.src=src;try{await im.decode();if(!im.naturalWidth)throw Error('empty')}catch{failures.push(src)}}
         return {forms:forms.length,sprites:srcs.length,failures,sections:document.querySelectorAll('main section').length,cards:document.querySelectorAll('.inventory-card').length};
       });
-      assert.equal(audit.forms,4);assert.equal(audit.sections,98);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
+      assert.equal(audit.forms,4);assert.equal(audit.sections,102);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
       console.log(name,JSON.stringify(audit));await page.close();
     }
   } finally {await browser.close()}

@@ -134,8 +134,8 @@ fish_details='<h3>Espécies</h3><div class="fish-grid">'+''.join(fish_cards)+'</
 mer=[]
 owners={'general':'Armazém do Augusto','seeds':'Sementes da Rosa','blacksmith':'Ferraria do Bento','herbalist':'Ervas da Amélia','carpenter':'Carpintaria do Tobias','traveler':'Nilo, o viajante','tailor':'Ateliê da Celina','fisher':'Cabana do Wener','inn':'Pousada da Helena','mechanic':'Oficina do Ícaro'}
 for k,m in D['merchants'].items():
-  sells=cost(m['buy'] or {})
-  buys=cost(m['sell'] or {})
+  sells=', '.join(f'{link(k)}: {v} C' for k,v in (m['buy'] or {}).items())
+  buys=', '.join(f'{link(k)}: {v} C' for k,v in (m['sell'] or {}).items())
   mer.append([f'<b>{E(m["name"])}</b>',owners.get(k,k),sells or '—',buys or '—'])
 shop_tbl=table(['Morador','Loja','Vende (preço em coroas)','O que compra de você'],mer)
 # Services
@@ -219,20 +219,20 @@ portal_entries=[
  ('primeiros','Primeiros dias','Comece sua jornada','hatchet',['comecando','jornada-inicial','controles','partidas-salvas','tempo','festivais-concursos','vigor','exaustao','alimentos-efeitos','mochila-atalhos']),
  ('agricultura','Agricultura','Sementes e colheitas','turnip',['horta','estufa','cultivo-avancado','irrigacao-automatica','interior-estufa']),
  ('animais','Animais','Criação e produtos','egg',['animais','ciclos-animais','fauna','abrigos']),
- ('maquinas','Máquinas','Produção e processamento','cheesePress',['maquinas','automacao-producao']),
+ ('maquinas','Máquinas','Produção e processamento','cheesePress',['maquinas','automacao-producao','valor-processamento']),
  ('culinaria','Culinária','Pratos e ingredientes','campfire',['cozinha','alimentos-efeitos']),
  ('pesca','Pesca','Espécies e equipamentos','fishingRod',['pesca','pesca-progresso','peixe-*']),
  ('mineracao','Mineração','Minérios e ferramentas','pickaxe',['mina','mina-expedicoes','resgate-mina','evolucao-ferramentas','oficina-ferramentas']),
  ('fabricacao','Fabricação','Receitas e materiais','@work',['fabricacao','oficina-ferramentas','automacao-producao']),
- ('moradores','Moradores','Comércio e serviços','@house',['fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','visitas-propriedade','festivais-concursos','vila','rotinas-moradores','servicos-detalhados','quadro-pedidos','sobreviventes','progresso-resgates']),
- ('construcoes','Construções','Melhorias da propriedade','plank',['obras','construir-manter','abrigos','interior-casa','interior-animais','interior-estufa']),
+ ('moradores','Moradores','Comércio e serviços','@house',['fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','visitas-propriedade','festivais-concursos','vila','rotinas-moradores','ofertas-diarias','servicos-condicionais','servicos-detalhados','quadro-pedidos','sobreviventes','progresso-resgates']),
+ ('construcoes','Construções','Melhorias da propriedade','plank',['obras','rotas-obras','construir-manter','abrigos','interior-casa','interior-animais','interior-estufa']),
  ('exploracao','Exploração','Regiões do vale','oldMap',['atlas','atlas-interiores','interiores-historicos','viagens-montaria','transporte-agua','cenarios','regiao-*']),
  ('combate','Combate','Inimigos e masmorras','sword',['companheiros','fichas-companheiros','casinha-companheiros','atributos-permanentes','progresso-resgates','combate-expedicoes','armas-expedicoes','bestiario','chefe-*']),
  ('missoes','Missões','Capítulos e conquistas','@journal',['missoes','trilha-missoes']),
  ('itens','Itens','Enciclopédia completa','backpack',['catalogo','mochila-atalhos','equipamentos-exploracao']),
  ('coleta','Coleta','Recursos e natureza','branch',['coleta','recursos-detalhados','ecologia','reciclagem']),
  ('cooperativo','Cooperativo','Jogue em rede','@controls',['cooperativo','lan-entrada','lan-mundo','lan-sono','lan-conexao','partidas-salvas']),
- ('economia','Economia','Renda e comércio','goldIngot',['dinheiro','quadro-pedidos','servicos-detalhados','reciclagem']),
+ ('economia','Economia','Renda e comércio','goldIngot',['dinheiro','ofertas-diarias','valor-processamento','servicos-condicionais','rotas-obras','quadro-pedidos','servicos-detalhados','reciclagem']),
  ('atualizacoes','Atualizações','Versões e launcher','hammer',['launcher','versoes']),
 ]
 def portal_art(key):
@@ -479,27 +479,30 @@ from sistemas38 import render_systems38
 tpl=tpl.replace('{{GUIDES38}}',render_systems38(sprite))
 from sistemas39 import render_systems39
 tpl=tpl.replace('{{GUIDES39}}',render_systems39(D,N,sprite,link,cost))
+from sistemas40 import render_systems40
+tpl=tpl.replace('{{GUIDES40}}',render_systems40(D,N,sprite,link,cost,npcFull))
 # Contextual cross-links keep existing topic text intact and make the new guides discoverable.
 related={'vigor':[('alimentos-efeitos','Alimentos, vigor e efeitos')],'cozinha':[('alimentos-efeitos','Efeitos e recuperação dos pratos')],'horta':[('cultivo-avancado','Qualidade, adubo e estufas')],'estufa':[('cultivo-avancado','Regras de cultivo e qualidade')],'pesca':[('pesca-progresso','Diário e evolução da pesca')],'coleta':[('ecologia','Árvores e recursos renováveis'),('reciclagem','Sucata e reciclagem')],'mina':[('mina-expedicoes','Expedições, perigos e pedidos da Mina')],'evolucao-ferramentas':[('mina-expedicoes','Expedições e renovação da Mina')],'companheiros':[('casinha-companheiros','Etapas e materiais da casinha')],'vila':[('sobreviventes','Sobreviventes e tarefas')],'missoes':[('trilha-missoes','Trilha de progresso e conquistas')],'dinheiro':[('reciclagem','Reciclagem com Ícaro')]}
 for id, entries in {
+ 'maquinas':[('valor-processamento','Valor do processamento')],
+ 'servicos-detalhados':[('servicos-condicionais','Serviços e ofertas condicionais'),('ofertas-diarias','Ofertas diárias e estoque'),('presentes-amizade','Planejador de amizade'),('historias-moradores','Histórias pessoais')],
+ 'vila':[('ofertas-diarias','Ofertas diárias e estoque'),('fichas-moradores','Fichas dos moradores')],
+ 'obras':[('rotas-obras','Rotas de desbloqueio'),('interior-casa','Planta e decoração da casa'),('construir-manter','Manutenção e reparação')],
+ 'dinheiro':[('ofertas-diarias','Ofertas diárias'),('valor-processamento','Valor do processamento'),('quadro-pedidos','Quadro de pedidos e contratos')],
  'animais':[('ciclos-animais','Ciclos de produção e cochos')],
  'viagens-montaria':[('transporte-agua','Trem e natação')],
  'saidas-moradores':[('visitas-propriedade','Visitas à propriedade')],
- 'dinheiro':[('quadro-pedidos','Quadro de pedidos e contratos')],
  'cooperativo':[('lan-entrada','Criar ou entrar numa partida'),('lan-mundo','Sincronização do mundo'),('lan-sono','Relógio e sono'),('lan-conexao','Diagnóstico de conexão'),('partidas-salvas','Salvamento e recuperação')],
  'companheiros':[('fichas-companheiros','Fichas de companheiros'),('atributos-permanentes','Planejador de evolução')],
  'combate-expedicoes':[('atributos-permanentes','Planejador de evolução'),('progresso-resgates','Recompensas e sobreviventes')],
  'mina-expedicoes':[('resgate-mina','Perdas e recuperação com Bento')],
  'mochila-atalhos':[('equipamentos-exploracao','Efeitos dos equipamentos')],
  'sobreviventes':[('progresso-resgates','Recrutamento e progressão')],
- 'obras':[('interior-casa','Planta e decoração da casa'),('construir-manter','Manutenção e reparação')],
  'abrigos':[('interior-animais','Plantas dos abrigos')],
  'estufa':[('interior-estufa','Planta da estufa')],
  'cenarios':[('atlas-interiores','Atlas de interiores'),('viagens-montaria','Viagens e montaria')],
  'mina':[('interiores-historicos','Planta do salão')],
- 'vila':[('fichas-moradores','Fichas dos moradores')],
  'rotinas-moradores':[('saidas-moradores','Saídas e encontros'),('conversas-memorias','Conversas e memórias')],
- 'servicos-detalhados':[('presentes-amizade','Planejador de amizade'),('historias-moradores','Histórias pessoais')],
  'tempo':[('festivais-concursos','Festivais e concursos')],
  'comecando':[('mochila-atalhos','Mochila e atalhos'),('partidas-salvas','Partidas salvas e recuperação'),('jornada-inicial','Primeira jornada e passagem da Vila')],
  'horta':[('irrigacao-automatica','Planejador de aspersores')],
@@ -569,5 +572,6 @@ for k,v in it.items():
   pic=sprite(k).replace('src="sprites/','src="../sprites/')
   body='<header class="item-hero">'+(pic or '<i class="hud-icon icon-bag" aria-hidden="true"></i>')+'<div><div class="eyebrow">After Rain · Enciclopédia</div><h1>'+E(v['name'])+'</h1><p>'+E(v.get('desc') or '')+'</p><p class="item-meta">Identificador: <code>'+E(k)+'</code></p></div></header>'
   body+='<section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section>'
+  if commerce:body+='<section><a href="../almanaque.html#ofertas-diarias">Consultar ofertas diárias e estoque ›</a> · <a href="../almanaque.html#servicos-condicionais">Ofertas especiais ›</a></section>'
   body+=sections or '<section><p>Não há relações adicionais nos catálogos exportados.</p></section>'
   (pages/(k+'.html')).write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+E(v['name'])+' | After Rain</title><style>'+style+'</style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a>'+body+'</main></html>',encoding='utf-8')

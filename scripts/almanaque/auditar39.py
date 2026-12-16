@@ -23,8 +23,9 @@ if len(set(assigned))!=len(assigned):raise SystemExit('Módulos duplicados na ma
 if set(assigned)!=files:raise SystemExit(f'Módulos fora da matriz: {sorted(files-set(assigned))}; inexistentes: {sorted(set(assigned)-files)}')
 html=(root/'docs/wiki/almanaque.html').read_text()
 ids=set(re.findall(r'<section id="([^"]+)"',html))
-assert len(ids)==98
-out=['# Auditoria de cobertura — Wiki 3.9','', 'Base do jogo: 0.10.0-preview.56. O levantamento classifica cada módulo de src/systems e os domínios complementares por tópicos existentes. Associação não equivale a teste de todos os caminhos; funcionalidades de desenvolvimento, renderização e edição não são tratadas como conteúdo jogável.','',f'- {len(files)} módulos de sistemas classificados; {len(ids)} tópicos publicados, 18 categorias e 177 fichas.','- Todos os tópicos da 3.8 preservados; seis novos guias.','- Verificação automática do inventário de módulos, âncoras, sprites, links e funções de navegação.','', '## Domínios dos sistemas','']
+assert len(ids)>=98
+assert {"ofertas-diarias","valor-processamento","rotas-obras","servicos-condicionais"}<=ids
+out=['# Auditoria de cobertura — Wiki 3.9','', 'Base do jogo: 0.10.0-preview.56. O levantamento classifica cada módulo de src/systems e os domínios complementares por tópicos existentes. Associação não equivale a teste de todos os caminhos; funcionalidades de desenvolvimento, renderização e edição não são tratadas como conteúdo jogável.','',f'- {len(files)} módulos de sistemas classificados; {98} tópicos publicados, 18 categorias e 177 fichas.','- Todos os tópicos da 3.8 preservados; seis novos guias.','- Verificação automática do inventário de módulos, âncoras, sprites, links e funções de navegação.','', '## Domínios dos sistemas','']
 for name,topics,stems in groups:
  for key in topics.split(', '):
   if key in ('atlas','atlas (suporte indireto)'):continue
@@ -35,4 +36,4 @@ for dir,coverage in [('src/data','Catálogos de itens, receitas, regiões, perso
  out.append(f'| {dir} | {len(list(root.glob(dir+"/**/*.ts")))} | {coverage} |')
 out+=['','## Divergências corrigidas','', '- Primeira visita ao lago e apresentação de Wener antes da abertura da Vila; primeira vara gratuita, aula separada.','- Relógio de 24 horas e descanso conforme intervalo real; controles adicionais H, Q, 0 e P.','- Animais comuns capturáveis e animais de raça compráveis; ciclos de pato e ovelha, ninhos e cochos.','- Seis guias adicionais: jornada inicial, contratos, produção animal, visitas, transporte e manutenção.','','## Limites e próximos passos','', 'A auditoria é categorização transversal com verificações direcionadas, não certificação de cobertura integral. Permanecem para investigação: ramificações de ofertas por estado da partida, casos de colisão e acessibilidade em cada cenário, simulação extensa de economia e balanceamento e alterações de versões posteriores à preview.56. Os testes de telas móveis são emulados, não em iPhone físico. A Wiki não lê o save.','']
 (root/'docs/wiki/AUDITORIA-3.9.md').write_text('\n'.join(out))
-print(f'Auditoria: {len(files)} módulos / {len(ids)} tópicos')
+print(f'Auditoria: {len(files)} módulos / {len(ids)} tópicos atuais')

@@ -53,3 +53,7 @@ Cinco guias adicionais: hospedar/entrar, domínios compartilhados, sono cooperat
 ## Wiki 3.9 — Auditoria geral
 
 A revisão identifica correções de início de jogo, relógio, teclas e produção animal; inclui guias de jornada inicial, quadro de pedidos, ciclos animais, visitas, transporte e manutenção. A matriz [AUDITORIA-3.9.md](AUDITORIA-3.9.md) classifica os módulos de sistemas por tema; auditar39.py verifica a cobertura estrutural. Não é certificação de todos os caminhos de jogo.
+
+## Wiki 4.0 — Fidelidade ao comércio e à progressão
+
+Quatro guias: ofertas reais por dia (dez primeiros anos), comparação do valor de lotes de máquinas, rotas de desbloqueio das 11 obras e serviços condicionais. Veja [AUDITORIA-4.0.md](AUDITORIA-4.0.md). O site não lê o save nem simula integralmente a economia: preços e estoque são referências de catálogo; o resultado depende do inventário, rotina e progresso.

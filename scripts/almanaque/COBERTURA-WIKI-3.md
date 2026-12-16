@@ -108,3 +108,7 @@ A interface não executa comandos de rede nem lê ou altera saves. Próxima etap
 ## Revisão 3.9 — Auditoria de consolidação
 
 A matriz explícita `docs/wiki/AUDITORIA-3.9.md` associa todos os módulos de `src/systems` a temas documentados ou suporte técnico, inventaria os domínios complementares e registra limites. Não comprova equivalência de todos os ramos. A Wiki acrescenta seis guias e corrige início, relógio, controles e ciclos de produção animal. `auditar39.py` bloqueia módulos não classificados e erros de referência na matriz.
+
+## Revisão 4.0 — Economia e desbloqueios
+
+Dados dinâmicos do comércio e pratos para 1.120 dias, estoque de Bento por ciclo, serviços condicionais, comparação de lotes e dependências das 11 obras. Os quatro novos guias preservam a estrutura anterior. A auditoria documental não implica verificação de todos os estados possíveis.

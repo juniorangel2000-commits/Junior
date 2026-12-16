@@ -58,6 +58,8 @@ jobs:
         run: python3 scripts/almanaque/validar.py
       - name: Verify cooperative and save behavior against game tests
         run: npx vitest run tests/lan-*.test.ts tests/save-library.test.ts tests/save-recovery.test.ts tests/save-migration.test.ts --maxWorkers=2 --testTimeout=30000
+      - name: Verify commerce, balance and project rules
+        run: npx vitest run tests/commerce.test.ts tests/economy6.test.ts tests/prices-balance.test.ts tests/balance-preview48.test.ts tests/projects.test.ts tests/village-services.test.ts tests/item-quality.test.ts tests/wiki40.test.ts --maxWorkers=2 --testTimeout=30000
       - name: Install browser for wiki smoke tests
         run: |
           npm install --prefix /tmp/wiki-browser playwright
@@ -125,7 +127,7 @@ jobs:
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
-      - name: Test Wiki 3.9 navigation, inventory and responsive layout
+      - name: Test Wiki 4.0 navigation, inventory and responsive layout
         run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-wiki.cjs
       - name: Publish generated wiki
         run: |

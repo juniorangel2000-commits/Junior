@@ -178,3 +178,7 @@ Documentação dos fluxos de entrada, autoridade do anfitrião, relógio/sono, p
 ## Wiki 3.9 — Auditoria transversal
 
 Seis novos guias, correção de informações obsoletas e matriz em `docs/wiki/AUDITORIA-3.9.md`. As constantes de produção, relógio, viagens, visitas e objetos são extraídas de `sistemas39-dados.ts`. A suíte de navegação foi ampliada e o inventário de módulos é validado antes da publicação.
+
+## Wiki 4.0 — Economia e desbloqueios
+
+A exportação sistemas40-dados.ts chama diretamente getMerchant, dishOfDay, qualityPrice, stockInfo e projectStatus; o gerador inclui quatro tópicos e vínculos nas categorias existentes. A suíte tests/wiki40.test.ts cruza 1.120 dias e os ciclos de estoque; a publicação valida a economia, os projetos e a interface antes do deploy. Relatório: docs/wiki/AUDITORIA-4.0.md.
