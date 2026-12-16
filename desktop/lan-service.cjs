@@ -8,7 +8,11 @@ function createLanService({directory,emit=()=>{},port=28765}){
  const read=file=>{try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch(error){if(error.code==='ENOENT')return undefined;throw Error('Não foi possível ler a partida em rede. A cópia existente foi preservada.');}};
  const view=()=>{if(!connection)return undefined;const {token,resumeKey,...safe}=connection;return {...safe,online};};
  const received=event=>{
-  if(event.kind==='world'&&connection){connection.revision=event.revision;connection.save={...connection.save,...event.world};}
+  if(event.kind==='world'&&connection){
+   connection.revision=event.revision;connection.save={...connection.save,...event.world};
+   const progress=connection.save.villageProgress;
+   if(event.restedVigor&&progress)connection.save.villageProgress={...progress,vigor:Math.max(progress.vigor,event.restedVigor)};
+  }
   if(event.kind==='closed'){online=false;}
   emit(event);
  };

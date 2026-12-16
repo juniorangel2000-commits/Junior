@@ -70,10 +70,13 @@ async function launch(name){
    window.roomPositions=[];
    window.afterRainLan.subscribe(event=>{if(event.players)window.roomPositions=event.players.map(p=>p.pose?.area);});
   });
-  const enterBedroom=page=>page.evaluate(()=>{
+  const enterBedroom=page=>page.evaluate(async()=>{
    v.ui.closeModal();v.setPaused(false);
-   const bed=v.home.data.furniture.find(piece=>piece.kind==='bed');
-   v.enterHome({x:(bed.x+1.5)*32,y:(bed.y+.5)*32,direction:'left'});
+   const {validateSave}=await import('/src/systems/save.ts');
+   const bed=v.home.data.furniture.find(piece=>piece.kind==='bed'),save=v.snapshotState();
+   const position=[[-1,0],[2,0],[0,2],[1,2],[0,-1]].map(([dx,dy])=>({x:(bed.x+dx+.5)*32,y:(bed.y+dy+.5)*32,direction:'up'})).find(p=>v.home.bedNear({x:Math.floor(p.x/32),y:Math.floor(p.y/32)},1.1)&&validateSave({...save,homePosition:p}));
+   if(!position)throw Error('Nenhuma posição válida ao lado da cama de QA.');
+   v.enterHome(position);
   });
   await enterBedroom(host.page);
   await host.page.waitForFunction(()=>roomPositions.includes('Vale:inside')&&roomPositions.includes('Vale:outside'));
