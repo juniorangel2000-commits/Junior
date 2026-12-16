@@ -144,13 +144,18 @@ open(sys.argv[3],'w').write(tpl)
 # Páginas individuais, relações extraídas dos mesmos catálogos.
 pages=Path(sys.argv[3]).parent/'itens'
 pages.mkdir(exist_ok=True)
+frame=Path('public/assets/ui/cozy-frame.svg')
+if frame.exists():
+  target=Path(sys.argv[3]).parent/'sprites'/'cozy-frame.svg'
+  target.parent.mkdir(exist_ok=True)
+  shutil.copyfile(frame,target)
 def page_link(k):
   return f'<a href="{E(k)}.html">{E(N(k))}</a>' if k in it else E(N(k))
 def ingredients(d):
   return ', '.join(f'{page_link(k)} × {v}' for k,v in d.items())
 def block(title,rows):
   return '<section><h2>'+E(title)+'</h2><ul>'+''.join('<li>'+v+'</li>' for v in rows)+'</ul></section>' if rows else ''
-style=tpl.split('<style>',1)[1].split('</style>',1)[0]
+style=tpl.split('<style>',1)[1].split('</style>',1)[0].replace("url('sprites/", "url('../sprites/")
 for k,v in it.items():
   commerce=[]
   for m in D['merchants'].values():
