@@ -25,7 +25,21 @@ const checks=[],errors=[],check=(name,condition)=>{assert.ok(condition,name);che
    check('Dados da sala preservados pelo instalador',fs.readFileSync(marker,'utf8')==='{"preservar":"dados da sala"}');
    await page.waitForFunction(async()=>!['checking','idle'].includes((await window.afterRainLauncher.status()).phase));
    const status=await page.evaluate(()=>window.afterRainLauncher.status());
-   check('Consulta pública de atualização funciona no Windows',['current','available'].includes(status.phase));
+   console.log('Estado da consulta:',JSON.stringify(status));
+   let diagnostic;
+   if(status.phase==='error') {
+    diagnostic=await app.evaluate(async({net})=>{
+     try {
+      const response=await net.fetch('https://api.github.com/repos/juniorangel2000-commits/Junior/releases?per_page=100');
+      return {status:response.status,remaining:response.headers.get('x-ratelimit-remaining'),body:(await response.text()).slice(0,400)};
+     }catch(error){return {error:error.message};}
+    });
+    console.log('Diagnóstico da consulta:',JSON.stringify(diagnostic));
+   }
+   fs.writeFileSync(path.join(out,'consulta-windows.json'),JSON.stringify({status,diagnostic},null,2));
+   if(status.phase==='error'&&[403,429].includes(diagnostic?.status)&&diagnostic.remaining==='0') {
+    check('Launcher trata limite da API do GitHub mantendo o jogo disponível',await page.locator('#launcher-play').isEnabled());
+   }else check('Consulta pública de atualização funciona no Windows',['current','available'].includes(status.phase));
    check('Jogar habilitado após consulta',await page.locator('#launcher-play').isEnabled());
    await page.screenshot({path:path.join(out,'launcher-instalado.png')});
    await page.locator('#launcher-play').click();await page.locator('#play-lan').waitFor();
