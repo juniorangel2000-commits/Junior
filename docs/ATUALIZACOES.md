@@ -49,5 +49,8 @@ launcher poderá buscar e abrir os instaladores das próximas versões.
   que a atualização está indisponível.
 - Teste automatizado: `tests/updater.test.ts`. QA nativo, com `dist` compilado e
   Electron instalado: `node scripts/qa-launcher.cjs` (precisa de um display).
+  Se o ambiente de QA usa uma CA própria de proxy, informe seu arquivo em
+  `QA_TLS_CA_FILE`; o script confia somente na chave dessa CA. Essa opção não é
+  usada pelo aplicativo distribuído, que mantém a validação TLS normal.
 - Ainda é necessário conferir uma instalação/atualização real no Windows. O QA
   Linux não executa o instalador `.exe`.
