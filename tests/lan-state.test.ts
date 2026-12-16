@@ -24,6 +24,15 @@ describe('autoridade da partida cooperativa LAN',()=>{
   expect(rejected.ok).toBe(false);expect(rejected.message).toContain('alterar esse lugar');
   expect(session.snapshot(player).inventory.turnip).toBe(0);expect(session.snapshot(host).inventory.turnip).toBe(3);expect(session.world.crops).toEqual([]);
  });
+ it('permite colher canteiros diferentes ao mesmo tempo sem restaurar a colheita do amigo',()=>{
+  const {session,guest,host}=setup();session.world.crops.push({...session.world.crops[0],x:23});
+  const player=session.authenticate(guest.token),first=session.snapshot(host) as SaveData,second=session.snapshot(player) as SaveData,before=structuredClone(first.crops);
+  first.crops=first.crops.filter(c=>c.x!==22);first.inventory.turnip=3;
+  second.crops=second.crops.filter(c=>c.x!==23);second.inventory.turnip=3;
+  expect(session.commit(host,{sequence:1,save:first,changes:[change('crops',before,first.crops)]}).ok).toBe(true);
+  expect(session.commit(player,{sequence:1,save:second,changes:[change('crops',before,second.crops)]}).ok).toBe(true);
+  expect(session.world.crops).toEqual([]);expect(session.snapshot(host).inventory.turnip).toBe(3);expect(session.snapshot(player).inventory.turnip).toBe(3);
+ });
  it('repete a confirmação da mesma mensagem sem aplicar o pagamento duas vezes',()=>{
   const {session,host}=setup(),save=session.snapshot(host) as SaveData;save.villageEconomy!.coins-=50;
   const request={sequence:1,save,changes:[]},first=session.commit(host,request),again=session.commit(host,request);

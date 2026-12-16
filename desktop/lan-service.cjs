@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{createHash}=require('node:crypto');
 const {createLanServer,lanAddress,post,subscribe}=require('./lan-server.cjs');
 function atomicJson(file,data){fs.mkdirSync(path.dirname(file),{recursive:true});const next=file+'.tmp';fs.writeFileSync(next,JSON.stringify(data));fs.renameSync(next,file);}
-function createLanService({directory,emit=()=>{}}){
+function createLanService({directory,emit=()=>{},port=28765}){
  let host,connection,unsubscribe,online=false,sequence=0;
  const resumeFile=path.join(directory,'guest-keys.json');
  const read=file=>{try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch(error){if(error.code==='ENOENT')return undefined;throw Error('Não foi possível ler a partida em rede. A cópia existente foi preservada.');}};
@@ -21,14 +21,15 @@ function createLanService({directory,emit=()=>{}}){
  async function start({save,source}){
   await leave();if(typeof source!=='string'||source.length>200)throw Error('Selecione uma partida para hospedar.');
   const file=path.join(directory,'world-'+createHash('sha256').update(source).digest('hex')+'.json'),restored=read(file);
-  host=await createLanServer(save,{restored,persist:data=>atomicJson(file,data),onEvent:received});
+  host=await createLanServer(save,{port,restored,persist:data=>atomicJson(file,data),onEvent:received});
   connection={...host.state.welcome(host.state.host),source,code:host.state.code,addresses:Object.values(os.networkInterfaces()).flat().filter(n=>n&&n.family==='IPv4'&&!n.internal).map(n=>`${n.address}:${host.port}`)};
   sequence=0;online=true;return view();
  }
  async function join({address,code,save}){
   await leave();const origin=lanAddress(address),keys=read(resumeFile)||{};
-  const welcome=await post(origin,'/join',{code,save,resumeKey:keys[origin]});
-  keys[origin]=welcome.resumeKey;atomicJson(resumeFile,keys);
+  const invitation=await post(origin,'/identify',{code});
+  const welcome=await post(origin,'/join',{code,save,resumeKey:keys[invitation.worldId]??keys[origin]});
+  keys[invitation.worldId]=welcome.resumeKey;atomicJson(resumeFile,keys);
   connection={...welcome,origin};sequence=0;online=true;
   unsubscribe=subscribe(origin,connection.token,received,error=>{if(online){online=false;emit({kind:'closed',message:error.message});}});
   return view();

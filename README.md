@@ -1,3 +1,5 @@
+> **Branch de trabalho preview.53 (sem novo instalador):** cooperativo para dois PCs na mesma rede, com personagens, mochilas e dinheiro separados. [Como jogar em rede](docs/COMO-JOGAR-EM-REDE.md). Expedições e combates continuam individuais.
+
 > **Prévia atual 0.10.0-preview.33:** [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.33/After-Rain-0.10.0-preview.33-Setup-Windows-x64.exe) · [Notas da atualização](docs/cenarios/NOTAS-0.10.0-preview.33.md) · Campos Abertos, coleta de capim com a foice, secagem no silo e protocolo de revezamento.
 
 > **Manutenção:** [Arquivo das prévias históricas e restauração](docs/manutencao/README.md). Os estudos e testes visuais antigos continuam disponíveis na versão publicada, sem ocupar a árvore atual.
@@ -14,7 +16,7 @@
 
 # After Rain
 
-Uma pequena clareira, uma casa que resistiu e a chance de recomeçar. **After Rain**, anteriormente chamado Jardim Depois da Chuva, é um jogo original para navegador, single-player, com exploração, cultivo e construção em pixel art 2D top-down. Sua história se passa após uma chuva que transformou pessoas em zumbis. Continua no mesmo projeto, com TypeScript, Phaser 3 e Vite e aplicativo desktop em Electron.
+Uma pequena clareira, uma casa que resistiu e a chance de recomeçar. **After Rain**, anteriormente chamado Jardim Depois da Chuva, é um jogo original para navegador e computador, com exploração, cultivo e construção em pixel art 2D top-down. Sua história se passa após uma chuva que transformou pessoas em zumbis. Continua no mesmo projeto, com TypeScript, Phaser 3 e Vite e aplicativo desktop em Electron.
 
 O registro histórico abaixo descreve a versão **0.8.0**. O personagem tem arte detalhada, oito direções e oito quadros de caminhada por direção a 10 fps, além da pose parada. A criação de personagem reúne nome, quatro tons de pele, dois penteados e quatro cores de roupa. As árvores adultas ficaram 60% maiores, mantendo seus troncos e colisões nos mesmos lugares.
 

@@ -24,6 +24,13 @@ describe('cliente da partida compartilhada',()=>{
   f.second.receive({kind:'world',...f.server.publicState()});
   expect(f.second.pending!.crops).toEqual([]);expect(f.second.pending!.inventory.wood).toBe(0);expect(f.second.pending!.villageEconomy!.coins).toBe(100);expect(f.second.pending!.profile.name).toBe('Amigo');
  });
+ it('não restaura uma planta colhida quando a notificação chegou antes de a cena ser redesenhada',()=>{
+  const f=pair(),stale=structuredClone(f.second.session.save),harvest=structuredClone(f.first.session.save);harvest.crops=[];harvest.inventory.turnip=3;
+  expect(f.first.commit(harvest)).toBe(true);f.second.receive({kind:'world',...f.server.publicState()});
+  // A cena do convidado ainda mostra a planta antiga; esta ação só muda sua mochila.
+  stale.inventory.wood=7;expect(f.second.commit(stale)).toBe(true);
+  expect(f.server.world.crops).toEqual([]);expect(f.second.pending!.crops).toEqual([]);expect(f.second.pending!.inventory.wood).toBe(7);
+ });
  it('não reconstrói a cena apenas porque o relógio ou os personagens se moveram',()=>{
   const f=pair();f.second.receive({kind:'presence',players:[],clock:{day:1,time:482}});expect(f.second.pending).toBeUndefined();expect(f.second.clock()).toEqual({day:1,time:482});
  });

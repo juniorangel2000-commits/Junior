@@ -21,4 +21,10 @@ Pedido do Junior: dois computadores Windows no mesmo Wi-Fi, cada jogador com seu
 
 ## Situação
 
-Escopo confirmado com Junior. Planejamento iniciado após Wener e os festivais. O jogo ainda não oferece multiplayer; implementar e validar todos os itens antes de anunciar que está pronto para jogar. Release ou instalador somente quando Junior pedir.
+Primeira versão implementada no branch `release/v0.10.0-preview.53`, depois de Wener e dos festivais. Autoridade e armazenamento ficam no anfitrião; custos e recompensas são confirmados numa transação. Alterações em canteiros diferentes podem ser combinadas; uma remoção concorrente do mesmo canteiro é recusada. O cliente distingue o estado recebido daquele que sua cena já aplicou, para não restaurar uma planta recém-colhida pelo amigo.
+
+O menu e a ponte isolada do Electron funcionaram em duas instâncias reais, com personagens, inventários e dinheiro separados, movimento replicado e uma colheita compartilhada. Reconexão, persistência e mudança de endereço são cobertas pelo teste de serviço.
+
+Histórias, expedições, mineração, inimigos e rotinas dos moradores continuam individuais nesta primeira versão. Atualizações da fazenda não recriam cenas de expedição/mineração. Os próximos passos de expansão são combate conjunto, presença nos cenários de instância e sincronização das rotinas dos moradores.
+
+Instruções para o Junior em [Como jogar em rede](../COMO-JOGAR-EM-REDE.md). Ainda é necessário conferir a experiência em dois PCs Windows físicos. Release ou instalador somente quando Junior pedir.

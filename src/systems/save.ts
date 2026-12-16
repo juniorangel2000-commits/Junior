@@ -587,12 +587,22 @@ export function saveGame(data:SaveData):boolean {
   const original=data;
   try {
     if(!validateSave(data))return false;
-    const network=persistLan(data);if(network!==undefined)return network;
     const slot=activeSaveKey(),earned=trackMissions(data,missionCache.get(slot));
     if(data.itemQuality){const q={inventory:data.inventory,itemQuality:structuredClone(data.itemQuality)};syncQuality(q);data={...data,itemQuality:q.itemQuality};if(!data.itemQuality)delete data.itemQuality;}
     if(data.fishingProgress){data={...data,fishingProgress:{...data.fishingProgress,basket:availableSpecimens(data)}};}
     const keys=saveKeys(activeSaveKey());
     if(!validateSave(data))return false;
+    const network=persistLan(data);
+    if(network!==undefined){
+      if(network){
+        const saved=structuredClone(data);
+        for(const key of Object.keys(original))if(!(key in saved))delete (original as unknown as Record<string,unknown>)[key];
+        Object.assign(original,saved);
+        if(data.missions)missionCache.set(slot,data.missions);
+        announceAchievements(earned);
+      }
+      return network;
+    }
     const previous=localStorage.getItem(keys.main);
     if(previous!==null){
       if(futureSave(previous))return false;

@@ -13,6 +13,7 @@ async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,
   const reply=(status,value)=>{if(!response.destroyed&&!response.headersSent){response.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});response.end(JSON.stringify(value));}};
   try{
    if(request.headers.origin)return reply(403,{ok:false,message:'Abra a partida pelo aplicativo After Rain.'});
+   if(request.method==='POST'&&request.url==='/identify'){const data=await readJson(request);return reply(200,{ok:true,worldId:state.identify(data.code)});}
    if(request.method==='POST'&&request.url==='/join'){
     const data=await readJson(request),welcome=state.join(data);reply(200,{ok:true,...welcome});broadcast('presence');return;
    }
@@ -21,7 +22,7 @@ async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,
    if(request.method==='GET'&&request.url==='/events'){
     streams.get(player.id)?.destroy();streams.set(player.id,response);player.connected=true;
     response.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','Connection':'keep-alive'});response.write(`data: ${JSON.stringify({kind:'world',...state.publicState()})}\n\n`);
-    request.on('close',()=>{if(streams.get(player.id)===response){streams.delete(player.id);player.connected=false;player.pose=undefined;if(!closed)broadcast('presence');}});return;
+    response.on('close',()=>{if(streams.get(player.id)===response){streams.delete(player.id);player.connected=false;player.pose=undefined;if(!closed)broadcast('presence');}});return;
    }
    if(request.method==='POST'&&request.url==='/commit'){
     const result=state.commit(player,await readJson(request));reply(200,result);if(result.ok)broadcast('world');return;

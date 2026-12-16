@@ -1,4 +1,4 @@
-import {installLanMenu} from './lan/menu';
+import {installLanMenu,resumeLanCopy} from './lan/menu';
 import { cookInScene } from './systems/kitchen';
 import {installTravelLoading} from './travel-loading';
 import {installCampfires,placeCampfireInScene,type CampfireScene} from './campfire-controller';
@@ -49,7 +49,7 @@ const ui = new GameUI({
       const r=placeCampfireInScene(c,(x,y)=>!!c.movementBlockedPoint?.(x,y)||(c.swimmingPoint?.(x,y)??0)>0);ui.toast(r.message);if(r.ok)gameAudio.play('craft');return;
     }if(toolId&&!(current instanceof DungeonScene)&&!equipToolCopy(current.getFishingState(),toolId))return;void current.useVillageItem(item);},
   onNewGame: profile => scene.startNew(profile),
-  onContinue: () => scene.continueGame(),
+  onContinue: () => {if(!resumeLanCopy())void scene.continueGame();},
   onTool: (tool,toolId) => {const current=activeForest()??scene;if(toolId&&!(current instanceof DungeonScene)&&!equipToolCopy(current.getFishingState(),toolId))return;current.selectTool(tool);},
   onCraft: recipeId => {const forest=activeForest();if(forest)forest.craftRecipe(recipeId);else scene.craftRecipe(recipeId);},
   onCancelCraft: () => scene.cancelCrafting(),

@@ -6,7 +6,7 @@ const {isDeepStrictEqual}=require('node:util');
 const SHARED_KEYS=Object.freeze([
  'day','time','crops','preparedSoil','restoredFarmSoil','buildings','depletedResources','resourceProgress',
  'groundItems','farmConstruction','machines','animalCare','beekeeping','projects','greenhouse',
- 'communityCenter','survivorCamp','villageInstallations','villageSurvivors','recruitedAnimals',
+ 'communityCenter','villageInstallations','villageSurvivors','recruitedAnimals',
  'campfires','home','petShelter','treeGrowth','resourceFields','resourceMilestones','forageHarvest','orchardHarvest',
  'openFields','mapBaseRevision','propertyShoreRevision','homesteadRevision','mapEdits','forestMapEdits',
  'fishingLakeMapEdits','cityForestMapEdits','villageMapEdits','highlandMapEdits','swampMapEdits','ruinsMapEdits',
@@ -14,6 +14,22 @@ const SHARED_KEYS=Object.freeze([
  'merchantScenes','blacksmithScene','blacksmithHome','blacksmithLayoutRevision',
 ]);
 const sharedSet=new Set(SHARED_KEYS),MAX_BYTES=4*1024*1024;
+// Alterações em canteiros/recursos diferentes podem acontecer no mesmo instante.
+// O mesmo objeto continua exigindo o estado anterior exato, inclusive na remoção.
+function mergeIndependent(key,before,after,current){
+ const coordinate=['crops','preparedSoil','restoredFarmSoil'].includes(key),resource=key==='resourceProgress',names=key==='depletedResources';
+ if(!coordinate&&!resource&&!names)return{ok:false};
+ const identify=value=>coordinate&&Number.isSafeInteger(value?.x)&&Number.isSafeInteger(value?.y)?`${value.x}:${value.y}`:resource&&typeof value?.id==='string'?value.id:names&&typeof value==='string'?value:undefined;
+ const index=values=>{if(values!==undefined&&!Array.isArray(values))return undefined;const map=new Map();for(const value of values??[]){const id=identify(value);if(id===undefined||map.has(id))return undefined;map.set(id,value);}return map;};
+ const base=index(before),next=index(after),live=index(current);if(!base||!next||!live)return{ok:false};
+ for(const id of new Set([...base.keys(),...next.keys()])){
+  if(isDeepStrictEqual(base.get(id),next.get(id)))continue;
+  if(!isDeepStrictEqual(live.get(id),base.get(id)))return{ok:false};
+  if(next.has(id))live.set(id,structuredClone(next.get(id)));else live.delete(id);
+ }
+ return{ok:true,value:[...live.values()]};
+}
+
 const clone=value=>value===undefined?undefined:structuredClone(value);
 function validData(value){
  if(!value||typeof value!=='object'||Array.isArray(value)||value.version!==4)return false;
@@ -41,6 +57,7 @@ class LanState{
   this.host=host;this.flush();
  }
  makePlayer(role,save){return{id:randomUUID(),resumeKey:randomBytes(32).toString('hex'),token:randomBytes(32).toString('hex'),role,personal:subset(save,false),connected:true,sequence:0};}
+ identify(code){if(!safeToken(code,this.code))throw Error('Código de entrada incorreto.');return this.id;}
  authenticate(token){return [...this.players.values()].find(p=>p.token&&safeToken(token,p.token));}
  snapshot(player){const save={...clone(player.personal),...clone(this.world)};if(player.personal.openFields?.animals&&save.openFields)save.openFields.animals=clone(player.personal.openFields.animals);return save;}
  welcome(player){return{worldId:this.id,playerId:player.id,resumeKey:player.resumeKey,token:player.token,role:player.role,revision:this.revision,sharedKeys:SHARED_KEYS,save:this.snapshot(player)};}
@@ -60,17 +77,17 @@ class LanState{
   if(sequence!==player.sequence+1)return{ok:false,message:'Comando fora de ordem. Reconecte à partida.'};
   const reject=message=>({ok:false,message,revision:this.revision,save:this.snapshot(player)});
   if(!validData(save)||!Array.isArray(changes)||changes.length>SHARED_KEYS.length)return reject('A alteração da partida é inválida.');
-  const keys=new Set();
+  const keys=new Set(),merged=new Map();
   for(const change of changes){
    if(!change||!sharedSet.has(change.key)||keys.has(change.key))return reject('Domínio de rede inválido.');keys.add(change.key);
    if(player.role!=='host'&&(change.key==='day'||change.key==='time'))return reject('O anfitrião controla o relógio e a passagem dos dias.');
    // Mesmo quando o valor final coincide, um estado anterior diferente indica
    // disputa. Aceitá-lo duplicaria a recompensa de uma segunda colheita.
-   if(!['day','time'].includes(change.key)&&!isDeepStrictEqual(change.before,this.world[change.key]))return reject('Seu amigo acabou de alterar esse lugar. Aguarde a atualização e tente de novo.');
+   if(!['day','time'].includes(change.key)&&!isDeepStrictEqual(change.before,this.world[change.key])){const result=mergeIndependent(change.key,change.before,change.after,this.world[change.key]);if(!result.ok)return reject('Seu amigo acabou de alterar esse lugar. Aguarde a atualização e tente de novo.');merged.set(change.key,result.value);}
    if(!isDeepStrictEqual(change.after,worldValue(save,change.key)))return reject('Alteração não corresponde à partida enviada.');
   }
   const previousWorld=this.world,previousPersonal=player.personal,previousRevision=this.revision;
-  this.world=clone(this.world);for(const change of changes){if(change.after===undefined)delete this.world[change.key];else this.world[change.key]=clone(change.after);}
+  this.world=clone(this.world);for(const change of changes){const value=merged.has(change.key)?merged.get(change.key):change.after;if(value===undefined)delete this.world[change.key];else this.world[change.key]=clone(value);}
   player.personal=subset(save,false);
   if(!validData(this.snapshot(player))){this.world=previousWorld;player.personal=previousPersonal;return reject('A partida resultante não pôde ser validada.');}
   if(changes.length)this.revision++;
