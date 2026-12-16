@@ -7,15 +7,16 @@
 - **Continuar a partir de:** `release/v0.10.0-preview.54`.
 - **Última versão publicada:** `v0.10.0-preview.53`, commit `4971086`. Workflow Windows `49702398835` concluído; instalador e portátil disponíveis na Release. `main` continua no commit da tag.
 - **Base desta rodada:** `a5971d2`, conferido no remoto após `git fetch --all --tags`; árvore limpa. Lidos AGENTS.md e este arquivo inteiro antes de editar.
-- **Estado:** Junior respondeu “faã isso” ao próximo passo de gerar/validar o instalador. Pacote preview.54 preparado em `83b244f`. Reteste Windows em andamento: `49714844935`, com instalação da preview.53 e atualização para .54, preservação de save/backup/dados LAN e abertura da partida. Conferir o resultado antes de entregar.
+- **Estado:** Junior respondeu “faã isso” ao próximo passo de gerar/validar o instalador. Pacote preview.54 preparado em `83b244f`. Reteste Windows em andamento: `49716851540`, com instalação da preview.53 e atualização para .54, preservação de save/backup/dados LAN e abertura da partida. Conferir o resultado antes de entregar.
 - **Publicação:** pedido atual autoriza gerar e testar o instalador, sem nova release. `package.json`/lock já estão em `0.10.0-preview.54` para identificar o pacote. Não criar tag nem avançar `main`; publicar somente mediante pedido posterior.
 - **Atenção ao publicar:** preparar `NOTAS-<versão>.md` e `LEIA-<versão>.md` em `docs/cenarios/`. Usar destino explícito `HEAD:refs/heads/<branch>` no push, pois há tags antigas com nomes semelhantes a branches. Nunca mover tags publicadas.
 
 ## Feito nesta rodada — instalador Windows
 
 - `83b244f`: versão .54, guia LEIA, workflow manual com opção `test_installer`, scripts de QA Windows e ajuste dos testes de caminhos para multiplataforma.
-- Reteste `49714844935`: `https://github.com/juniorangel2000-commits/Junior/actions/runs/49714844935`. Branch de trabalho, sem tag; etapa de publicação deve ficar ignorada.
+- Reteste `49716851540`: `https://github.com/juniorangel2000-commits/Junior/actions/runs/49716851540`. Branch de trabalho, sem tag; etapa de publicação deve ficar ignorada.
 - Primeiro job `49713255528`: check, suíte e geração Windows passaram; preview.53 reconheceu a partida de QA, atualização instalou .54 e preservou arquivo LAN. A consulta pública retornou falha e interrompeu o restante do teste. `c986bd4` acrescenta diagnóstico e distingue limite comprovado da API (HTTP 403/429 com cota zero) de erro real; novo job precisa concluir o teste da partida.
+- Segundo job `49714844935`: o diagnóstico revelou estado `checking` na asserção, e não uma falha final da consulta. `044df5d` passa a aguardar explicitamente estado terminal no controle Node e separa a geração do instalador do job de QA, permitindo repetir a validação sem recompilar. Primeiro aviso de falha de rede ainda não está confirmado; aguardar o novo resultado.
 - Teste planejado: instalar .53 num runner descartável, criar partida v4 com nome/moedas/madeira/progresso do Wener conhecidos, backup e arquivo LAN; instalar .54 no mesmo local e verificar preservação/launcher/continuação. Resultado ainda pendente.
 
 ## Launcher (rodada anterior)
@@ -53,7 +54,7 @@
 
 ## Em andamento e próximo passo exato
 
-- Acompanhar a execução Windows `49714844935`, corrigir eventuais falhas e baixar o artefato do instalador após sucesso. Atualizar este arquivo e entregar o pacote. Conferência no Wi-Fi físico dos dois PCs continua pendente.
+- Acompanhar a execução Windows `49716851540`, corrigir eventuais falhas e baixar o artefato do instalador após sucesso. Atualizar este arquivo e entregar o pacote. Conferência no Wi-Fi físico dos dois PCs continua pendente.
 - Na próxima publicação, manter versão `0.10.0-preview.54`, preservar assets NSIS e `SHA256SUMS.txt`, completar notas e seguir o protocolo do AGENTS.md (LEIA já preparado). O instalador novo é necessário uma primeira vez para passar a ter o launcher.
 - Servidores de QA usam Vite sem HMR/watch. `scripts/qa-lan.cjs` aceita `QA_URL`; `qa-launcher.cjs` e `qa-lan-room.cjs` precisam de `dist` compilado. Scripts lançam Electron real; não rodar vários pares simultâneos devido à memória.
 - Depois de mudar dados do jogo, rodar `npm run almanaque`; launcher não muda catálogo/dados e não exige regeneração.
