@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Broa de milho | After Rain</title><style>
-/* Wiki 4.0 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 4.1 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('../sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -280,7 +280,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 4.0: Home directory; card proportions retained. */
+/* Wiki 4.1: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -378,7 +378,7 @@ main{gap:10px}
 @media(max-width:820px){.pet-profile-grid,.recovery-grid{grid-template-columns:1fr}.xp-attribute-grid{grid-template-columns:1fr}.xp-inputs input,.xp-inputs select{font-size:16px}.xp-planner{padding:10px}.xp-summary strong{font-size:1.05rem}}
 @media(max-width:360px){.recovery-items,.xp-inputs{grid-template-columns:1fr}}
 
-/* Wiki 4.0: network and recovery guides, consistent with existing parchment panels. */
+/* Wiki 4.1: network and recovery guides, consistent with existing parchment panels. */
 .lan-role-grid,.lan-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:960px;margin:12px 0}
 .lan-card,.lan-note,.lan-diagnostic{padding:14px;background:#fff1d1;border:1px solid #b89a66;min-width:0;max-width:960px;margin:10px 0}
 .lan-note{background:#ead6af;border-left:4px solid #60724d}.lan-card h3,.lan-card h4,.lan-diagnostic h3,.lan-diagnostic h4{margin:0 0 6px}.lan-card p,.lan-note p{margin:5px 0}
@@ -392,14 +392,16 @@ main{gap:10px}
 @media(max-width:820px){.lan-role-grid,.lan-save-states{grid-template-columns:1fr}.lan-diagnostic,.lan-note,.lan-card{padding:10px}.lan-diagnostic-options{grid-template-columns:repeat(2,minmax(0,1fr))}.lan-diagnostic-options button{font-size:.9rem;min-height:48px;padding:7px}.lan-metrics strong{font-size:1.05em}}
 @media(max-width:340px){.lan-diagnostic-options{grid-template-columns:1fr}}
 
-/* Wiki 4.0: audit additions. */
+/* Wiki 4.1: audit additions. */
 .audit-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:960px;margin:12px 0}.audit-card{padding:12px;background:#fff1d1;border:1px solid #b89a66;min-width:0;max-width:960px}.audit-card h3,.audit-card h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-width:0}.audit-card h3 img,.audit-card h4 img{width:38px;height:38px;object-fit:contain;flex-shrink:0}.audit-card p{margin:5px 0;overflow-wrap:anywhere}.audit-card label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:bold}.audit-card input{min-height:44px;max-width:140px;width:100%;font:inherit;font-size:16px;border:1px solid #b89a66;background:#fff6dd;padding:7px;border-radius:4px;color:#4c3922}.request-next{color:#4d653f;font-weight:bold}
 @media(max-width:820px){.audit-cards{grid-template-columns:1fr}.audit-card{padding:10px}}
-/* Wiki 4.0 — filtros e cadeias de obras. */
+/* Wiki 4.1 — filtros e cadeias de obras. */
 .wiki40-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .wiki40-controls label{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
 .wiki40-controls select,.wiki40-controls input{font:inherit;width:100%;max-width:none;min-height:44px;background:#fff5dd;color:#4b371f;border:1px solid #b08c56;border-radius:3px;padding:8px}
 .wiki40-controls>p,.wiki40-controls>h3{grid-column:1/-1}
 .project-path{padding-left:24px;max-width:960px;width:100%}.project-path li{padding:0 0 10px 3px;max-width:none}.project-path li::marker{font-weight:bold;color:#4e6840}.project-plan .audit-card{margin-top:10px}
 @media(max-width:550px){.wiki40-controls{grid-template-columns:1fr}.project-path{padding-left:22px}}
+.route-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;border:1px solid #bc9964;background:#fff3d6;margin:10px 0;padding:8px 12px;min-width:0}.route-progress legend{font-weight:bold;padding:0 6px}.route-progress label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.95rem}.route-progress input{width:20px;height:20px;flex:none;accent-color:#536b44}.route-steps{display:block}.route-steps li{margin:5px 0 10px}.route-steps li small{display:block;line-height:1.5;margin:3px 0 8px}.route-blocked{color:#884521;font-weight:bold}.regional-yield p{overflow-wrap:anywhere}
+@media(max-width:550px){.route-progress{grid-template-columns:1fr}.route-progress label{min-height:40px}}
 </style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a><header class="item-hero"><img class="game-sprite" src="../sprites/cornBroa.png" alt="" loading="lazy" width="48" height="48"><div><div class="eyebrow">After Rain · Enciclopédia</div><h1>Broa de milho</h1><p>Prato do forno de barro. Recupera 50 de vigor. Helena compra.</p><p class="item-meta">Identificador: <code>cornBroa</code></p></div></header><section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section><section><a href="../almanaque.html#ofertas-diarias">Consultar ofertas diárias e estoque ›</a> · <a href="../almanaque.html#servicos-condicionais">Ofertas especiais ›</a></section><section><h2>Comércio — preços base</h2><ul><li>Vender para Helena: 300 C</li></ul></section><section><h2>Receitas relacionadas</h2><ul><li><a href="cornBroa.html">Broa de milho</a>: <a href="cornmeal.html">Fubá</a> × 2, <a href="egg.html">Ovo</a> × 1, <a href="butter.html">Manteiga</a> × 1 · 300 C · +50 vigor</li></ul></section><section><h2>Produção e máquinas</h2><ul><li><a href="clayOven.html">Forno de barro</a>: <a href="cornmeal.html">Fubá</a> × 2, <a href="egg.html">Ovo</a> × 1, <a href="butter.html">Manteiga</a> × 1, <a href="wood.html">Madeira</a> × 1 → <a href="cornBroa.html">Broa de milho</a> × 1 · 720 min</li></ul></section></main></html>
