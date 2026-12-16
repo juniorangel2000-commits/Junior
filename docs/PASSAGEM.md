@@ -4,11 +4,17 @@
 
 - **Atualizado em:** 2026-12-16
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.56`, com a correção do Lago e a sincronização dos moradores.
-- **Última versão publicada:** `v0.10.0-preview.55`, commit `3af05f1`. A `main` aponta para o mesmo commit da tag.
-- **Base desta rodada:** `2c7e60e`, conferido no remoto antes de criar o branch da preview.56.
-- **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
-- **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
+- **Continuar a partir de:** `release/v0.10.0-preview.56`. A próxima publicação deve usar a preview.57.
+- **Última versão publicada:** `v0.10.0-preview.56`, commit `44efb5d`. A `main` aponta para o mesmo commit da tag.
+- **Base desta rodada:** `02ca001`, conferido no remoto antes de preparar a publicação.
+- **Estado:** preview.56 pública, com a correção da chegada ao Lago e a sincronização dos moradores.
+- **Publicação:** Junior pediu “publique para eu baixar”. A preview.56 está disponível no launcher e por download direto.
+
+## Publicação preview.56
+
+- O check, a suíte local e o build passaram. Foram 2.390 testes aprovados e 2 pulados. O empacotamento Windows voltou a passar pela checagem de TypeScript e pela suíte. [Execução do GitHub Actions](https://github.com/juniorangel2000-commits/Junior/actions/runs/49740704323).
+- A release oferece Setup Windows x64, executável portátil, LEIA e SHA256SUMS. [Release pública](https://github.com/juniorangel2000-commits/Junior/releases/tag/v0.10.0-preview.56).
+- O atualizador da preview.55 foi testado contra a API pública e ofereceu a .56. O download público do Setup completou com 441.959.891 bytes e SHA256 `9fd4575bdb5b9fce10bddc521ea4acdbfde9e2af0d9746cfa1b4b52d4e8a9607`, igual ao manifesto. O executável tem cabeçalho Windows PE. Logs em `/tmp/afterrain56-publicacao/`.
 
 ## Wener na passagem para o Lago e moradores em rede
 
@@ -78,7 +84,7 @@
 
 ## Em andamento e próximo passo exato
 
-- A preview.55 é a versão atual do launcher. Quando houver pedido para publicar a preview.56, validar o pacote Windows e testar a chegada ao Lago nos dois PCs usando a mesma versão no Wi-Fi físico.
+- Instalar a preview.56 nos dois PCs e conferir a chegada ao Lago e a reconexão no Wi-Fi físico.
 - Em futuras releases, preservar os nomes do instalador e de `SHA256SUMS.txt`. A versão precisa ser superior a todas as compilações já entregues para aparecer no launcher.
 - Servidores de QA usam Vite sem HMR/watch. `scripts/qa-lan.cjs` aceita `QA_URL`; `qa-launcher.cjs` e `qa-lan-room.cjs` precisam de `dist` compilado. Scripts lançam Electron real; não rodar vários pares simultâneos devido à memória.
 - Depois de mudar dados do jogo, rodar `npm run almanaque`; launcher não muda catálogo/dados e não exige regeneração.
