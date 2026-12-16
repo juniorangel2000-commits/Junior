@@ -112,7 +112,16 @@ for c in chs:
   mrow.append([f'<b>{E(c["title"])}</b><br><small>{lab}</small>','<br>'.join('• '+E(x) for x in c['missions']),f'<b>{E(c["achievement"])}</b><br><small>{E(c["description"])}</small>'])
 miss_tbl=table(['Capítulo','Missões','Conquista'],mrow)
 items_tbl=table(['Item','Identificador','Descrição'],[[illustrated(k,v['name']),E(k),E(v.get('desc') or '')] for k,v in sorted(it.items(),key=lambda kv:kv[1]['name'].casefold())])
-tpl=open(sys.argv[2]).read()
+portal_entries=[('comecando','Primeiros dias','Comece sua jornada','hatchet'),('horta','Agricultura','Sementes e colheitas','turnip'),('animais','Animais','Criação e produtos','egg'),('maquinas','Máquinas','Produção e processamento','cheesePress'),('cozinha','Culinária','Pratos e ingredientes','campfire'),('pesca','Pesca','Espécies e equipamentos','fishingRod'),('mina','Mineração','Minérios e ferramentas','pickaxe'),('fabricacao','Fabricação','Receitas e materiais','workbench'),('vila','Moradores','Comércio e serviços','harvestBasket'),('obras','Construções','Melhorias da propriedade','plank'),('cenarios','Exploração','Regiões do vale','oldMap'),('companheiros','Combate','Companheiros e masmorras','sword'),('missoes','Missões','Capítulos e conquistas','oldMap'),('catalogo','Itens','Enciclopédia completa','backpack'),('recursos-detalhados','Coleta','Atlas de recursos','branch'),('cooperativo','Cooperativo','Jogue em rede','')]
+portal=''.join(f'<a href="#{a}">{sprite(k)}<span><strong>{E(n)}</strong><small>{E(d)}</small></span></a>' for a,n,d,k in portal_entries)
+areas=D['areas']
+forage_rows=[]
+for f in D['forage']:
+  area=areas.get(f['area'],f['area']) if isinstance(areas,dict) else f['area']
+  forage_rows.append([E(str(area)),illustrated(f['item'],N(f['item'])),E(str(f.get('regrow','—'))),E(str(f.get('amount','—')))])
+forage_tbl=table(['Região','Recurso','Regeneração (valor do código)','Quantidade'],forage_rows)
+detailserv=table(['Morador','Serviço','Descrição'],[[E(npcFull.get(n,n)),E(o['label']),E(o.get('desc') or '—')] for n,opts in D['services'].items() for o in opts])
+tpl=open(sys.argv[2]).read().replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
 
