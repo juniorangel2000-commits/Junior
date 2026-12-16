@@ -7,6 +7,7 @@ import {LAKE_CITY_ENTRY,LAKE_CITY_EXIT,CITY_LAKE_ENTRY,CITY_LAKE_EXIT,lakeBlocke
 import {CITY_FOREST_ENTRY,CITY_FOREST_EXIT,VILLAGE_NORTH_ARRIVAL,cityForestBlockedPoint,cityForestTrailDistance} from '../data/city-forest';
 import {LAKE_FISHER_WALK,lakeFisherPose} from './lake-fisher';
 import {villageRoute} from './village-walk';
+import {freeArrival} from './actor-arrival';
 type Point={x:number;y:number};
 export interface FisherTravel extends Point {day:number;area:'village'|'cityForest'|'fishingLake';mode:'village'|'lake'|'to-lake'|'to-village';route:Point[];index:number;routeTime:number;direction:CharacterDirection;distance:number;moving:boolean}
 const SPEED=NPC_WALK_SPEED;
@@ -16,13 +17,27 @@ export function validFisherTravel(value:unknown):value is FisherTravel {
  return point(s)&&Number.isSafeInteger(s.day)&&s.day>=1&&s.day<=999999&&['village','cityForest','fishingLake'].includes(s.area)&&['village','lake','to-lake','to-village'].includes(s.mode)&&CHARACTER_DIRECTIONS.includes(s.direction)&&typeof s.moving==='boolean'&&Number.isFinite(s.distance)&&s.distance>=0&&Number.isFinite(s.routeTime)&&s.routeTime>=0&&Array.isArray(s.route)&&s.route.length<=4000&&s.route.every(point)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.route.length&&(s.mode!=='lake'||s.area==='fishingLake')&&(s.mode!=='village'||s.area==='village');
 }
 const center=(p:Point)=>({x:(p.x+.5)*32,y:(p.y+.5)*32});
+const feet=[[-7,-5],[7,-5],[-7,3],[7,3]];
+export function lakePlayerArrival(save:SaveData,fisher:Point|undefined):Point{
+ const entry=center(save.fishingLakeMapEdits?.points?.entry??LAKE_CITY_ENTRY);
+ const blocked=(x:number,y:number)=>lakeBlockedPoint(x,y,save.fishingLakeMapEdits,true);
+ const saved=save.fishingLakePosition;
+ const preferred=saved&&feet.every(([dx,dy])=>!blocked(saved.x+dx,saved.y+dy))?saved:entry;
+ const actors=fisher?[fisher]:[];
+ return freeArrival(preferred,blocked,actors)??freeArrival(entry,blocked,actors)??entry;
+}
+export function fisherBlocksLakePlayer(fisher:Point,player:Point,point:Point):boolean{
+ const touches=(x:number,y:number)=>Math.abs(fisher.x-x)<9&&Math.abs(fisher.y-y)<5;
+ // Quando o Wener chega por uma passagem ocupada, deixe o jogador sair da sobreposição.
+ return touches(point.x,point.y)&&!feet.some(([dx,dy])=>touches(player.x+dx,player.y+dy));
+}
 export function ensureFisherTravel(save:SaveData):FisherTravel {
  if(save.fisherTravel)return save.fisherTravel;
  const lake=save.damiaoIntroduction===false||save.time>=480&&save.time<690,p=save.damiaoIntroduction===false?CABIN_FISHER_STOP:lakeFisherPose(save.time);
  return save.fisherTravel={day:save.day,area:lake?'fishingLake':'village',mode:lake?'lake':'village',...(lake?p:{x:0,y:0}),route:[],index:0,routeTime:save.damiaoIntroduction===false?480:save.time,direction:'down',distance:0,moving:false};
 }
 function clear(save:SaveData,area:FisherTravel['area'],p:Point):boolean {
- return [[-7,-5],[7,-5],[-7,3],[7,3]].every(([x,y])=>area==='fishingLake'?!lakeBlockedPoint(p.x+x,p.y+y,save.fishingLakeMapEdits):!cityForestBlockedPoint(p.x+x,p.y+y,save.cityForestMapEdits));
+ return feet.every(([x,y])=>area==='fishingLake'?!lakeBlockedPoint(p.x+x,p.y+y,save.fishingLakeMapEdits):!cityForestBlockedPoint(p.x+x,p.y+y,save.cityForestMapEdits));
 }
 function path(save:SaveData,area:FisherTravel['area'],from:Point,to:Point):Point[]{
  const goal={x:Math.floor(to.x/32),y:Math.floor(to.y/32)};

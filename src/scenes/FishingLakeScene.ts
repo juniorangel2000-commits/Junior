@@ -17,6 +17,7 @@ import {DEVELOPMENT_TOOLS} from '../development-tools';
 import type {MapArea} from '../data/default-maps';
 import {setupTreeWind} from '../tree-wind';
 import { advanceBackgroundVillage } from '../systems/village-background';
+import {ensureFisherTravel,fisherBlocksLakePlayer,lakePlayerArrival} from '../systems/fisher-travel';
 import {fishAtBank} from '../fishing-ui';
 import {preloadPetArt} from "../dungeons/pet-sprites";
 import {installWorldCompanion,getWorldPetController} from "../dungeons/world-pet-controller";
@@ -76,9 +77,9 @@ export class FishingLakeScene extends Phaser.Scene{
   this.ui=data.ui;this.onReturn=data.onReturn;this.paused=false;this.leaving=false;this.elapsed=0;this.passage.reset();this.propertyPassage.reset();this.highlandPassage.reset();this.fishing=false;this.wheelZoomDistance=0;this.lastWheelZoomAt=0;
   this.farming=new Farming(this.state.crops,this.state.preparedSoil,this.state.farmingProgress,this.state.restoredFarmSoil);
   this.world=new FishingLakeWorld(this,this.state.fishingLakeMapEdits);
-  const p=this.state.fishingLakePosition,valid=p&&[[-7,-5],[7,-5],[-7,3],[7,3]].every(([dx,dy])=>!this.movementBlockedPoint(p.x+dx,p.y+dy));
-  this.player=new Player(this,this.state.profile,valid?p.x:((this.state.fishingLakeMapEdits?.points?.entry??LAKE_CITY_ENTRY).x+.5)*32,valid?p.y:((this.state.fishingLakeMapEdits?.points?.entry??LAKE_CITY_ENTRY).y+.5)*32,'fishing-lake-player');
-  this.player.facing=directionVector(valid?p.direction??'up':'up');this.player.update(0,this.movementBlockedTile,this.movementBlockedPoint,false,this.swimmingPoint,this.allowCabinStep);
+  const fisher=ensureFisherTravel(this.state),p=lakePlayerArrival(this.state,fisher.area==='fishingLake'?fisher:undefined);
+  this.player=new Player(this,this.state.profile,p.x,p.y,'fishing-lake-player');
+  this.player.facing=directionVector(this.state.fishingLakePosition?.direction??'up');this.player.update(0,this.movementBlockedTile,this.movementBlockedPoint,false,this.swimmingPoint,this.allowCabinStep);
   this.fisher=new LakeFisherVisit(this,()=>this.state,()=>this.player,(x,y)=>lakeBlockedPoint(x,y,this.state.fishingLakeMapEdits),value=>this.setPaused(value),()=>this.updateHUD());
   this.zoom=loadCameraZoom();this.daylight=new Daylight(this,3072,2304);this.daylight.update(this.state.time,false,this.state.day);
   this.cameras.main.setBounds(0,0,3072,2304);this.applyCamera();this.cameras.main.fadeIn(SCENE_FADE_MS);
@@ -116,7 +117,7 @@ export class FishingLakeScene extends Phaser.Scene{
   this.ui.updateCameraZoom(this.zoom,!this.paused);
  }
  private blockedPoint=(x:number,y:number)=>!!this.bentoTravelView?.blocks(x,y)||(lakeBlockedPoint(x,y,this.state.fishingLakeMapEdits));
- private movementBlockedPoint=(x:number,y:number)=>!!this.bentoTravelView?.blocks(x,y)||(lakeBlockedPoint(x,y,this.state.fishingLakeMapEdits,true)||!!this.fisher?.sprite.visible&&Math.abs(this.fisher.sprite.x-x)<9&&Math.abs(this.fisher.sprite.y-y)<5);
+ private movementBlockedPoint=(x:number,y:number)=>!!this.bentoTravelView?.blocks(x,y)||lakeBlockedPoint(x,y,this.state.fishingLakeMapEdits,true)||!!this.fisher?.sprite.visible&&fisherBlocksLakePlayer(this.fisher.sprite,this.player,{x,y});
  private allowCabinStep=(x:number,y:number)=>cabinAllowsStep(this.player,{x,y})&&lakeDeckAllowsStep(this.player,{x,y},(px,py)=>paintedWaterPoint(this.state.fishingLakeMapEdits?.terrain,px,py,(a,b)=>lakeWater(a/32,b/32)))&&lakeElevationAllowsStep(this.player,{x,y});
  private movementBlockedTile=(x:number,y:number)=>this.movementBlockedPoint((x+.5)*32,(y+.5)*32);
  private swimmingPoint=(x:number,y:number)=>lakePier(x/32,y/32)||lakeBridge(x/32,y/32)||cabinFloorPoint(x,y)?0:sampleWaterDepth((px,py)=>!cabinFloorPoint(px,py)&&!lakePier(px/32,py/32)&&!lakeBridge(px/32,py/32)&&paintedWaterPoint(this.state.fishingLakeMapEdits?.terrain,px,py,(x,y)=>lakeWater(x/32,y/32)),x,y);
