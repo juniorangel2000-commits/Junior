@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vidro | After Rain</title><style>
-/* Wiki 3.8 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.9 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('../sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -280,7 +280,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.8: Home directory; card proportions retained. */
+/* Wiki 3.9: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -378,7 +378,7 @@ main{gap:10px}
 @media(max-width:820px){.pet-profile-grid,.recovery-grid{grid-template-columns:1fr}.xp-attribute-grid{grid-template-columns:1fr}.xp-inputs input,.xp-inputs select{font-size:16px}.xp-planner{padding:10px}.xp-summary strong{font-size:1.05rem}}
 @media(max-width:360px){.recovery-items,.xp-inputs{grid-template-columns:1fr}}
 
-/* Wiki 3.8: network and recovery guides, consistent with existing parchment panels. */
+/* Wiki 3.9: network and recovery guides, consistent with existing parchment panels. */
 .lan-role-grid,.lan-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:960px;margin:12px 0}
 .lan-card,.lan-note,.lan-diagnostic{padding:14px;background:#fff1d1;border:1px solid #b89a66;min-width:0;max-width:960px;margin:10px 0}
 .lan-note{background:#ead6af;border-left:4px solid #60724d}.lan-card h3,.lan-card h4,.lan-diagnostic h3,.lan-diagnostic h4{margin:0 0 6px}.lan-card p,.lan-note p{margin:5px 0}
@@ -391,4 +391,8 @@ main{gap:10px}
 .lan-diagnostic{background:#efdbb3;max-width:800px}.lan-diagnostic-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.lan-diagnostic-options button{font:inherit;font-weight:600;min-height:44px;padding:9px;border:1px solid #a78655;border-radius:3px;color:#4b371f;background:#fff1d0;text-align:left;overflow-wrap:anywhere;cursor:pointer}.lan-diagnostic-options button[aria-pressed=true]{color:#fff4db;background:#4f6842;border-color:#344e2b}.lan-diagnostic-results{padding:12px;background:#fff1d0;border:1px solid #b89a66}
 @media(max-width:820px){.lan-role-grid,.lan-save-states{grid-template-columns:1fr}.lan-diagnostic,.lan-note,.lan-card{padding:10px}.lan-diagnostic-options{grid-template-columns:repeat(2,minmax(0,1fr))}.lan-diagnostic-options button{font-size:.9rem;min-height:48px;padding:7px}.lan-metrics strong{font-size:1.05em}}
 @media(max-width:340px){.lan-diagnostic-options{grid-template-columns:1fr}}
+
+/* Wiki 3.9: audit additions. */
+.audit-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:960px;margin:12px 0}.audit-card{padding:12px;background:#fff1d1;border:1px solid #b89a66;min-width:0;max-width:960px}.audit-card h3,.audit-card h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-width:0}.audit-card h3 img,.audit-card h4 img{width:38px;height:38px;object-fit:contain;flex-shrink:0}.audit-card p{margin:5px 0;overflow-wrap:anywhere}.audit-card label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:bold}.audit-card input{min-height:44px;max-width:140px;width:100%;font:inherit;font-size:16px;border:1px solid #b89a66;background:#fff6dd;padding:7px;border-radius:4px;color:#4c3922}.request-next{color:#4d653f;font-weight:bold}
+@media(max-width:820px){.audit-cards{grid-template-columns:1fr}.audit-card{padding:10px}}
 </style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a><header class="item-hero"><img class="game-sprite" src="../sprites/glass.png" alt="" loading="lazy" width="48" height="48"><div><div class="eyebrow">After Rain · Enciclopédia</div><h1>Vidro</h1><p>Placa de vidro fundida pelo Bento com areia da Costa. Usada na estufa e nas obras do Vale.</p><p class="item-meta">Identificador: <code>glass</code></p></div></header><section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section><section><h2>Obras e construções</h2><ul><li>Casa: cozinha nova: <a href="stone.html">Pedra</a> × 40, <a href="plank.html">Tábuas brutas</a> × 30, <a href="glass.html">Vidro</a> × 6</li><li>Estufa: <a href="plank.html">Tábuas brutas</a> × 60, <a href="glass.html">Vidro</a> × 30, <a href="hardwood.html">Madeira nobre</a> × 10</li><li>Estufa: ampliação: <a href="glass.html">Vidro</a> × 30, <a href="plank.html">Tábuas brutas</a> × 30</li><li>Obra do Vale: farol da Costa: <a href="goldIngot.html">Lingote de Ouro</a> × 15, <a href="stone.html">Pedra</a> × 30, <a href="glass.html">Vidro</a> × 10</li><li>Reformar a casa leste: <a href="plank.html">Tábuas brutas</a> × 50, <a href="doorKit.html">Telhado de tábuas</a> × 1, <a href="glass.html">Vidro</a> × 6</li></ul></section></main></html>
