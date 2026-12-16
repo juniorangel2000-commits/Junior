@@ -139,6 +139,18 @@ tool_tbl=table(['Ferramenta','Nível','Eficiência','Durabilidade','Mão de obra
 metal_tbl=table(['Metal','Tempo de fundição (min)','Taxa'],[[E(n),str(eco['smeltMinutes'][k]),str(eco['smeltFee'][k])+' C'] for k,n in D['metals'].items()])
 # Atlas esquemático: posições documentadas em docs/cenarios/MAPA-DO-VALE.md.
 layout={'property':(0,0),'village':(3072,0),'orchard':(6144,192),'forest':(-3072,0),'fishingLake':(0,-2304),'cityForest':(3072,-2304),'ruins':(6144,-2112),'railway':(9216,-2112),'highland':(537,-3328),'survivorCamp':(-3488,-2304),'swamp':(-3072,2304),'openFields':(0,2304),'coast':(0,4608)}
+dc=D['dungeonCatalog']; bal=dc['balance']
+attacks=['Impacto no chão','Investida','Varredura de correntes','Contaminação','Alterna os quatro ataques']
+boss_rows=[]
+boss_sections=[]
+for i,b in enumerate(dc['bosses']):
+  anchor='chefe-'+b['art']
+  boss_rows.append([f'<a href="#{anchor}">{E(b["name"])}</a>',str(b['tier']),f"{b['at']//60} min",str(b['health']),str(b['damage']),str(b['speed']),str(b['xp']),attacks[i]])
+  boss_sections.append(f'<section id="{anchor}" data-title="{E(b["name"])}"><p><a href="#bestiario">← Bestiário</a></p><h2>{E(b["name"])}</h2><p>Rodada {b["tier"]} ou minuto {b["at"]//60} da Praça Central Abandonada.</p><p>Vida do perfil: {b["health"]} · Dano do perfil: {b["damage"]} · Multiplicador de velocidade: {b["speed"]} · XP: {b["xp"]}.</p><h3>Ataque</h3><p>{attacks[i]}. Observe a indicação de perigo e saia da área antes da fase ativa.</p><p>Valores do perfil, sujeitos às regras da simulação.</p></section>')
+bestiary=table(['Chefe','Rodada','Praça','Vida','Dano','Velocidade (fator)','XP','Ataque'],boss_rows)
+bestiary+=f'<h3>Horda de zumbis</h3><p>Parâmetros base: vida {bal["enemyHealth"]}, dano {bal["enemyDamage"]}, velocidade {bal["enemySpeed"]} e XP {bal["enemyXP"]}. A pressão aumenta com o progresso; variantes especiais e corredores alteram o comportamento. Entregador e morador são variantes visuais.</p>'
+bestiary+=table(['Arma','Dano base','Intervalo (s)','Alcance'],[[E(w['name']),str(w['damage']),str(w['cooldown']),str(w['range'])] for w in dc['weapons'].values()])
+bestiary+=table(['Companheiro','Vida','Dano','Velocidade'],[[E(w['name']),str(w['health']),str(w['damage']),str(w['speed'])] for w in dc['pets'].values()])
 resident_rows=[]
 def hhmm(m):return f'{m//60:02d}:{m%60:02d}'
 for n in D['residents']:
@@ -177,7 +189,7 @@ for key in layout:
   aa=table(['Animal','Aparecimento diário'],[[E(animal_names.get(g['kind'],g['kind'])),f"{g['min']}–{g['max']}"] for g in animals]) if animals else '<p>Nenhum animal capturável consta no catálogo exportado para esta região.</p>'
   rr += '<h3>Moradores e rotinas</h3>'+resident_tbl if key=='village' else '<p>Wener costuma visitar o lago entre '+E(D['fisherHours']['label'])+'. A presença depende da introdução e do deslocamento.</p>' if key=='fishingLake' else ''
   region_sections.append(f'<section id="regiao-{key}" data-title="{E(name)}"><p><a href="#inicio">← Voltar ao atlas</a></p><h2>{E(name)}</h2><h3>Recursos catalogados</h3>{rr}<h3>Fauna capturável</h3>{aa}<p>Consulte as rotinas dos moradores no tópico da Vila. Inimigos e demais pontos ainda estão em auditoria.</p></section>')
-tpl=open(sys.argv[2]).read().replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
+tpl=open(sys.argv[2]).read().replace('{{BESTIARY}}',bestiary).replace('{{BOSSPAGES}}',''.join(boss_sections)).replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
 
