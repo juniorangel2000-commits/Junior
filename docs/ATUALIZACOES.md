@@ -33,9 +33,7 @@ tarde; o botão Jogar continua funcionando.
 
 ## Primeira instalação com launcher
 
-A preview.53 publicada anteriormente ainda não tem o launcher. Será necessário
-instalar uma vez a primeira versão que o inclua; daí em diante, o próprio
-launcher poderá buscar e abrir os instaladores das próximas versões.
+Com a preview.53 ou anterior, execute uma vez o Setup da preview.55 para receber o launcher. Quem já usa o launcher de teste da preview.54 pode atualizar direto nele. [Instalador Windows x64 da preview.55](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.55/After-Rain-0.10.0-preview.55-Setup-Windows-x64.exe).
 
 ## Manutenção
 
