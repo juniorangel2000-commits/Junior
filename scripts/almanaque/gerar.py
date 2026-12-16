@@ -217,7 +217,7 @@ items_tbl=table(['Item','Identificador','Descrição'],[[illustrated(k,v['name']
 # Wiki 3.2: links to category hubs, not arbitrary first chapters.
 portal_entries=[
  ('primeiros','Primeiros dias','Comece sua jornada','hatchet',['comecando','controles','tempo','festivais-concursos','vigor','exaustao','alimentos-efeitos','mochila-atalhos']),
- ('agricultura','Agricultura','Sementes e colheitas','turnip',['horta','estufa','cultivo-avancado','irrigacao-automatica']),
+ ('agricultura','Agricultura','Sementes e colheitas','turnip',['horta','estufa','cultivo-avancado','irrigacao-automatica','interior-estufa']),
  ('animais','Animais','Criação e produtos','egg',['animais','fauna','abrigos']),
  ('maquinas','Máquinas','Produção e processamento','cheesePress',['maquinas','automacao-producao']),
  ('culinaria','Culinária','Pratos e ingredientes','campfire',['cozinha','alimentos-efeitos']),
@@ -225,8 +225,8 @@ portal_entries=[
  ('mineracao','Mineração','Minérios e ferramentas','pickaxe',['mina','mina-expedicoes','evolucao-ferramentas','oficina-ferramentas']),
  ('fabricacao','Fabricação','Receitas e materiais','@work',['fabricacao','oficina-ferramentas','automacao-producao']),
  ('moradores','Moradores','Comércio e serviços','@house',['fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos','vila','rotinas-moradores','servicos-detalhados','sobreviventes']),
- ('construcoes','Construções','Melhorias da propriedade','plank',['obras','abrigos']),
- ('exploracao','Exploração','Regiões do vale','oldMap',['atlas','cenarios','regiao-*']),
+ ('construcoes','Construções','Melhorias da propriedade','plank',['obras','abrigos','interior-casa','interior-animais','interior-estufa']),
+ ('exploracao','Exploração','Regiões do vale','oldMap',['atlas','atlas-interiores','interiores-historicos','viagens-montaria','cenarios','regiao-*']),
  ('combate','Combate','Inimigos e masmorras','sword',['companheiros','casinha-companheiros','combate-expedicoes','armas-expedicoes','bestiario','chefe-*']),
  ('missoes','Missões','Capítulos e conquistas','@journal',['missoes','trilha-missoes']),
  ('itens','Itens','Enciclopédia completa','backpack',['catalogo','mochila-atalhos']),
@@ -468,9 +468,18 @@ tpl=tpl.replace('{{GUIDES34}}',render_systems34(D,N,sprite,link,cost))
 from sistemas35 import render_systems35,resident_art
 resident_art(dest,root,D['systems35']['npcs'],icons)
 tpl=tpl.replace('{{GUIDES35}}',render_systems35(D,N,sprite,link,cost,npcFull))
+from sistemas36 import render_systems36
+with Image.open(root/D['systems36']['mine']['file']) as mine_art:
+  mine_art.thumbnail((960,640));mine_art.save(dest/'interior-mine.webp',quality=88)
+tpl=tpl.replace('{{GUIDES36}}',render_systems36(D,N,sprite,link,cost))
 # Contextual cross-links keep existing topic text intact and make the new guides discoverable.
 related={'vigor':[('alimentos-efeitos','Alimentos, vigor e efeitos')],'cozinha':[('alimentos-efeitos','Efeitos e recuperação dos pratos')],'horta':[('cultivo-avancado','Qualidade, adubo e estufas')],'estufa':[('cultivo-avancado','Regras de cultivo e qualidade')],'pesca':[('pesca-progresso','Diário e evolução da pesca')],'coleta':[('ecologia','Árvores e recursos renováveis'),('reciclagem','Sucata e reciclagem')],'mina':[('mina-expedicoes','Expedições, perigos e pedidos da Mina')],'evolucao-ferramentas':[('mina-expedicoes','Expedições e renovação da Mina')],'companheiros':[('casinha-companheiros','Etapas e materiais da casinha')],'vila':[('sobreviventes','Sobreviventes e tarefas')],'missoes':[('trilha-missoes','Trilha de progresso e conquistas')],'dinheiro':[('reciclagem','Reciclagem com Ícaro')]}
 for id, entries in {
+ 'obras':[('interior-casa','Planta e decoração da casa')],
+ 'abrigos':[('interior-animais','Plantas dos abrigos')],
+ 'estufa':[('interior-estufa','Planta da estufa')],
+ 'cenarios':[('atlas-interiores','Atlas de interiores'),('viagens-montaria','Viagens e montaria')],
+ 'mina':[('interiores-historicos','Planta do salão')],
  'vila':[('fichas-moradores','Fichas dos moradores')],
  'rotinas-moradores':[('saidas-moradores','Saídas e encontros'),('conversas-memorias','Conversas e memórias')],
  'servicos-detalhados':[('presentes-amizade','Planejador de amizade'),('historias-moradores','Histórias pessoais')],
@@ -497,7 +506,7 @@ def topic_art(id,fallback):
   if id.startswith('chefe-') and (dest/('boss-'+id[6:]+'.png')).exists():return f'<img class="topic-thumb" src="sprites/boss-{id[6:]}.png" alt="" loading="lazy">'
   if id=='fauna':return '<img class="topic-thumb" src="sprites/animal-goat.png" alt="" loading="lazy">'
   if id=='abrigos':return portal_art('@house')
-  distinct={'fichas-moradores':'npc-rosa','presentes-amizade':'honey','historias-moradores':'@journal','conversas-memorias':'npc-bento','saidas-moradores':'oldMap','festivais-concursos':'daisy','mochila-atalhos':'backpack','oficina-ferramentas':'hammer','irrigacao-automatica':'waterPump','automacao-producao':'forge','combate-expedicoes':'sword','armas-expedicoes':'sword','pesca-progresso':'fishingRod','mina-expedicoes':'lantern','alimentos-efeitos':'heartyBreakfast','cultivo-avancado':'fertilizer','ecologia':'oakSeed','reciclagem':'gear','casinha-companheiros':'@house','sobreviventes':'@house','trilha-missoes':'@journal','controles':'@controls','tempo':'@journal','vigor':'herbalTonic','exaustao':'homemadeBread','estufa':'strawberry','evolucao-ferramentas':'hammer','rotinas-moradores':'@journal','servicos-detalhados':'goldIngot','bestiario':'lantern','recursos-detalhados':'stone','versoes':'@journal'}
+  distinct={'atlas-interiores':'@map','interior-casa':'@house','interior-animais':'egg','interior-estufa':'turnip','interiores-historicos':'lantern','viagens-montaria':'oldMap','fichas-moradores':'npc-rosa','presentes-amizade':'honey','historias-moradores':'@journal','conversas-memorias':'npc-bento','saidas-moradores':'oldMap','festivais-concursos':'daisy','mochila-atalhos':'backpack','oficina-ferramentas':'hammer','irrigacao-automatica':'waterPump','automacao-producao':'forge','combate-expedicoes':'sword','armas-expedicoes':'sword','pesca-progresso':'fishingRod','mina-expedicoes':'lantern','alimentos-efeitos':'heartyBreakfast','cultivo-avancado':'fertilizer','ecologia':'oakSeed','reciclagem':'gear','casinha-companheiros':'@house','sobreviventes':'@house','trilha-missoes':'@journal','controles':'@controls','tempo':'@journal','vigor':'herbalTonic','exaustao':'homemadeBread','estufa':'strawberry','evolucao-ferramentas':'hammer','rotinas-moradores':'@journal','servicos-detalhados':'goldIngot','bestiario':'lantern','recursos-detalhados':'stone','versoes':'@journal'}
   return portal_art(distinct.get(id,fallback))
 category_pages=[]
 for key,name,desc,art,patterns in portal_entries:

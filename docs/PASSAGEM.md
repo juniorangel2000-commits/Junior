@@ -10,6 +10,11 @@
 - **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
 - **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
 
+## Wiki 3.6 — Atlas de interiores e viagens
+- Seis tópicos novos, 21 plantas interativas de interiores fixos, atlas conectado às fichas, guia de viagem e montaria. 82 tópicos e 177 fichas.
+- Planta da ferraria atual, nove lojas e centro comunitário. Amostragem por bloco, não representa o save.
+- Sem alteração no jogo; testes preservados e estendidos.
+
 ## Wiki 3.5 — Diário social
 - Seis novos tópicos de moradores, presentes, histórias, conversas, saídas e festivais; 76 tópicos, 177 fichas de itens, quatro calculadoras anteriores e 18 categorias.
 - Consulta de presentes derivada da função real de gosto do jogo; previsão de afinidade local. Dez sprites de moradores extraídos de quadros originais e corrigidos.

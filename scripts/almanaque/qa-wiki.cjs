@@ -93,7 +93,7 @@ const output = process.env.WIKI_SCREENSHOTS;
       assert(await get('.item-hero img').evaluate(img=>img.complete&&img.naturalWidth>0));await noOverflow();await screenshot('ficha');
       await get('.back-link').click();await page.waitForURL(/#catalogo$/);
       // 3.3: new source-based guides and personal chapter tracking.
-      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes','mochila-atalhos','oficina-ferramentas','irrigacao-automatica','automacao-producao','combate-expedicoes','armas-expedicoes','fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos']){
+      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes','mochila-atalhos','oficina-ferramentas','irrigacao-automatica','automacao-producao','combate-expedicoes','armas-expedicoes','fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos','atlas-interiores','interior-casa','interior-animais','interior-estufa','interiores-historicos','viagens-montaria']){
         await page.goto(root+'#'+id);await get('#'+id).waitFor({state:'visible'});await noOverflow();
         assert(await get('#'+id+' .guide-source').count()===1);
         if(mobile)assert(await get('#'+id+' .guide-table').evaluateAll(tables=>tables.every(t=>t.scrollWidth<=t.clientWidth+1)),'guide table clipped');
@@ -116,6 +116,15 @@ const output = process.env.WIKI_SCREENSHOTS;
       assert.equal(await get('.social-story').count(),10);assert.equal(await get('.social-festival').count(),4);
       await page.goto(root+'#historias-moradores');await get('#historias-moradores').waitFor({state:'visible'});await get('.social-story summary').first().click();await noOverflow();await screenshot('historias');
       await page.goto(root+'#trilha-missoes');await get('#trilha-missoes').waitFor({state:'visible'});
+      await page.goto(root+'#atlas-interiores');await get('#atlas-interiores').waitFor({state:'visible'});assert.equal(await get('.interior-directory a').count(),5);await screenshot('atlas-interiores');
+      await get('.interior-directory a[href="#interior-casa"]').click();await get('#interior-casa').waitFor({state:'visible'});
+      const plan=get('#interior-casa .interior-map-card').first();assert.equal(await plan.locator('.interior-tile').count(),120);
+      await plan.locator('.interior-pin').first().click();assert((await plan.locator('.interior-info').textContent()).includes('Porta para a propriedade'));await noOverflow();await screenshot('interior-casa');
+      assert.equal(await get('.interior-map-card').count(),21);assert.equal(await get('#interior-casa .interior-fold').count(),9);await get('#interior-casa .interior-fold summary').first().click();assert.equal(await get('#interior-casa .interior-fold').first().locator('.interior-tile').count(),216);await noOverflow();
+      await page.goto(root+'#interior-estufa');await get('#interior-estufa').waitFor({state:'visible'});assert.equal(await get('#interior-estufa .interior-tile.plot').count(),72);
+      await get('#interior-estufa .interior-legend-point').last().click();assert((await get('#interior-estufa .interior-info').last().textContent()).includes('Reabastece'));await screenshot('interior-estufa');
+      await page.goto(root+'#interiores-historicos');await get('#interiores-historicos').waitFor({state:'visible'});assert(await get('.mine-room-art').evaluate(async im=>{await im.decode();return im.naturalWidth>0}));await screenshot('interior-historico');
+      await page.goto(root+'#trilha-missoes');await get('#trilha-missoes').waitFor({state:'visible'});
       const tracker=get('#trilha-missoes');const checks=tracker.locator('[data-chapter]');
       assert.equal(await checks.count(),47);
       await tracker.locator('#chapter-reset').click();await checks.first().check();
@@ -130,7 +139,7 @@ const output = process.env.WIKI_SCREENSHOTS;
         const failures=[];for(const src of srcs){const im=new Image();im.src=src;try{await im.decode();if(!im.naturalWidth)throw Error('empty')}catch{failures.push(src)}}
         return {forms:forms.length,sprites:srcs.length,failures,sections:document.querySelectorAll('main section').length,cards:document.querySelectorAll('.inventory-card').length};
       });
-      assert.equal(audit.forms,4);assert.equal(audit.sections,76);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
+      assert.equal(audit.forms,4);assert.equal(audit.sections,82);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
       console.log(name,JSON.stringify(audit));await page.close();
     }
   } finally {await browser.close()}

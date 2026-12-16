@@ -71,3 +71,16 @@ Fontes vinculadas em cada guia. Valores exportados em `sistemas34-dados.ts`; sem
 | Festivais | quatro datas, horários, anfitriões, todas as opções de concurso, recompensa e afinidade |
 
 Exportação: `sistemas35-dados.ts`, consulta real de `giftTaste` e `giftable`, sem mudança de balanceamento. O planejador estima ações repetidas, não lê o save e não prevê presença por clima; a Wiki não afirma que exista romance ou casamento. Permanecem para auditoria detalhada mapas internos, resgates e atributos permanentes, sincronização/cooperativo e eventos de outros sistemas.
+
+## Revisão 3.6 — Atlas de interiores e viagens
+
+| Módulo | Cobertura adicional |
+|---|---|
+| Casa | planta inicial, quatro dimensões, móveis e limites de decoração |
+| Vila | planta da ferraria atual (smith-layout), nove lojas com posição-base, centro comunitário |
+| Animais | quatro interiores com instalações fixas |
+| Estufa | dois níveis, 24/48 canteiros, porta e barril |
+| Ruínas/estação/mina | plantas fixas, pontos de inspeção e acessos; arte original do salão da mina |
+| Viagens | passagem direcional, doma, montaria, restrições de água e entrada |
+
+As plantas são esquemáticas amostradas a partir do código, não substituem a colisão por pixel nem o estado de uma partida. Galerias procedurais e configurações do editor variam. Restam auditorias aprofundadas de resgates, atributos permanentes, cooperação e sincronização.

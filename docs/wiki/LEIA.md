@@ -37,3 +37,7 @@ Seis novos guias de mecânicas: mochila/atalhos, condição e reparação de fer
 ## Wiki 3.5 — Diário social
 
 Seis tópicos sociais organizados em Moradores: fichas ilustradas, consulta de presentes e planejador de afinidade, histórias pessoais, conversas e memórias, saídas e encontros, festivais e concursos. A ferramenta de presentes usa as reações obtidas executando as funções de jogo sobre todos os itens presenteáveis, sem alterar o save. Dez retratos de sprites reais (quadros south corrigidos quando disponíveis). Os guias anteriores permanecem. Sem romance ou casamento documentados na implementação social atual.
+
+## Wiki 3.6 — Atlas de interiores e viagens
+
+Seis novos tópicos, 21 plantas esquemáticas interativas com pontos de referência, casa inicial e melhorias, ferraria atual, nove lojas, centro comunitário, quatro abrigos, dois níveis de estufa, porão, estação e salão da Mina. Diagramas derivados do estado padrão, amostrando a geometria nos centros dos blocos; não representam o save nem um mapa exato de colisão. A estufa usa a posição dos canteiros e o limite da sala. As galerias variáveis não recebem planta fixa. Guia de montaria e passagem entre cenários. Mantém 82 tópicos, 177 fichas, 18 categorias e quatro calculadoras anteriores.
