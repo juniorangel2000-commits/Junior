@@ -15,10 +15,11 @@ describe('ações comuns na fazenda cooperativa',()=>{
   next.inventory.wood=99;
   next.depletedResources=['standingTree-test'];
   next.resourceProgress=[{id:'vein-test',hits:2}];
+  next.animalCare={day:state.day,animals:{}};
   const world={removeResource:vi.fn(),depleted:new Set<string>()};
   const scene={state,farming:new Farming(state.crops),resources:new Resources(),world,syncSprites:vi.fn(),player:{}};
   const player=scene.player;
-  expect(applyRoutineWorld(scene,next,['crops','depletedResources','resourceProgress'])).toBe(true);
+  expect(applyRoutineWorld(scene,next,['crops','depletedResources','resourceProgress','animalCare'])).toBe(true);
   expect(scene.state).toBe(state);
   expect(scene.player).toBe(player);
   expect(state.inventory.wood).toBe(7);

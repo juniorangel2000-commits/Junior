@@ -42,6 +42,11 @@ export function spendVigor(s:SaveData,amount:number):void{
 /** Exausto (vigor zerado e sem o extra do café): anda mais devagar até comer ou dormir. */
 export const EXHAUSTED_SPEED=.7;
 export const exhausted=(s:SaveData)=>(s.villageProgress?.vigor??100)<=0&&extraVigor(s)<=0;
+export const EXHAUSTED_MESSAGE='Sem vigor. Caminhe até a cama ou coma algo para recuperar as forças.';
+export function blockExhausted(save:SaveData,ui:{toast(message:string):void}):boolean{
+ if(!exhausted(save))return false;
+ ui.toast(EXHAUSTED_MESSAGE);return true;
+}
 export const playerSpeedFactor=(s:SaveData)=>(s.inventory.boots>0?1.08:1)*(hasFoodEffect(s,'watermelonJuice')?SPEED_BONUS:1)*(exhausted(s)?EXHAUSTED_SPEED:1);
 /** Dormir na cama recupera todo o vigor. */
 /** Quarto da casa ampliada: acorda com 120 de vigor (preview.48). */

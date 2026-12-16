@@ -1,3 +1,4 @@
+import {blockExhausted} from '../systems/food-effects';
 import {createGroundRuntime} from '../systems/ground-items';
 import {createMineMissionRuntime} from '../systems/mine-missions';
 import {bentoSceneWriter} from '../systems/bento-commit';
@@ -34,7 +35,6 @@ import {loadCameraZoom,saveCameraZoom,stepCameraZoom} from '../camera-zoom';
 import {LAKE_CITY_ENTRY,LAKE_CITY_EXIT,LAKE_PROPERTY_ENTRY,LAKE_PROPERTY_EXIT,CITY_LAKE_ENTRY,PROPERTY_LAKE_ENTRY,lakeBlockedPoint,lakeWater,lakePier,lakeBridge,lakeDeckAllowsStep,lakeElevationAllowsStep} from '../data/fishing-lake';
 import {FishingLakeWorld,preloadFishingLake} from '../fishing-lake-world';
 
-import {playerSpeedFactor} from '../systems/food-effects';
 interface FishingLakeStart{save:SaveData;ui:GameUI;onReturn:(save:SaveData,title?:boolean)=>void;fromCity?:boolean}
 export class FishingLakeScene extends Phaser.Scene{
  private groundRuntime=createGroundRuntime(()=>this.snapshotState(),saveGame,()=>this.state,()=>this.state.inventory,()=>this.player,()=>'fishingLake',(x,y)=>this.blockedPoint(x,y)||this.swimmingPoint(x,y)>0,()=>!this.paused&&!this.leaving&&!this.ui.isModalOpen()&&!document.hidden,()=>{this.updateHUD();});
@@ -130,12 +130,13 @@ export class FishingLakeScene extends Phaser.Scene{
   if(key==='c'){e.preventDefault();this.ui.toggleCrafting(this.state.inventory,false);return;}
   if(key==='b'){e.preventDefault();this.ui.toast('Construa na propriedade.');return;}
   if(this.paused)return;
+  if((key==='e'||key==='g')&&blockExhausted(this.state,this.ui))return;
   if(e.key>='1'&&e.key<='9'){this.ui.activateSlot(Number(e.key)-1);return;}
   if(key==='e'&&!this.ui.isModalOpen()&&this.fisher?.open())return;
   if(key==='e'&&this.nearFishing()&&!this.ui.isModalOpen())void this.useVillageItem('fishingRod');
   if(['+','=','-','_','Home'].includes(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();this.changeCameraZoom(e.key==='Home'?0:e.key==='-'||e.key==='_'?-1:1);}
  }
- private pointer=(pointer:Phaser.Input.Pointer):void=>{if(!this.paused&&!this.leaving&&!this.ui.isModalOpen()&&pointer.button===0&&this.fisher&&Math.hypot(pointer.worldX-this.fisher.sprite.x,pointer.worldY-this.fisher.sprite.y+24)<42)this.fisher.open();};
+ private pointer=(pointer:Phaser.Input.Pointer):void=>{if(!this.paused&&!this.leaving&&!this.ui.isModalOpen()&&pointer.button===0&&this.fisher&&Math.hypot(pointer.worldX-this.fisher.sprite.x,pointer.worldY-this.fisher.sprite.y+24)<42&&!blockExhausted(this.state,this.ui))this.fisher.open();};
  private applyCamera=():void=>{
   if(!this.player)return;
   this.cameras.main.setBounds(0,0,3072,2304).setZoom(2*this.zoom).startFollow(this.player,false,1,1).centerOn(this.player.x,this.player.y);
@@ -205,7 +206,7 @@ export class FishingLakeScene extends Phaser.Scene{
  update(time:number,ms:number):void{
   if(!this.player||this.leaving)return;this.player.sprite.setDepth(cabinActorDepth(this.player.x,this.player.y));this.daylight.update(this.state.time,false,this.state.day);this.world.update(time);
   if(this.paused||this.leaving||this.ui.isModalOpen()||document.hidden)return;
-  const dt=Math.min(ms/1000,.1),before={x:this.player.x,y:this.player.y};this.player.speedMultiplier=playerSpeedFactor(this.state);this.player.update(dt,this.movementBlockedTile,this.movementBlockedPoint,true,this.swimmingPoint,this.allowCabinStep);this.player.sprite.setDepth(cabinActorDepth(this.player.x,this.player.y));
+  const dt=Math.min(ms/1000,.1),before={x:this.player.x,y:this.player.y};this.player.applyVigor(this.state);this.player.update(dt,this.movementBlockedTile,this.movementBlockedPoint,true,this.swimmingPoint,this.allowCabinStep);this.player.sprite.setDepth(cabinActorDepth(this.player.x,this.player.y));
   if(this.passage.update(before,this.player,this.state.fishingLakeMapEdits?.points?.exit??LAKE_CITY_EXIT,this.state.fishingLakeMapEdits?.points?.entry??LAKE_CITY_ENTRY)){this.leave();return;}
   if(this.highlandPassage.update(before,this.player,LAKE_HIGHLAND_EXIT,LAKE_HIGHLAND_RETURN)){this.enterHighland();return;}
   if(this.propertyPassage.update(before,this.player,LAKE_PROPERTY_EXIT,LAKE_PROPERTY_ENTRY)){this.leave(false,true);return;}

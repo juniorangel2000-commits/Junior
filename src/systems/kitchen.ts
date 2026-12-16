@@ -6,6 +6,7 @@ import {Inventory} from './inventory';
 import {createVillageProgress} from '../data/village-progress';
 import {takeIngredientsQuality,gainQuality,qualityName,qualityPrice,takeBest,QUALITY_FACTOR,type Quality} from './item-quality';
 import {HOME_HEIGHT,HOME_WIDTH,validateHome,type HomeData} from './home';
+import {exhausted,EXHAUSTED_MESSAGE} from './food-effects';
 type Result={ok:boolean;message:string};
 type Writer=(d:SaveData)=>boolean;
 const fail=(message:string):Result=>({ok:false,message});
@@ -41,6 +42,7 @@ export function cookCheck(s:SaveData,id:string,station:CookingStation):Result&{r
 export const dishCost=(r:DishRecipe)=>({...r.ingredients,[STOVE_FUEL]:(r.ingredients[STOVE_FUEL]??0)+1});
 /** Cozinha um prato no fogão ou na fogueira: gasta os ingredientes e 1 madeira; salva antes de aplicar. */
 export function cookDish(s:SaveData,id:string,write:Writer,station:CookingStation='stove'):Result{
+ if(exhausted(s))return fail(EXHAUSTED_MESSAGE);
  const check=cookCheck(s,id,station);if(!check.recipe)return check;const r=check.recipe;
  const d=structuredClone(s),inv=new Inventory(d.inventory),cost=station!=='campfire'&&hasKitchen(s)?{...r.ingredients}:dishCost(r);
  if(!inv.transact(cost,{[r.id]:1}))return fail('Libere espaço na mochila para o prato.');
@@ -73,6 +75,7 @@ export const discoveryMessage=(r:DishRecipe)=>`Receita encontrada: ${r.name}. El
 /** Cozinha em qualquer cenário: altera o estado do cenário, sincroniza a mochila dele
  * (Vale e Vila guardam uma cópia própria) e salva; se salvar falhar, desfaz tudo. */
 export function cookInScene(s:SaveData,id:string,station:CookingStation,persist:()=>boolean,sync:(inventory:SaveData['inventory'])=>void=()=>{}):Result{
+ if(exhausted(s))return fail(EXHAUSTED_MESSAGE);
  const check=cookCheck(s,id,station);if(!check.recipe)return check;const r=check.recipe;
  const before=s.inventory,beforeQuality=structuredClone(s.itemQuality),inv=new Inventory(structuredClone(before));
  if(!inv.transact(dishCost(r),{[r.id]:1}))return fail('Libere espaço na mochila para o prato.');

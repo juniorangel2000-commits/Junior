@@ -1,3 +1,6 @@
+import {createNewSave} from "../src/systems/save";
+import {useConsumable} from "../src/systems/consumables";
+import {EXHAUSTED_SPEED} from "../src/systems/food-effects";
 import {describe,it,expect,vi} from 'vitest';
 import type Phaser from 'phaser';
 import {Player,PLAYER_SPEED,PLAYER_RUN_MULTIPLIER} from '../src/player';
@@ -50,4 +53,21 @@ describe('velocidade dos personagens',()=>{
   expect(MERCHANT_DAILY_PLAN.speed).toBe(PLAYER_SPEED);
   expect(BENTO_WEEKLY_PLAN.speed).toBe(PLAYER_SPEED);
  });
+});
+
+it('continua andando com vigor zerado, mesmo segurando Shift',()=>{
+ const {player,keys}=fixture(CHARACTERS[0].id);
+ const save=createNewSave(createCharacterProfile('Caminhante'));
+ save.villageProgress!.vigor=0;
+ keys.D.isDown=keys.SHIFT.isDown=true;
+ player.applyVigor(save);
+ player.update(.2,()=>false);
+ expect(player.x-300).toBeCloseTo(PLAYER_SPEED*EXHAUSTED_SPEED*.2);
+ expect(player.isRunning).toBe(false);
+ save.inventory.meal=1;
+ expect(useConsumable(save,'oldMap').ok).toBe(false);
+ expect(useConsumable(save,'meal').ok).toBe(true);
+ player.applyVigor(save);
+ player.update(.2,()=>false);
+ expect(player.isRunning).toBe(true);
 });

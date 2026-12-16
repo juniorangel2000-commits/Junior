@@ -4,10 +4,12 @@ import type {SaveData,ItemId} from '../types';
 import {Inventory} from './inventory';
 import {craft} from './crafting';
 import {useConsumable} from './consumables';
+import {exhausted,EXHAUSTED_MESSAGE} from './food-effects';
 type Result={ok:boolean;message:string};
 type Writer=(draft:SaveData)=>boolean;
 function persist(write:Writer,draft:SaveData):boolean{try{return write(draft);}catch{return false;}}
 export function craftInField(save:SaveData,id:string,write:Writer):Result{
+ if(exhausted(save))return{ok:false,message:EXHAUSTED_MESSAGE};
  const draft=structuredClone(save),inventory=new Inventory(draft.inventory),result=craft(id,inventory,false,draft.villageProgress);
  if(!result.ok)return result;draft.inventory={...inventory.data};
  if(!persist(write,draft))return{ok:false,message:'Não foi possível salvar. Os materiais foram preservados.'};

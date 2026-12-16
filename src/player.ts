@@ -5,7 +5,8 @@ import {SwimmingController} from './swimming/controller';
 import {SWIMMING_CONFIG} from './swimming/config';
 import { SwimmingVisual, prepareSwimmingTextures, SWIM_SPEED_FACTOR } from './swimming';
 import Phaser from 'phaser';
-import type { CharacterProfile } from './types';
+import type { CharacterProfile, SaveData } from './types';
+import {exhausted,playerSpeedFactor} from './systems/food-effects';
 import { createCharacterFrames } from './art';
 import { CHARACTER_WIDTH, CHARACTER_HEIGHT } from './character-sprites';
 import { characterFrame, directionFromVector } from './character-directions';
@@ -33,6 +34,11 @@ export class Player {
   isSwimming=false;
   isRunning=false;
   speedMultiplier=1;
+  private walkingOnly=false;
+  applyVigor(save:SaveData):void{
+    this.walkingOnly=exhausted(save);
+    this.speedMultiplier=playerSpeedFactor(save);
+  }
   readonly swimming=new SwimmingController();
   get characterId(){return resolveCharacter(this.profile).id;}
   get swimState(){return this.swimming.state;}
@@ -75,7 +81,7 @@ export class Player {
     const depthAt=(x:number,y:number):number=>{const value=isWaterPoint?.(x,y);return typeof value==='number'?Math.max(0,Math.min(1,value)):value?1:0;};
     const initialDepth=depthAt(this.x,this.y);
     const swimAmount=Math.max(0,(initialDepth-SWIMMING_CONFIG.deepThreshold)/(1-SWIMMING_CONFIG.deepThreshold));
-    const wantsRun=movementEnabled&&!!this.keys.SHIFT?.isDown&&initialDepth<=.005;
+    const wantsRun=movementEnabled&&!this.walkingOnly&&!!this.keys.SHIFT?.isDown&&initialDepth<=.005;
     const speed=PLAYER_SPEED*this.speedMultiplier*(this.mount?MOUNT_SPEED:1)*(wantsRun?(this.mount?1.25:PLAYER_RUN_MULTIPLIER):1)*(1-(1-SWIM_SPEED_FACTOR)*swimAmount);
     const inputX = movementEnabled ? Number(this.keys.D.isDown || this.keys.RIGHT.isDown) - Number(this.keys.A.isDown || this.keys.LEFT.isDown) : 0;
     const inputY = movementEnabled ? Number(this.keys.S.isDown || this.keys.DOWN.isDown) - Number(this.keys.W.isDown || this.keys.UP.isDown) : 0;

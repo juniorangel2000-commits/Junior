@@ -4,6 +4,7 @@ import {ITEM_IDS,ITEM_NAMES} from '../data/items';
 import {availableSpecimens} from './fishing-progress';
 import {fishSpecies,validFishingReward,type FishSpecimen} from '../data/fishing-catches';
 import {syncToolInstances,individualTool,activeToolCopy,validToolCopy,type ToolCopy} from './tool-instances';
+import {exhausted,EXHAUSTED_MESSAGE} from './food-effects';
 export const GROUND_ITEM_LIFETIME=2*1440;
 const SPACES=['openFields','property','home','forest','village','cityForest','fishingLake','survivorCamp','highland','swamp','ruins','ruins-cellar','railway','railway-hall','coast','orchard','mine','mining','blacksmith','community'];
 export const validGroundSpace=(s:unknown):s is string=>typeof s==='string'&&(SPACES.includes(s)||/^shop:[a-z]{2,24}$/.test(s));
@@ -22,7 +23,7 @@ export function resourceGroundSink(s:SaveData,space:string,p:TilePoint):(cost:It
 export function createGroundRuntime(snapshot:()=>SaveData,write:GroundRuntime['write'],root:()=>SaveData,stock:()=>SaveData['inventory'],player:GroundRuntime['player'],space:GroundRuntime['space'],blocked:GroundRuntime['blocked'],enabled:GroundRuntime['enabled'],changed:()=>void):GroundRuntime{return{read:root,snapshot:()=>structuredClone(snapshot()),write,player,space,blocked,enabled,apply:d=>{const s=root();s.groundItems=d.groundItems;s.inventory={...d.inventory};Object.assign(stock(),d.inventory);s.fishingProgress=d.fishingProgress;s.worldWeapon=d.worldWeapon;s.equippedTool=d.equippedTool;s.progress=d.progress;changed();}};}
 const fail=(message:string)=>({ok:false,message});
 function commit(rt:GroundRuntime,d:SaveData,message:string){try{if(!rt.write(d))return fail('Não foi possível salvar. Os itens foram preservados.');}catch{return fail('Não foi possível salvar. Os itens foram preservados.');}rt.apply(d);return{ok:true,message};}
-export function dropInventoryItem(rt:GroundRuntime,item:ItemId,amount=1,toolId?:number){const d=rt.snapshot();syncToolInstances(d.inventory,d.economy6?.tools);const inventory=new Inventory(d.inventory);if(!ITEM_IDS.includes(item)||!Number.isSafeInteger(amount)||amount<1||!inventory.has(item,amount))return fail('A mochila não permite soltar esta quantidade.');const p=rt.player();let point:TilePoint|undefined;
+export function dropInventoryItem(rt:GroundRuntime,item:ItemId,amount=1,toolId?:number){const d=rt.snapshot();if(exhausted(d))return fail(EXHAUSTED_MESSAGE);syncToolInstances(d.inventory,d.economy6?.tools);const inventory=new Inventory(d.inventory);if(!ITEM_IDS.includes(item)||!Number.isSafeInteger(amount)||amount<1||!inventory.has(item,amount))return fail('A mochila não permite soltar esta quantidade.');const p=rt.player();let point:TilePoint|undefined;
  for(const offset of [[32,0],[-32,0],[0,32],[0,-32],[0,0]]){const t={x:p.x+offset[0],y:p.y+offset[1]};if([[-4,-4],[4,-4],[-4,4],[4,4]].every(([dx,dy])=>!rt.blocked(t.x+dx,t.y+dy))){point=t;break;}}
  if(!point)return fail('Aproxime-se de um chão livre e seco para soltar itens.');
  if(individualTool(item)){
@@ -36,7 +37,7 @@ export function dropInventoryItem(rt:GroundRuntime,item:ItemId,amount=1,toolId?:
  if(!addGroundItems(d,{[item]:amount},rt.space(),point,true,specimens))return fail('Recolha alguns itens do chão antes de soltar mais.');d.inventory=inventory.data;return commit(rt,d,`${amount} ${ITEM_NAMES[item]} no chão. Desaparece após dois dias do jogo.`);
 }
 /** Collect only reachable, mature drops; a full bag leaves every item on the ground. */
-export function collectGroundItems(rt:GroundRuntime):{ok:boolean;message:string}{if(!rt.enabled())return fail('');const current=rt.read?.()??rt.snapshot();if(!current.groundItems?.items.length)return fail('');const d=rt.snapshot(),p=rt.player(),clock=groundClock(d);let changed=false,picked=0;const keep:GroundItem[]=[];const inventory=new Inventory(d.inventory);
+export function collectGroundItems(rt:GroundRuntime):{ok:boolean;message:string}{if(!rt.enabled())return fail('');const current=rt.read?.()??rt.snapshot();if(exhausted(current)||!current.groundItems?.items.length)return fail('');const d=rt.snapshot(),p=rt.player(),clock=groundClock(d);let changed=false,picked=0;const keep:GroundItem[]=[];const inventory=new Inventory(d.inventory);
  for(const drop of groundItems(d)){
   if(groundExpired(d,drop)){changed=true;continue;}
   if(drop.space!==rt.space()){keep.push(drop);continue;}

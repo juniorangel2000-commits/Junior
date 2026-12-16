@@ -1,3 +1,4 @@
+import {blockExhausted} from '../systems/food-effects';
 import {NEW_RESIDENTS,residentDoor,type NewResident} from '../data/new-residents';
 import {atTrainStop,drawTrainSign,offerTrain,trainRunning} from '../train-travel';
 import {projectDone} from '../systems/projects';
@@ -98,7 +99,6 @@ import {freeArrival,actorsOverlap} from '../systems/actor-arrival';
 import {DEVELOPMENT_TOOLS} from '../development-tools';
 import type {MapArea} from '../data/default-maps';
 
-import {playerSpeedFactor} from '../systems/food-effects';
 import {FestivalDecor} from '../festival-decor';
 import {festivalNow,festivalOn,festivalContestDone,enterFestivalContest} from '../systems/festivals';
 export interface VillageStart {resumeCityForest?:'cityForest'|'ruins'|'railway';resumeOrchard?:boolean;save:SaveData;ui:GameUI;onReturn:(save:SaveData,title?:boolean)=>void}
@@ -434,6 +434,7 @@ export class VillageScene extends Phaser.Scene {
   this.time.delayedCall(SCENE_FADE_MS,()=>{if(this.leaving)return;if(id)this.completeGuide(id);this.guide=undefined;this.setMerchantRoom(id);this.changingRoom=false;this.cameras.main.fadeIn(SCENE_FADE_MS);gameAudio.play('door');this.updateHUD();this.persist();});
  }
  private interact():void {
+  if(blockExhausted(this.state,this.ui))return;
   const resident=this.residentNear();if(resident&&!this.ui.isModalOpen()){this.openResident(resident);return;}
   if(!this.inShop&&atTrainStop(this.state,'village',this.player)&&!this.ui.isModalOpen()){offerTrain(this,this.ui,()=>this.state,'village',()=>this.snapshotState());return;}
   if(this.bentoTravelView?.talk())return;
@@ -446,6 +447,7 @@ export class VillageScene extends Phaser.Scene {
   meetVillager(this.state.villageEconomy!,npc.data.id);this.setPaused(true);this.shop!.open(npc.data);this.persist();
  }
  private pointer=(pointer:Phaser.Input.Pointer):void=>{
+  if(blockExhausted(this.state,this.ui))return;
   if(pointer.button!==0||this.paused||this.ui.isModalOpen())return;
   if(this.nearBoard()&&Math.hypot(pointer.worldX-BOARD_POINT.x,pointer.worldY-(BOARD_POINT.y-40))<60){this.openBoard();return;}
   if(this.nearCommunity()&&Math.hypot(pointer.worldX-COMMUNITY_ENTRANCE.x,pointer.worldY-COMMUNITY_ENTRANCE.y)<100){this.openCommunity();return;}
@@ -472,6 +474,7 @@ export class VillageScene extends Phaser.Scene {
  /** Every merchant room uses the same development editor and layout validation. */
  private get editableMerchant():boolean{return !!this.merchantRoom;}
  openHomeMenu():void {
+  if(blockExhausted(this.state,this.ui))return;
   if(this.inBlacksmith){this.openSmithEditor();return;}
   const id=this.merchantRoom;if(!DEVELOPMENT_TOOLS||!id||!this.editableMerchant||this.changingRoom||this.leaving||this.shop?.isOpen)return;
   if(this.editingRoom){this.ui.closeModal();return;}if(this.ui.isModalOpen())this.ui.closeModal();this.editingRoom=true;this.applyCamera();
@@ -683,7 +686,7 @@ export class VillageScene extends Phaser.Scene {
  update(time:number,ms:number):void {
   if(!this.player)return;this.festivalDecor?.update(this.state.day,this.inShop);this.daylight.update(this.state.time,this.inShop,this.state.day);this.world.update(time,this.inShop?undefined:this.player);this.world.updateLighting(this.state.time);
   if(this.paused||this.leaving||this.changingRoom||this.shop?.isOpen||this.ui.isModalOpen()||document.hidden)return;
-  const delta=Math.min(ms/1000,.1),previous={x:this.player.x,y:this.player.y};this.player.speedMultiplier=playerSpeedFactor(this.state);this.player.keepDry=!!this.rope?.escorting;this.player.update(delta,this.movementBlocked,this.movementBlockedPoint,true,this.swimmingPoint,this.allowPierStep);if(!this.inShop)this.rope?.update(delta,this.player);this.world.millRunning=projectDone(this.state,'vale-moinho');this.hens?.update(delta,this.player,this.state.time,this.inShop);
+  const delta=Math.min(ms/1000,.1),previous={x:this.player.x,y:this.player.y};this.player.applyVigor(this.state);this.player.keepDry=!!this.rope?.escorting;this.player.update(delta,this.movementBlocked,this.movementBlockedPoint,true,this.swimmingPoint,this.allowPierStep);if(!this.inShop)this.rope?.update(delta,this.player);this.world.millRunning=projectDone(this.state,'vale-moinho');this.hens?.update(delta,this.player,this.state.time,this.inShop);
   if(this.inShop)this.centerInteriorCamera();
   if(this.inCommunity&&this.communityPassage.update(previous,this.player,COMMUNITY_ROOM_EXIT)){this.changeCommunityRoom(false);return;}
   if(!this.inCommunity&&!this.merchantRoom&&this.homePassage.update(previous,this.player,this.inBlacksmith?smithDoor(this.smithLayout):BLACKSMITH_DOOR)){this.changeBlacksmithRoom();return;}

@@ -1,3 +1,4 @@
+import {blockExhausted} from '../systems/food-effects';
 import {ForestWaterfowl} from '../forest-waterfowl';
 import {blockMountedEntry,CAMP_MOUNTED_MESSAGE} from '../riding-guard';
 import {createGroundRuntime,resourceGroundSink} from '../systems/ground-items';
@@ -54,7 +55,6 @@ import { domesticAnimal } from '../data/domestic-animals';
 import { gameAudio } from '../audio';
 import { loadCameraZoom, saveCameraZoom, stepCameraZoom } from '../camera-zoom';
 
-import {playerSpeedFactor} from '../systems/food-effects';
 export interface ForestStart { save: SaveData; ui: GameUI; onReturn: (save: SaveData, title?: boolean) => void }
 type ForestGather = GatherAction<'sickle'> & { nodes: ResourceNode[] };
 
@@ -273,6 +273,7 @@ export class ForestScene extends Phaser.Scene {
   private nearExit():boolean {const p=this.exit();return Math.abs(this.player.x-(p.x+.5)*32)<64&&Math.abs(this.player.y-(p.y+.5)*32)<32;}
   private nearest(){return this.wildlife?.nearest(this.player);}
   private interact():void {
+  if(blockExhausted(this.state,this.ui))return;
     if(this.player.isSwimming||this.toolBusy)return;
     if(this.helpers?.interact())return;
     if(this.state.animalEscort){this.ui.toast('Conduza o animal até a propriedade. G solta a corda.');return;}
@@ -402,7 +403,7 @@ export class ForestScene extends Phaser.Scene {
       return;
     }
     const previous={x:this.player.x,y:this.player.y};
-    const delta=Math.min(ms/1000,.1);this.player.speedMultiplier=playerSpeedFactor(this.state);this.player.update(delta,this.movementBlockedAt,undefined,!this.toolBusy,this.swimmingPoint,this.allowLeashMovement);this.wildlife?.update(delta,this.player);this.waterfowl?.update(delta,this.player);this.farming.update(delta,this.state.day);if(this.player.isSwimming){this.state.equippedTool='hand';this.cancelToolActions();this.toolVisual?.hide();}
+    const delta=Math.min(ms/1000,.1);this.player.applyVigor(this.state);this.player.update(delta,this.movementBlockedAt,undefined,!this.toolBusy,this.swimmingPoint,this.allowLeashMovement);this.wildlife?.update(delta,this.player);this.waterfowl?.update(delta,this.player);this.farming.update(delta,this.state.day);if(this.player.isSwimming){this.state.equippedTool='hand';this.cancelToolActions();this.toolVisual?.hide();}
     if(!this.player.isSwimming&&this.exitPassage.update(previous,this.player,this.exit(),this.entry())){
       if(this.wildlife?.canLeave(this.player)??true){this.leave();return;}
       if(!this.exitWarningShown){this.ui.toast('Traga o animal para perto da saída.');this.exitWarningShown=true;}

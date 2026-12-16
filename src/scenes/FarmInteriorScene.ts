@@ -1,3 +1,4 @@
+import {blockExhausted} from '../systems/food-effects';
 import {MachineView,preloadMachineArt} from '../machine-view';
 import {Daylight} from '../daylight';
 import {INTERIOR_TILE} from '../data/farm-interiors';
@@ -30,7 +31,6 @@ import {animalsInside,farmDoorExit} from '../systems/farm-interior';
 import type {FarmSite} from '../systems/farm-construction';
 import {drawFarmInterior,preloadFarmInteriorArt,type InteriorView} from '../farm-interior-art';
 import {processAnimalProduction,productionSummary,fillTrough,collectEgg,collectManure,canMilk,milkCow,milkReady,woolReady,canShear,shearSheep,petAnimal,pettedToday,bondStatus,SHEARING_SECONDS,MILKING_SECONDS,TROUGH_CAPACITY} from '../systems/animal-production';
-import {playerSpeedFactor} from '../systems/food-effects';
 interface InteriorStart{save:SaveData;ui:GameUI;siteId:number;onReturn:(save:SaveData,title?:boolean)=>void}
 interface InteriorAnimal{id:string;brain:AnimalBrain;sprite:Phaser.GameObjects.Sprite;shadow:Phaser.GameObjects.Ellipse;badge?:Phaser.GameObjects.Image}
 /** Interior do galinheiro ou do curral. A Propriedade fica dormindo enquanto você está aqui;
@@ -125,7 +125,9 @@ export class FarmInteriorScene extends Phaser.Scene{
   const status=sum&&count?` · cocho ${sum.trough}/${sum.capacity} · ${sum.fed}/${count} ${sum.fed===1?'alimentado':'alimentados'} hoje${site!.kind==='pigsty'?` · ${sum.manure} de esterco no chão`:site!.kind==='coop'?` · ${sum.eggs} ${sum.eggs===1?'ovo':'ovos'} nos ninhos`:` · ${sum.milk} para ordenhar${site!.kind==='aprisco'?` · ${sum.wool} para tosquiar`:''}`}`:'';
   const hint=!count?`${this.name} vazio · conduza seus animais até a entrada pelo cercado`:this.animalsShown?`${count} ${count===1?'animal':'animais'} aqui dentro${status}`:`De dia os animais ficam no cercado · use "Recolher os animais" no painel${status}`;
   this.ui.updateHUD({itemQuality:this.state.itemQuality,area:'property',worldWeapon:this.state.worldWeapon,toolConditions:this.state.economy6?.tools,learnedRecipes:this.state.villageProgress?.recipes??[],name:this.state.profile.name,day:this.state.day,time:this.state.time,inventory:this.state.inventory,tool:'hand',inHome:true,swimming:false,coins:this.state.villageEconomy?.coins??0,vigor:this.state.villageProgress?.vigor??100,wateringCan:!!this.state.homeSupplies?.wateringCan,wateringCanWater:this.state.wateringCanWater??0,playerTile:{x:this.player.x/32,y:this.player.y/32},interactionKey:this.careAction?null:machine||cow||f?'E':null,prompt:this.careAction?(this.careAction.kind==='shear'?'Tosquiando…':'Ordenhando…'):machine?machineHint(this.state,machine):cow?this.careAnimalPrompt(cow):f?this.fixturePrompt(f.kind,f.label,f.id):hint,location:this.name,harvests:this.state.inventory.turnip,metLia:this.state.metLia,nearWorkbench:false,sheltered:true,shelterReason:this.name,resourceProgress:'',farmingProgress:this.farming.progress,progress:this.state.progress});this.ui.updateCameraZoom(this.shownZoom,!this.paused);}
- private interact():void{if(this.paused||this.leaving||this.careAction||this.ui.isModalOpen())return;
+ private interact():void{
+  if(blockExhausted(this.state,this.ui))return;
+if(this.paused||this.leaving||this.careAction||this.ui.isModalOpen())return;
   if(this.machineTarget()){const result=interactMachine(this.machineRuntime,this.ui.getActiveItem())!;this.ui.toast(result.message);return;}
   const cow=this.careAnimalNear();if(cow){this.startAnimalCare(cow);return;}
   const f=this.fixtureNear();if(!f)return;
@@ -177,7 +179,7 @@ export class FarmInteriorScene extends Phaser.Scene{
  update(_time:number,ms:number):void{
   this.machineView?.update(_time);if(this.state)this.daylight?.update(this.state.time,'shelter',this.state.day);
   if(!this.player||this.leaving||!this.layout)return;if(this.paused||this.ui.isModalOpen()||document.hidden)return;
-  const dt=Math.min(.1,ms/1000),before={x:this.player.x,y:this.player.y};this.player.speedMultiplier=playerSpeedFactor(this.state);
+  const dt=Math.min(.1,ms/1000),before={x:this.player.x,y:this.player.y};this.player.applyVigor(this.state);
   if(this.careAction)this.updateAnimalCare(dt);else this.player.update(dt,this.blockedTile,this.blocked,true);this.player.sprite.setDepth(this.player.y);
   if(this.passage.update(before,this.player,interiorExit(this.layout))){this.leave();return;}
   this.farming.update(dt,this.state.day);Object.assign(this.state,advanceClock(this.state,dt*GAME_MINUTES_PER_SECOND));this.state.crops=this.farming.crops;advanceBackgroundVillage(this.state,dt,this.player,this.bentoRuntime);

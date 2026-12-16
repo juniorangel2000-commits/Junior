@@ -121,7 +121,7 @@ import { readyGatherCopy, gatherCopyStillReady, type GatherAction } from '../sys
 import { ToolVisual } from '../tool-visual';
 import { isAnimatedTool } from '../data/tool-art';
 
-import {playerSpeedFactor,restoreVigor,spendVigor,BEDROOM_VIGOR} from '../systems/food-effects';
+import {restoreVigor,spendVigor,BEDROOM_VIGOR,exhausted,blockExhausted} from '../systems/food-effects';
 const DEFAULT_PROFILE: CharacterProfile = { name: 'Viajante', skin: '#d9a276', hairStyle: 'preso', hairColor: '#754323', outfit: '#638a9d' };
 
 /** Arte das bancadas de 2 blocos e a largura na tela (2 blocos + uma sobra de 6 px). */
@@ -425,6 +425,7 @@ export class ValleyScene extends Phaser.Scene {
 
   openHomeMenu(): void {
     if (!this.running || this.adminMenu?.isOpen || rescuePending(this.state)||this.rescueStarting) return;
+    if (blockExhausted(this.state,this.ui)) return;
     if (!this.inHome) { this.ui.toast('Entre na casa da propriedade para personalizar o interior.'); return; }
     if (this.ui.isModalOpen()) this.ui.closeModal();
     this.ui.showHomeCustomization(structuredClone(this.home.data), (action: HomeEditAction) => {
@@ -674,7 +675,11 @@ export class ValleyScene extends Phaser.Scene {
 
   private interactHome(tile?: TilePoint): void {
     if (tile && this.tileDistance(tile) > 78) { this.ui.toast('Chegue um pouco mais perto.'); return; }
-    const supply = HOME_SUPPLIES.find(s => !this.state.homeSupplies?.[s.id] && this.tileDistance(s) <= 48 && (!tile || (tile.x === s.x && tile.y === s.y)));
+    const playerTile = { x: Math.floor(this.player.x / TILE), y: Math.floor(this.player.y / TILE) };
+    const bed = this.home.bedNear(playerTile, 1.1);
+    const usingBed = bed && (!tile || this.home.at(tile.x, tile.y)?.id === bed.id);
+    if (!usingBed && blockExhausted(this.state,this.ui)) return;
+    const supply = exhausted(this.state) ? undefined : HOME_SUPPLIES.find(s => !this.state.homeSupplies?.[s.id] && this.tileDistance(s) <= 48 && (!tile || (tile.x === s.x && tile.y === s.y)));
     if (supply) {
       if (collectHomeSupply(this.state, this.inventory, supply.id)) {
         gameAudio.play('pickup');
@@ -683,7 +688,6 @@ export class ValleyScene extends Phaser.Scene {
       } else this.ui.toast('Não há espaço para as sementes.');
       return;
     }
-    const playerTile = { x: Math.floor(this.player.x / TILE), y: Math.floor(this.player.y / TILE) };
     const stove = this.home.furnitureNear('woodStove', playerTile, 1.1);
     if (stove && !this.home.bedNear(playerTile, 1.1) && (!tile || this.home.at(tile.x, tile.y)?.id === stove.id)) {
       this.ui.showCookbook(() => this.snapshotState(), id => {
@@ -693,9 +697,7 @@ export class ValleyScene extends Phaser.Scene {
       });
       return;
     }
-    const bed = this.home.bedNear(playerTile, 1.1);
-    if (bed && (!tile || this.home.at(tile.x, tile.y)?.id === bed.id)) {
-      if (isLanActive()) { this.ui.toast('Na partida em rede, o tempo continua passando para todos.'); return; }
+    if (usingBed) {
       const preview = sleepUntilMorning(this.state);
       if (!preview.ok) { this.ui.toast(preview.message); return; }
       this.ui.showSleep(() => {
@@ -703,6 +705,17 @@ export class ValleyScene extends Phaser.Scene {
         if (!this.running || !this.inHome || !this.home.bedNear({ x: Math.floor(this.player.x / TILE), y: Math.floor(this.player.y / TILE) }, 1.1)) return;
         const result = sleepUntilMorning(this.state);
         if (!result.ok) { this.ui.toast(result.message); return; }
+        if (isLanActive()) {
+          const draft=this.snapshotState(),farming=new Farming(draft.crops,draft.preparedSoil,draft.farmingProgress,draft.restoredFarmSoil);
+          draft.day=result.day;draft.time=result.time;
+          farming.update(result.elapsedMinutes/GAME_MINUTES_PER_SECOND,draft.day);
+          draft.crops=farming.crops;draft.farmingProgress=farming.progress;
+          if(!saveGame(draft,true))return;
+          this.state.day=draft.day;this.state.time=draft.time;this.state.villageProgress=draft.villageProgress;
+          this.farming=new Farming(draft.crops,draft.preparedSoil,draft.farmingProgress,draft.restoredFarmSoil);
+          this.nextInteractionAt=this.time.now+400;this.updateNight();this.updateHUD();
+          return;
+        }
         this.state.day = result.day;
         this.state.time = result.time;
         restoreVigor(this.state, hasBedroom(this.state) ? BEDROOM_VIGOR : 100);
@@ -710,7 +723,7 @@ export class ValleyScene extends Phaser.Scene {
         this.nextInteractionAt = this.time.now + 400;
         this.updateNight(); this.updateHUD(); this.persist();
         this.ui.toast(result.message + (weatherForDay(this.state.day) === 'rain' ? ' Está chovendo: a chuva já regou a horta.' : ''));
-      });
+      }, isLanActive());
       return;
     }
     this.ui.toast('Use H para personalizar os móveis da casa.');
@@ -1387,6 +1400,11 @@ export class ValleyScene extends Phaser.Scene {
     return '';
   }
   private interact(explicitTile?: TilePoint, restoreSoil = false): void {
+    if(this.canPlay()&&exhausted(this.state)){
+      if(this.inHome)this.interactHome(explicitTile);
+      else blockExhausted(this.state,this.ui);
+      return;
+    }
     if (this.gather.active) return;
     if(this.canPlay()&&!this.inHome&&!this.player.isSwimming&&isFarmTool(this.tool)){
       const p=explicitTile??this.targetTile(),result=placeFarmBase(this.farmRuntime,this.tool.slice(5)as FarmKind,p.x,p.y);this.ui.toast(result.message);if(result.ok){gameAudio.play('build');this.selectTool('hand');}return;
@@ -1863,7 +1881,7 @@ export class ValleyScene extends Phaser.Scene {
     }
     this.cameras.main.setLerp(1 - Math.exp(-9 * delta));
     const previousX = this.player.x, previousY = this.player.y;
-    this.player.speedMultiplier=playerSpeedFactor(this.state);this.player.update(delta, this.movementBlocked, this.movementBlockedPoint, !this.toolBusy&&!this.world.well?.busy,this.swimmingPoint,this.allowLeashMovement);
+    this.player.applyVigor(this.state);this.player.update(delta, this.movementBlocked, this.movementBlockedPoint, !this.toolBusy&&!this.world.well?.busy,this.swimmingPoint,this.allowLeashMovement);
     if(!this.player.isSwimming&&!this.toolBusy&&!this.world.well?.busy&&this.homePassage.update({x:previousX,y:previousY},this.player,this.inHome?homeInteriorDoorway(this.homeSize):HOME_OUTDOOR_DOORWAY)){
       if(this.inHome||!this.state.animalEscort){this.changeHomeScene(!this.inHome);return;}
       if(!this.homeDoorWarningShown){this.ui.toast('Conclua a condução do animal antes de entrar em casa.');this.homeDoorWarningShown=true;}

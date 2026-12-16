@@ -1395,7 +1395,7 @@ export class GameUI {
     input.focus();
   }
 
-  showSleep(onSleep: () => void): void {
+  showSleep(onSleep: () => void, inNetwork = false): void {
     if (this.mode !== 'hud' || this.modal) return;
     this.openModal('sleep');
     const panel = document.createElement('section');
@@ -1403,7 +1403,8 @@ export class GameUI {
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'Dormir até a manhã');
-    panel.innerHTML = `${icon('moon')}<span class="eyebrow">UM DESCANSO SEGURO</span><h2>Deixar a noite passar?</h2><p>Você acordará às <strong>08:00</strong>. Os cultivos regados continuarão crescendo enquanto você descansa.</p><div class="pause-actions"><button class="button button-primary" data-sleep-confirm>Dormir até as 08:00 ${icon('moon')}</button><button class="button button-light" data-sleep-cancel>Agora não</button></div><small>SIMULAÇÃO PAUSADA · ESC PARA VOLTAR</small>`;
+    const detail=inNetwork?'Com os dois dentro da casa, vocês acordarão juntos às <strong>08:00</strong>.':'Você acordará às <strong>08:00</strong>. Os cultivos regados continuarão crescendo enquanto você descansa.';
+    panel.innerHTML = `${icon('moon')}<span class="eyebrow">UM DESCANSO SEGURO</span><h2>Deixar a noite passar?</h2><p>${detail}</p><div class="pause-actions"><button class="button button-primary" data-sleep-confirm>Dormir até as 08:00 ${icon('moon')}</button><button class="button button-light" data-sleep-cancel>Agora não</button></div><small>${inNetwork?'ESC PARA VOLTAR':'SIMULAÇÃO PAUSADA · ESC PARA VOLTAR'}</small>`;
     panel.querySelector('[data-sleep-confirm]')!.addEventListener('click', () => {
       this.closeModal();
       onSleep();

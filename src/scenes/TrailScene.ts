@@ -1,3 +1,4 @@
+import {blockExhausted} from '../systems/food-effects';
 import {atTrainStop,drawTrainSign,offerTrain,trainRunning} from '../train-travel';
 import Phaser from 'phaser';
 import type { SaveData, Tool, ItemId } from '../types';
@@ -51,7 +52,6 @@ import { advanceClock, GAME_MINUTES_PER_SECOND } from '../systems/clock';
 import { advanceBackgroundVillage } from '../systems/village-background';
 import { craftInField, consumeInField } from '../systems/field-inventory';
 import { inspectRuins } from '../systems/ruins-discoveries';
-import { playerSpeedFactor } from '../systems/food-effects';
 import { fishAtBank } from '../fishing-ui';
 import { createFishingCast } from '../fishing-cast';
 import { DEVELOPMENT_TOOLS } from '../development-tools';
@@ -355,6 +355,7 @@ export class TrailScene extends Phaser.Scene {
     return this.world.fruitNear(this.player,this.state.day,this.state.orchardHarvest);
   }
   private interact():void {
+  if(blockExhausted(this.state,this.ui))return;
     if(!this.player.isSwimming&&this.outings?.interact())return;
     if(!this.inHome&&(this.area==='railway'||this.area==='coast')&&atTrainStop(this.state,this.area,this.player)){offerTrain(this,this.ui,()=>this.state,this.area,()=>this.snapshotState());return;}
     if(this.tieAnimal())return;
@@ -515,7 +516,7 @@ export class TrailScene extends Phaser.Scene {
     this.daylight.update(this.state.time,this.inHome,this.state.day);
     if(!this.canPlay())return;
     const dt=Math.min(.1,ms/1000),previous={x:this.player.x,y:this.player.y};
-    this.player.speedMultiplier=playerSpeedFactor(this.state);this.player.keepDry=!!this.state.animalEscort;
+    this.player.applyVigor(this.state);this.player.keepDry=!!this.state.animalEscort;
     this.player.update(dt,this.tileBlocked,this.movementBlockedPoint,true,this.swimmingPoint,this.allowStep);
     if(!(this.world instanceof RuinsCellarWorld))this.world.update(dt,this.player);
     this.wildlife?.update(dt,this.player);

@@ -5,16 +5,17 @@ import {Inventory} from './inventory';
 import {createVillageProgress} from '../data/village-progress';
 import {plantTree} from './tree-growth';
 import {ECOLOGY_BALANCE as B} from '../data/ecology-balance';
-import {applyDishEffect} from './food-effects';
-import {DISH_EFFECT} from './food-effects';
+import {applyDishEffect,DISH_EFFECT,exhausted,EXHAUSTED_MESSAGE} from './food-effects';
 import {takeBest,QUALITY_FACTOR,qualityName,type Quality} from './item-quality';
 export const USABLE_VILLAGE_ITEMS:ItemId[]=[...DISH_IDS,'cheesePress','butterChurn','spinningWheel','loom','stoneMill','milk','goatMilk','wool','yarn','wheat','corn','oat','sword','furniture','doorKit','windowKit','fenceKit','sickle','shovel','forge','herb','bandage','herbalTonic','fungalInfusion','oakSeed','pineSeed','meal','oldMap','fertilizer','lamp','waterPump','fishingRod','net','campfire'];
+const healing:Partial<Record<ItemId,number>>={herb:10,bandage:30,herbalTonic:70,fungalInfusion:B.infusion.vigor,meal:50,...Object.fromEntries(DISH_RECIPES.map(r=>[r.id,r.vigor]))};
+export const isVigorRecoveryItem=(item:ItemId):boolean=>(healing[item]??0)>0;
 export function useConsumable(s:SaveData,item:ItemId,point?:TilePoint,blocked?: (x:number,y:number)=>boolean):{ok:boolean;message:string}{
+ if(exhausted(s)&&!isVigorRecoveryItem(item))return{ok:false,message:EXHAUSTED_MESSAGE};
  if(item==='harvestBasket')return{ok:false,message:'Use a cesta nos Campos Abertos: ela fica no chão para o cavalo selvagem.'};
  if(item==='oakSeed'||item==='pineSeed')return point?plantTree(s,item,point,blocked??(()=>true)):{ok:false,message:'Escolha terra livre para plantar.'};
  const p=s.villageProgress??createVillageProgress(),i=new Inventory(s.inventory);let quality:Quality=0,gained=0;
  if(!i.has(item))return{ok:false,message:'Você não possui este item.'};
- const healing:Partial<Record<ItemId,number>>={herb:10,bandage:30,herbalTonic:70,fungalInfusion:B.infusion.vigor,meal:50,...Object.fromEntries(DISH_RECIPES.map(r=>[r.id,r.vigor]))};
  if(healing[item]){const health=s.mineInterior?s.underground?.hazards:undefined;if(p.vigor>=100&&(!health||health.hp>=100)&&!DISH_EFFECT[item])return{ok:false,message:'Seu vigor já está completo.'};quality=takeBest(s,item,i.data[item],1)[0]??0;const amount=Math.round(healing[item]!*QUALITY_FACTOR[quality]);gained=amount;if(health)health.hp=Math.min(100,health.hp+amount);i.spend({[item]:1});p.vigor=Math.min(100,p.vigor+amount);}
  else if(item==='oldMap'){const recipe=!p.recipes.includes('honeyCake');if(p.rumors.includes('old-ruins')&&!recipe)return{ok:false,message:'Você já conhece estas anotações.'};i.spend({oldMap:1});if(!p.rumors.includes('old-ruins'))p.rumors.push('old-ruins');if(recipe)p.recipes.push('honeyCake');}
  else if(item==='fertilizer') {const crop=point&&s.crops.find(c=>c.x===point.x&&c.y===point.y);if(!crop||crop.growth>=1)return{ok:false,message:'Fique ao lado de um canteiro plantado em crescimento.'};i.spend({fertilizer:1});fertilizeCrop(crop,s.day);}

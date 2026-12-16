@@ -15,7 +15,7 @@ import {directionVector} from '../character-directions';
 import {loadCameraZoom,saveCameraZoom,stepCameraZoom,mapCameraZoom} from '../camera-zoom';
 import {createMineMissionRuntime} from '../systems/mine-missions';
 import {bentoSceneWriter} from '../systems/bento-commit';
-import {playerSpeedFactor,spendVigor} from '../systems/food-effects';
+import {blockExhausted,spendVigor} from '../systems/food-effects';
 import {Daylight} from '../daylight';
 import {GreenhouseFarm,greenhouseLevel,greenhouseRoom,greenhousePlots,greenhouseDoor,greenhouseBarrel} from '../systems/greenhouse';
 import {cropSpriteLayout} from '../crop-layout';
@@ -104,7 +104,9 @@ export class GreenhouseScene extends Phaser.Scene{
    interactionKey:t||barrel?'E':null,prompt:t?this.plotPrompt(t):barrel?`Barril d'água · E enche o regador (${this.state.wateringCanWater??0}/${WATER_CAPACITY})`:`Estufa · ${this.farm.crops.length}/${greenhousePlots(this.level).length} canteiros plantados · cresce em qualquer estação`,
    location:'Estufa',mapTitle:'Estufa',interiorMapSize:{width:this.room.width,height:this.room.height},harvests:this.state.inventory.turnip,metLia:this.state.metLia,nearWorkbench:false,sheltered:true,shelterReason:'Estufa',resourceProgress:'',farmingProgress:this.farm.progress,progress:this.state.progress});
   this.ui.updateCameraZoom(this.shownZoom,!this.paused);}
- private interact():void{if(this.paused||this.leaving||this.ui.isModalOpen())return;
+ private interact():void{
+  if(blockExhausted(this.state,this.ui))return;
+if(this.paused||this.leaving||this.ui.isModalOpen())return;
   const barrel=this.nearBarrel(),t=barrel?undefined:this.plotNear();
   if(!t){if(barrel){if(!this.state.homeSupplies?.wateringCan){this.ui.toast('Pegue o regador em casa primeiro.');return;}if((this.state.wateringCanWater??0)>=WATER_CAPACITY){this.ui.toast('O regador já está cheio.');return;}this.state.wateringCanWater=WATER_CAPACITY;gameAudio.play('water');this.ui.toast(`Regador cheio · ${WATER_CAPACITY} regas.`);this.persist();this.updateHUD();}return;}
   const inv=new Inventory(this.state.inventory),c=this.farm.cropAt(t.x,t.y);let r:{ok:boolean;message:string};
@@ -141,7 +143,7 @@ export class GreenhouseScene extends Phaser.Scene{
  update(_time:number,ms:number):void{
   if(this.state)this.daylight?.update(this.state.time,'shelter',this.state.day);
   if(!this.player||this.leaving)return;if(this.paused||this.ui.isModalOpen()||document.hidden)return;
-  const dt=Math.min(.1,ms/1000),before={x:this.player.x,y:this.player.y},day=this.state.day;this.player.speedMultiplier=playerSpeedFactor(this.state);
+  const dt=Math.min(.1,ms/1000),before={x:this.player.x,y:this.player.y},day=this.state.day;this.player.applyVigor(this.state);
   this.player.update(dt,this.blockedTile,this.blocked,true);this.player.sprite.setDepth(this.player.y);
   if(this.passage.update(before,this.player,this.doorExit())){this.leave();return;}
   Object.assign(this.state,advanceClock(this.state,dt*GAME_MINUTES_PER_SECOND));if(this.state.day!==day){this.farm.update(0,this.state.day);this.refreshCrops();}

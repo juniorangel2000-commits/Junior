@@ -583,7 +583,7 @@ const missionCache=new Map<string,MissionLog>();
 export function currentMissionLog(state?:SaveData):MissionLog{let cached:MissionLog|undefined;try{cached=missionCache.get(activeSaveKey());}catch{/* sem armazenamento */}return mergeMissionLogs(cached,state?.missions);}
 export function loadSave():SaveData|null { const data=inspectSave().data;if(data?.missions){try{const k=activeSaveKey();missionCache.set(k,mergeMissionLogs(missionCache.get(k),data.missions));}catch{/* sem armazenamento */}}return data; }
 export function hasSave():boolean { return loadSave()!==null; }
-export function saveGame(data:SaveData):boolean {
+export function saveGame(data:SaveData,sleep?:true):boolean {
   const original=data;
   try {
     if(!validateSave(data))return false;
@@ -592,7 +592,7 @@ export function saveGame(data:SaveData):boolean {
     if(data.fishingProgress){data={...data,fishingProgress:{...data.fishingProgress,basket:availableSpecimens(data)}};}
     const keys=saveKeys(activeSaveKey());
     if(!validateSave(data))return false;
-    const network=persistLan(data);
+    const network=persistLan(data,sleep);
     if(network!==undefined){
       if(network){
         const saved=structuredClone(data);

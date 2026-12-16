@@ -5,7 +5,7 @@ import type {ResourceLifecycle} from '../resource-lifecycle';
 
 const farmKeys = new Set<keyof SaveData>(['crops','preparedSoil','restoredFarmSoil']);
 const resourceKeys = new Set<keyof SaveData>(['depletedResources','resourceProgress','resourceFields','treeGrowth','resourceMilestones']);
-const routineKeys = new Set<keyof SaveData>([...farmKeys,...resourceKeys,'groundItems','openFields']);
+const routineKeys = new Set<keyof SaveData>([...farmKeys,...resourceKeys,'animalCare','campfires','groundItems','openFields']);
 
 export interface RoutineWorldScene {
   state?: SaveData;
@@ -54,6 +54,6 @@ export function applyRoutineWorld(scene: RoutineWorldScene, next: SaveData, chan
     scene.world?.depleted?.add(id);
   }
   if (refreshNatural) scene.resourceLifecycle?.applySharedResources(state);
-  if (!scene.inHome && changed.length) scene.syncSprites?.();
+  if (!scene.inHome && changed.some(key=>farmKeys.has(key)||resourceKeys.has(key))) scene.syncSprites?.();
   return true;
 }

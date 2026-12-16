@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type {SaveData} from './types';
 import {campfiresIn,nearCampfire,placeCampfire,pickUpCampfire,type PlacedCampfire} from './systems/placed-campfires';
+import {blockExhausted,exhausted,EXHAUSTED_MESSAGE} from './systems/food-effects';
 /** Fogueiras montadas no chão em todos os cenários ao ar livre (src/systems/placed-campfires.ts).
  * - Desenha as fogueiras do cenário atual, acesas, com luz à noite.
  * - Perto de uma: mostra "E · cozinhar"; E abre o caderno da fogueira (com o botão de recolher). */
@@ -48,8 +49,10 @@ export function installCampfires(current:()=>CampfireScene|undefined,ui:Ui,cook:
   // Perto da fogueira, E é dela: o cenário não recebe esta tecla.
   e.preventDefault();e.stopImmediatePropagation();
   const {scene,fire}=hit;
+  if(blockExhausted(scene.getFishingState(),ui))return;
   ui.showCookbook(()=>scene.getFishingState(),id=>cook(scene,id),{station:'campfire',onPickUp:()=>{
-   const s=scene.getFishingState(),before=structuredClone(s);const r=commit(scene,s,before,()=>pickUpCampfire(s,fire));if(r.ok)ui.toast(r.message);return r;}});
+   const s=scene.getFishingState();if(exhausted(s))return{ok:false,message:EXHAUSTED_MESSAGE};
+   const before=structuredClone(s),r=commit(scene,s,before,()=>pickUpCampfire(s,fire));if(r.ok)ui.toast(r.message);return r;}});
  },true);
  return void (function sync(){
   requestAnimationFrame(sync);

@@ -33,6 +33,19 @@ describe('autoridade da partida cooperativa LAN',()=>{
   expect(session.commit(player,{sequence:1,save:second,changes:[change('crops',before,second.crops)]}).ok).toBe(true);
   expect(session.world.crops).toEqual([]);expect(session.snapshot(host).inventory.turnip).toBe(3);expect(session.snapshot(player).inventory.turnip).toBe(3);
  });
+ it('combina os itens deixados por duas colheitas simultâneas com identificadores distintos',()=>{
+  const {session,guest,host}=setup();session.world.crops.push({...session.world.crops[0],x:23});
+  const player=session.authenticate(guest.token),base=session.snapshot(host) as SaveData;
+  const harvest=(x:number)=>{
+   const save=structuredClone(base);save.crops=save.crops.filter(c=>c.x!==x);
+   save.groundItems={version:1,nextId:2,items:[{id:1,item:'turnip',amount:1,space:'property',x:x*32,y:21*32,born:480}]};
+   return{sequence:1,save,changes:[change('crops',base.crops,save.crops),change('groundItems',base.groundItems,save.groundItems)]};
+  };
+  expect(session.commit(host,harvest(22)).ok).toBe(true);
+  expect(session.commit(player,harvest(23)).ok).toBe(true);
+  expect(session.world.crops).toEqual([]);
+  expect(session.world.groundItems.items.map((drop:{id:number;x:number})=>[drop.id,drop.x])).toEqual([[1,22*32],[2,23*32]]);
+ });
  it('repete a confirmação da mesma mensagem sem aplicar o pagamento duas vezes',()=>{
   const {session,host}=setup(),save=session.snapshot(host) as SaveData;save.villageEconomy!.coins-=50;
   const request={sequence:1,save,changes:[]},first=session.commit(host,request),again=session.commit(host,request);

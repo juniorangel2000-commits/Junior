@@ -4,6 +4,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const out=process.env.QA_OUT||'/workspace/afterrain-preview53-qa/lan';fs.mkdirSync(out,{recursive:true});
 const applications=[],checks=[],errors=[];
 const check=(name,ok)=>{checks.push({name,ok:!!ok});console.log(ok?'PASS':'FAIL',name);assert.ok(ok,name);};
+async function watchWorldUpdates(page){
+ await page.evaluate(async()=>{
+  const {LanClient}=await import('/src/lan/client.ts');
+  const pending=LanClient.prototype.pendingWorldKeys;
+  window.lanChanges=[];
+  LanClient.prototype.pendingWorldKeys=function(){const keys=pending.call(this);if(keys!==window.lanChanges.at(-1))window.lanChanges.push(keys);return keys;};
+ });
+}
 async function launch(name){
  const app=await electron.launch({executablePath:require('electron'),args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader',path.resolve(__dirname,'..')],env:{...process.env,DISPLAY:process.env.DISPLAY||':99',AFTER_RAIN_QA_USER_DATA:path.join(out,name+'-profile'),AFTER_RAIN_QA_URL:process.env.QA_URL||'http://127.0.0.1:5191'},timeout:120000});
  applications.push(app);const page=await app.firstWindow();page.setDefaultTimeout(180000);page.on('pageerror',e=>{errors.push(name+': '+e.message);console.log('ERROR',name,e.message);});
@@ -16,7 +24,7 @@ async function launch(name){
   await host.page.evaluate(async()=>{
    const {createNewSave}=await import('/src/systems/save.ts'),{createCharacterProfile}=await import('/src/data/characters.ts'),{createSavedGame}=await import('/src/systems/save-library.ts');
    const {setVisualSettings}=await import('/src/visual-settings.ts');setVisualSettings({daylight:false,dynamicLighting:false});
-   const save=createNewSave(createCharacterProfile('Casa LAN'));save.villageEconomy.coins=321;save.inventory.wood=5;
+   const save=createNewSave(createCharacterProfile('Casa LAN'));save.time=1180;save.villageEconomy.coins=321;save.inventory.wood=5;
    save.crops=[{x:25,y:21,crop:'turnip',growth:1,days:4,day:1,watered:true},{x:26,y:21,crop:'turnip',growth:1,days:4,day:1,watered:true}];
    if(!createSavedGame(save,'Origem solo QA').ok)throw Error('Não foi possível criar o save de teste');
   });
@@ -42,17 +50,46 @@ async function launch(name){
   const moved=await guest.page.evaluate(()=>v.player.x);
   await host.page.waitForFunction(x=>v.children.list.some(o=>o.getData?.('lan-player')&&Math.abs(o.x-x)<3),moved);
   check('Movimento do convidado chega ao anfitrião',true);
+  await watchWorldUpdates(host.page);
   await host.page.evaluate(()=>{window.beforeHarvest=v.player;});
   await guest.page.evaluate(()=>{v.ui.closeModal();v.setPaused(false);v.player.x=816;v.player.y=720;v.player.facing={x:0,y:-1};v.player.update(0,v.movementBlocked,v.movementBlockedPoint,false,v.swimmingPoint);v.selectTool('hand');v.interact({x:25,y:21});});
   await guest.page.waitForFunction(()=>v.farming.crops.length===1);
   await host.page.bringToFront();await host.page.evaluate(()=>{v.ui.closeModal();v.setPaused(false);game.loop.wake();});
   await host.page.waitForFunction(()=>v.farming.crops.length===1);
+  console.log('Alterações recebidas pelo anfitrião:',await host.page.evaluate(()=>window.lanChanges));
   check('Colheita do convidado atualiza o anfitrião sem recriar seu jogador',await host.page.evaluate(()=>v.player===window.beforeHarvest));
+  await watchWorldUpdates(guest.page);
   await guest.page.evaluate(()=>{window.beforeHarvest=v.player;});
   await host.page.evaluate(()=>{v.player.x=848;v.player.y=720;v.player.facing={x:0,y:-1};v.player.update(0,v.movementBlocked,v.movementBlockedPoint,false,v.swimmingPoint);v.selectTool('hand');v.interact({x:26,y:21});});
   await host.page.waitForFunction(()=>v.farming.crops.length===0);
   await guest.page.waitForFunction(()=>v.farming.crops.length===0);
+  console.log('Alterações recebidas pelo convidado:',await guest.page.evaluate(()=>window.lanChanges));
   check('Colheita do anfitrião atualiza o convidado sem recriar seu jogador',await guest.page.evaluate(()=>v.player===window.beforeHarvest));
+  for(const {page} of [host,guest])await page.evaluate(()=>{
+   v.state.villageProgress.vigor=0;v.persist();
+   window.roomPositions=[];
+   window.afterRainLan.subscribe(event=>{if(event.players)window.roomPositions=event.players.map(p=>p.pose?.area);});
+  });
+  const enterBedroom=page=>page.evaluate(()=>{
+   v.ui.closeModal();v.setPaused(false);
+   const bed=v.home.data.furniture.find(piece=>piece.kind==='bed');
+   v.enterHome({x:(bed.x+1.5)*32,y:(bed.y+.5)*32,direction:'left'});
+  });
+  await enterBedroom(host.page);
+  await host.page.waitForFunction(()=>roomPositions.includes('Vale:inside')&&roomPositions.includes('Vale:outside'));
+  await host.page.evaluate(()=>{
+   const original=v.ui.toast.bind(v.ui);window.gameToasts=[];v.ui.toast=message=>{window.gameToasts.push(message);return original(message);};
+   v.interactHome();
+  });
+  await host.page.locator('[data-sleep-confirm]').click();
+  await host.page.waitForFunction(()=>gameToasts.some(message=>message.includes('dois jogadores precisam estar dentro')));
+  check('Dormir é recusado enquanto o outro jogador está fora',await host.page.evaluate(()=>v.state.villageProgress.vigor===0));
+  await enterBedroom(guest.page);
+  await host.page.waitForFunction(()=>roomPositions.length===2&&roomPositions.every(area=>area==='Vale:inside'));
+  await host.page.evaluate(()=>v.interactHome());
+  await host.page.locator('[data-sleep-confirm]').click();
+  for(const {page} of [host,guest])await page.waitForFunction(()=>v.state.villageProgress.vigor>=100&&v.state.time>=480&&v.state.time<490);
+  check('Os dois acordam de manhã com o vigor recuperado',true);
   // Os commits atravessam a mesma ponte síncrona usada por todas as ações do jogo.
   const own=await host.page.evaluate(()=>window.afterRainLan.commit({save:{version:4},changes:[]})).catch(()=>null);
   // O pedido inválido acima deve ser rejeitado sem alterar a sessão.

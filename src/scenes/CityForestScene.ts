@@ -1,3 +1,4 @@
+import {blockExhausted} from '../systems/food-effects';
 import {RopeTransit} from '../rope-transit';
 import {transferEscortTo} from '../systems/animals';
 import {createGroundRuntime} from '../systems/ground-items';
@@ -38,7 +39,6 @@ import {CITY_ACCESS,CITY_FOREST_ENTRY,CITY_FOREST_EXIT,VILLAGE_NORTH_ARRIVAL,cit
 import {CITY_RUINS_EXIT,CITY_RUINS_RETURN} from '../data/ruins-road';
 import {CityForestWorld,preloadCityForest} from '../city-forest-world';
 
-import {playerSpeedFactor} from '../systems/food-effects';
 interface CityForestStart{save:SaveData;ui:GameUI;onReturn:(save:SaveData,title?:boolean)=>void;fromCity?:boolean}
 export class CityForestScene extends Phaser.Scene{
  private groundRuntime=createGroundRuntime(()=>this.snapshotState(),saveGame,()=>this.state,()=>this.state.inventory,()=>this.player,()=>'cityForest',(x,y)=>this.blockedPoint(x,y)||this.swimmingPoint(x,y)>0,()=>!this.paused&&!this.leaving&&!this.ui.isModalOpen()&&!document.hidden,()=>{this.updateHUD();});
@@ -154,6 +154,7 @@ export class CityForestScene extends Phaser.Scene{
   if(key==='c'){e.preventDefault();this.ui.toggleCrafting(this.state.inventory,false);return;}
   if(key==='b'){e.preventDefault();this.ui.toast('Construa na propriedade.');return;}
   if(this.paused)return;
+  if((key==='e'||key==='g')&&blockExhausted(this.state,this.ui))return;
   if(key==='g'&&this.rope?.escorting){e.preventDefault();const m=this.rope.release();if(m)this.ui.toast(m);this.persist();this.updateHUD();return;}
   if(key==='e'&&this.bentoTravelView?.talk()){e.preventDefault();return;}
   if(e.key>='1'&&e.key<='9'){this.ui.activateSlot(Number(e.key)-1);return;}
@@ -247,7 +248,7 @@ export class CityForestScene extends Phaser.Scene{
  update(time:number,ms:number):void{
   if(!this.player)return;this.daylight.update(this.state.time,false,this.state.day);this.world.update(time);this.fisherRoad?.update();
   if(this.paused||this.leaving||this.ui.isModalOpen()||document.hidden)return;
-  const dt=Math.min(ms/1000,.1),before={x:this.player.x,y:this.player.y};this.player.speedMultiplier=playerSpeedFactor(this.state);this.player.keepDry=!!this.rope?.escorting;this.player.update(dt,this.movementBlockedTile,this.movementBlockedPoint,true,this.swimmingPoint);this.rope?.update(dt,this.player);
+  const dt=Math.min(ms/1000,.1),before={x:this.player.x,y:this.player.y};this.player.applyVigor(this.state);this.player.keepDry=!!this.rope?.escorting;this.player.update(dt,this.movementBlockedTile,this.movementBlockedPoint,true,this.swimmingPoint);this.rope?.update(dt,this.player);
   if(this.lakePassage.update(before,this.player,CITY_LAKE_EXIT,CITY_LAKE_ENTRY)){this.enterLake();return;}
   if(this.ruinsPassage.update(before,this.player,CITY_RUINS_EXIT,CITY_RUINS_RETURN)){this.enterRuins();return;}
   const distance=Math.hypot(this.player.x/32-CITY_ACCESS.x,this.player.y/32-CITY_ACCESS.y);

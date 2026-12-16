@@ -9,6 +9,8 @@ import {GreenhouseScene} from './scenes/GreenhouseScene';
 import {GroundItemsView} from './ground-items-view';
 import {dropInventoryItem} from './systems/ground-items';
 import {equipToolCopy} from './systems/economy';
+import {blockExhausted} from './systems/food-effects';
+import {isVigorRecoveryItem} from './systems/consumables';
 import {MineScene} from './scenes/MineScene';
 import {HighlandScene} from './scenes/HighlandScene';
 import {SurvivorCampScene} from './scenes/SurvivorCampScene';
@@ -40,8 +42,9 @@ const activeForest=():GreenhouseScene|FarmInteriorScene|OpenFieldsScene|TrailSce
 const ui = new GameUI({
   getMineMissionRuntime:()=>{const current=activeForest()??scene;return current instanceof DungeonScene?undefined:current.getMineMissionRuntime();},
   getFishingState: () => {const current=activeForest()??scene;return current instanceof DungeonScene?undefined:current.getFishingState();},
-  onDropItem:(item,amount,toolId)=>{const current=activeForest()??scene;if(current instanceof DungeonScene)return;const rt=current.getGroundItemRuntime();if(!rt)return;const result=dropInventoryItem(rt,item,amount,toolId);ui.toast(result.message);},
+  onDropItem:(item,amount,toolId)=>{const current=activeForest()??scene;if(current instanceof DungeonScene||blockExhausted(current.getFishingState(),ui))return;const rt=current.getGroundItemRuntime();if(!rt)return;const result=dropInventoryItem(rt,item,amount,toolId);ui.toast(result.message);},
   onUseItem: (item,toolId) => {const current=activeForest()??scene;
+    if(!(current instanceof DungeonScene)&&!isVigorRecoveryItem(item)&&blockExhausted(current.getFishingState(),ui))return;
     // Fogueira portátil: montada no chão, na frente do personagem, e fica ali (preview.42).
     if(item==='campfire'&&!toolId){
       if(current instanceof DungeonScene||current instanceof FarmInteriorScene||current instanceof GreenhouseScene){ui.toast('Monte a fogueira ao ar livre.');return;}
@@ -51,7 +54,7 @@ const ui = new GameUI({
   onNewGame: profile => scene.startNew(profile),
   onContinue: () => {if(!resumeLanCopy())void scene.continueGame();},
   onTool: (tool,toolId) => {const current=activeForest()??scene;if(toolId&&!(current instanceof DungeonScene)&&!equipToolCopy(current.getFishingState(),toolId))return;current.selectTool(tool);},
-  onCraft: recipeId => {const forest=activeForest();if(forest)forest.craftRecipe(recipeId);else scene.craftRecipe(recipeId);},
+  onCraft: recipeId => {const current=activeForest()??scene;if(!(current instanceof DungeonScene)&&blockExhausted(current.getFishingState(),ui))return;current.craftRecipe(recipeId);},
   onCancelCraft: () => scene.cancelCrafting(),
   onBlueprint: () => {const forest=activeForest();if(forest)forest.selectTool('blueprint');else scene.selectTool('blueprint');},
   onPause: paused => {const forest=activeForest();if(forest)forest.setPaused(paused);else scene.setPaused(paused);},

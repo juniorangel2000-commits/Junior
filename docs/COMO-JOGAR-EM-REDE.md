@@ -26,7 +26,9 @@ Ao entrar novamente na mesma fazenda pelo mesmo computador, seu personagem anter
 - Os dois personagens aparecem quando estão no mesmo cenário comum. Horta, construções e recursos do mundo são compartilhados.
 - Mochilas e dinheiro são individuais. Os itens de um jogador não são copiados para o outro.
 - Ações em canteiros diferentes podem acontecer em paralelo. Se os dois tentarem recolher o mesmo recurso, somente uma entrega é confirmada.
-- O relógio continua passando enquanto o servidor estiver aberto, inclusive durante menus e mudanças de cenário. Dormir para pular a noite fica desativado na partida em rede.
+- O relógio continua passando enquanto o servidor estiver aberto, inclusive durante menus e mudanças de cenário.
+- Na compilação atual do branch, os dois podem dormir se estiverem dentro da casa. Um dos jogadores usa a cama à noite e confirma o descanso. Os dois acordam às 08:00 com o vigor recuperado. O instalador de teste anterior à mudança ainda tem o sono em rede desativado.
+- Com o vigor zerado, ainda dá para caminhar e trocar de cenário. Coma um alimento que recupere vigor ou descanse na cama para voltar a correr, trabalhar e usar ferramentas.
 - O anfitrião precisa manter o jogo aberto. Se a conexão cair, novas alterações ficam interrompidas até entrar novamente.
 - Para sair, clique na faixa de rede e escolha **Sair da fazenda** ou **Encerrar a partida em rede**.
 - **Continuar minha história** numa cópia marcada como “Em rede” abre a conexão, para não criar sem querer outra versão do mundo compartilhado. As partidas solo continuam disponíveis na biblioteca.

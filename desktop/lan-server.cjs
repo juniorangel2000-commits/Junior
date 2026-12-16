@@ -4,15 +4,15 @@ const {LanState,MAX_BYTES}=require('./lan-state.cjs');
 function readJson(request){return new Promise((resolve,reject)=>{let size=0,body='';request.setEncoding('utf8');request.on('data',chunk=>{size+=Buffer.byteLength(chunk);if(size>MAX_BYTES){reject(Error('Mensagem de rede muito grande.'));request.destroy();}else body+=chunk;});request.on('end',()=>{try{resolve(JSON.parse(body));}catch{reject(Error('Mensagem de rede inválida.'));}});request.on('error',reject);});}
 async function createLanServer(save,{port=28765,host='0.0.0.0',persist,restored,onEvent=()=>{}}={}){
  const state=new LanState(save,{persist,restored}),streams=new Map();let closed=false;
- const broadcast=kind=>{
-  const event={kind,...(kind==='world'?state.publicState():state.publicPresence())};
+ const broadcast=(kind,restedVigor)=>{
+  const event={kind,...(kind==='world'?state.publicState():state.publicPresence()),...(restedVigor?{restedVigor}:{})};
   onEvent(event);const line=`data: ${JSON.stringify(event)}\n\n`;
   for(const response of streams.values()){if(response.writableLength>MAX_BYTES){response.destroy();continue;}response.write(line);}
  };
  const commit=(player,request,reply)=>{
   const revision=state.revision,result=state.commit(player,request);
   reply?.(200,result);
-  if(result.ok&&state.revision!==revision)broadcast('world');
+  if(result.ok&&state.revision!==revision)broadcast('world',result.restedVigor);
   return result;
  };
  const server=http.createServer(async(request,response)=>{

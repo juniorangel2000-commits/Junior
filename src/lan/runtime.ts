@@ -12,6 +12,7 @@ import {createSavedGame,activateSavedGame,listSavedGames} from '../systems/save-
 import {activeSaveKey} from '../systems/save-slot-keys';
 import {AvatarMotion,POSE_INTERVAL_MS} from './avatar-motion';
 import {applyRoutineWorld,type RoutineWorldScene} from './routine-world';
+import {restoreVigor} from '../systems/food-effects';
 
 interface LiveScene extends Phaser.Scene,RoutineWorldScene {
  farming?:Farming;state?:SaveData;player?:{x:number;y:number;isRunning:boolean;sprite:Phaser.GameObjects.Sprite};
@@ -32,8 +33,13 @@ export class LanRuntime {
  private lastPose=0;private sentPose?:LanPose;private lastRefresh=0;private restoring=false;private opening=true;private stopped=false;
  constructor(private game:Phaser.Game,private ui:GameUI,private bridge:LanBridge,session:LanSession,private ended:()=>void){
   this.client=new LanClient(session,bridge,message=>ui.toast(message));
-  this.unsubscribe=bridge.subscribe(event=>{this.client.receive(event);if(event.kind==='closed'){const scene=this.active();if(scene){scene.paused=true;scene.input.keyboard?.resetKeys();}this.status.textContent='Conexão encerrada · voltar ao menu';}});
-  setLanPersistence(save=>this.client.commit(save));
+  this.unsubscribe=bridge.subscribe(event=>{
+   if(event.kind==='world'&&(event.revision??this.client.session.revision)<this.client.session.revision)return;
+   this.client.receive(event);
+   if(event.restedVigor&&event.clock){const scene=this.active();if(scene?.state){Object.assign(scene.state,event.clock);restoreVigor(scene.state,event.restedVigor);scene.updateHUD?.();}this.ui.toast(`Os dois descansaram. Bom dia! Dia ${event.clock.day}, às 08:00.`);}
+   if(event.kind==='closed'){const scene=this.active();if(scene){scene.paused=true;scene.input.keyboard?.resetKeys();}this.status.textContent='Conexão encerrada · voltar ao menu';}
+  });
+  setLanPersistence((save,sleep)=>this.client.commit(save,sleep));
   game.events.on(Phaser.Core.Events.POST_STEP,this.tick,this);
   this.status=document.createElement('button');this.status.className='lan-session-status';this.status.textContent=session.role==='host'?`Hospedando · ${session.addresses?.[0]??'rede local'} · código ${session.code}`:'Em rede · dados da sala';
   this.status.title='Ver os dados da sala ou sair da partida';this.status.onclick=()=>this.showInfo();document.body.append(this.status);
@@ -59,7 +65,7 @@ export class LanRuntime {
   dialog.onclose=()=>{dialog.remove();this.info=undefined;if(this.client.online&&!wasPaused)scene?.setPaused?.(false);};document.body.append(dialog);dialog.showModal();
  }
  private active():LiveScene|undefined{return this.game.scene.getScenes(true).find(scene=>scene.sys.settings.key!=='Editor'&&!!(scene as LiveScene).player) as LiveScene|undefined;}
- private cache(save:SaveData):void{setLanPersistence(undefined);try{saveGame(save);}finally{if(!this.stopped)setLanPersistence(data=>this.client.commit(data));}}
+ private cache(save:SaveData):void{setLanPersistence(undefined);try{saveGame(save);}finally{if(!this.stopped)setLanPersistence((data,sleep)=>this.client.commit(data,sleep));}}
  async launch():Promise<void>{
   const save=this.client.session.save;
   if(!validateSave(save))throw Error('A partida em rede é inválida.');
@@ -72,7 +78,11 @@ export class LanRuntime {
   localStorage.setItem('after-rain-lan-kind:'+activeSaveKey(),this.client.session.role);
   if(this.client.session.source)try{localStorage.setItem('after-rain-lan-source:'+activeSaveKey(),this.client.session.source);}catch{/* opcional */}
   const valley=this.game.scene.getScene('Vale') as unknown as {continueGame:()=>Promise<void>};
-  await valley.continueGame();this.opening=false;
+  await valley.continueGame();
+  // A primeira carga inicializa o terreno, a casa e os recursos de saves antigos.
+  // Grave essa base antes que a primeira ação de um convidado publique tais mudanças junto com a colheita.
+  if(this.client.session.role==='host')this.active()?.persist?.();
+  this.opening=false;
  }
  private tick():void{
   if(this.stopped||this.opening)return;

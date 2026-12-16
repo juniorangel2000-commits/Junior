@@ -46,7 +46,7 @@ import {ToolVisual} from '../tool-visual';
 import {toolCondition} from '../systems/economy';
 import {MINE_ROOM,MINE_NAME,MINE_EXIT,MINE_TUNNELS,MINE_SOLIDS} from '../data/mine-room';
 import {highlandMineApproach,highlandResumePosition} from '../data/highland';
-import {playerSpeedFactor,hasFoodEffect,MINE_DAMAGE_SCALE} from '../systems/food-effects';
+import {blockExhausted,hasFoodEffect,MINE_DAMAGE_SCALE} from '../systems/food-effects';
 import {discoverDishAndSave,discoveryMessage} from '../systems/kitchen';
 interface MineStart{save:SaveData;ui:GameUI;onReturn:(save:SaveData,title?:boolean)=>void}
 /** Shared exploration controls for the separate reception room and continuous mining scene. */
@@ -94,7 +94,9 @@ export class MineScene extends Phaser.Scene{
   const material=node?mineMaterialAt(this.state.underground!,node.x,node.y):'stone',label=material==='stone'?'Rocha':`Veio de ${METAL_NAMES[material]}`;
   this.ui.updateHUD({itemQuality:this.state.itemQuality,health:this.miningMode?{current:this.hazards.health,max:MINE_HAZARDS.maxHealth,contaminated:this.hazards.exposure}:undefined,area:'highland',mapTitle:this.miningMode?MINING_NAME:MINE_NAME,worldMapSize:this.miningMode?{width:UNDERGROUND.width,height:175}:{width:24,height:16},mapEditorAvailable:false,worldWeapon:this.state.worldWeapon,toolConditions:this.state.economy6?.tools,learnedRecipes:this.state.villageProgress?.recipes??[],name:this.state.profile.name,day:this.state.day,time:this.state.time,inventory:this.state.inventory,tool:this.state.equippedTool,inHome:false,swimming:false,coins:this.state.villageEconomy?.coins??0,vigor:this.state.villageProgress?.vigor??100,wateringCan:!!this.state.homeSupplies?.wateringCan,wateringCanWater:this.state.wateringCanWater??0,playerTile:this.miningMode?{x:this.player.x/32,y:this.player.y/32}:{x:this.localPlayer.x/32,y:this.localPlayer.y/32},interactionKey:mission||tunnel||deposit||exit||node?'E':null,prompt:mission?`${mission.label} · examinar`:node?(this.state.equippedTool==='pickaxe'?`${label} · escavar`:`${label} · equipe a picareta`):exit?(this.miningMode?'Voltar à Mina Antiga':'Voltar ao Platô da Nascente'):tunnel?.id==='north'?'Abrir menu de mineração':tunnel?'Examinar a passagem lateral':deposit?deposit.label+' · examinar':inMineEntrance(this.player.x,this.player.y)?'Galeria de entrada · siga os trilhos para voltar à montanha':(hasEquippedSword(this.state)?'Espaço · atacar | Picareta · abrir caminhos':'Explore as galerias ou use a picareta para abrir caminhos'),location,harvests:this.state.inventory.turnip,metLia:this.state.metLia,nearWorkbench:false,sheltered:true,shelterReason:'Interior da mina',resourceProgress:'',farmingProgress:this.farming.progress,progress:this.state.progress,...this.bentoTravelView?.hud});this.ui.updateCameraZoom(this.shownZoom,!this.paused);
  }
- private interact():void{if(this.bentoTravelView?.talk())return;
+ private interact():void{
+  if(blockExhausted(this.state,this.ui))return;
+if(this.bentoTravelView?.talk())return;
   if(this.toolUse.active)return;
   if(this.miningMode&&hasEquippedSword(this.state)&&this.state.underground!.hazards!.zombies.some(z=>z.hp>0&&Math.hypot(z.x-this.player.x,z.y-this.player.y)<74&&mineSegmentClear(this.state.underground!,this.player,z))){this.attack();return;}
   if(this.missionView?.interact())return;
@@ -118,6 +120,7 @@ export class MineScene extends Phaser.Scene{
   if(node){this.startMining(node);return;}if(hasEquippedSword(this.state)){this.attack(p);return;}if(inMineEntrance(this.player.x,this.player.y))this.interact();
  };
  private startMining(node:ResourceNode):void{
+  if(blockExhausted(this.state,this.ui))return;
   if(this.state.equippedTool!=='pickaxe'||this.state.inventory.pickaxe<1){this.ui.toast('Equipe sua picareta para escavar.');return;}
   if(!mineTargetVisible(this.state.underground!,this.player,node)){this.ui.toast('Aproxime-se da rocha por um caminho livre.');return;}
   const mineral=mineMaterialAt(this.state.underground!,node.x,node.y);if(mineral!=='stone'&&!canMine(this.state,mineral)){this.ui.toast('Você precisa de uma picareta melhor para extrair este minério.');return;}
@@ -143,6 +146,7 @@ export class MineScene extends Phaser.Scene{
   this.leaving=true;this.toolUse.cancel();this.toolVisual?.hide();this.input.keyboard?.resetKeys();this.cameras.main.fadeOut(SCENE_FADE_MS);this.time.delayedCall(SCENE_FADE_MS,()=>this.scene.start(key,{save,ui:this.ui,onReturn:this.onReturn}));
  }
  private attack(pointer?:Phaser.Input.Pointer):void{
+  if(blockExhausted(this.state,this.ui))return;
   if(this.toolUse.active||this.paused||this.incapacitated)return;
   const dx=pointer?pointer.worldX-this.player.x:this.player.facing.x,dy=pointer?pointer.worldY-this.player.y:this.player.facing.y;
   const result=this.hazards.attack(this.state,this.player,Math.atan2(dy,dx));
@@ -193,7 +197,7 @@ export class MineScene extends Phaser.Scene{
  }
  update(_time:number,ms:number):void{
   if(!this.player)return;this.view.update(this.player);this.darkness?.update(this.player,Math.min(.1,ms/1000),this.state.inventory.lantern>0);if(this.paused||this.incapacitated||this.leaving||this.ui.isModalOpen()||document.hidden){this.hazardArt?.update(this.player,0);return;}
-  const dt=Math.min(.1,ms/1000),before={x:this.player.x,y:this.player.y};this.player.speedMultiplier=playerSpeedFactor(this.state);this.player.update(dt,this.blockedTile,this.blockedPoint,!this.toolUse.active);
+  const dt=Math.min(.1,ms/1000),before={x:this.player.x,y:this.player.y};this.player.applyVigor(this.state);this.player.update(dt,this.blockedTile,this.blockedPoint,!this.toolUse.active);
   this.hazards.damageScale=hasFoodEffect(this.state,'beanTropeiro')?MINE_DAMAGE_SCALE:1;
   if(this.miningMode)this.hazardEvents(this.hazards.advance(dt,this.player,this.state.bentoTravel?.trip?.area==='mining'?this.state.bentoTravel.trip:undefined));this.hazardArt?.update(this.player,dt);if(this.miningMode&&this.hazards.health<=0){this.updateHUD();this.defeat();return;}
   const strike=this.toolUse.advance(dt);if(strike)this.hitMiningBlock(strike.target);

@@ -4,7 +4,7 @@ import {BAITS,FISH_HABITS,rodControlBonus,speciesWeight,recordFishingReward,type
 import type {SaveData} from '../types';
 import {Inventory} from './inventory';
 import {createVillageProgress} from '../data/village-progress';
-import {spendVigor} from './food-effects';
+import {spendVigor,exhausted,EXHAUSTED_MESSAGE} from './food-effects';
 export type FishingPhase='waiting'|'bite'|'fighting'|'caught'|'escaped'|'cancelled';
 export const FISHING_RULES={waitMin:10,waitMax:20,hookSeconds:3,maxFightSeconds:45,vigorCost:3} as const;
 const clamp=(v:number,min=0,max=1)=>Math.max(min,Math.min(max,v));
@@ -56,6 +56,7 @@ export class FishingSession {
 type Writer=(draft:SaveData)=>boolean;
 const persist=(draft:SaveData,write:Writer):boolean=>{try{return write(draft);}catch{return false;}};
 export function beginFishingCast(save:SaveData,net:boolean,rare:boolean|FishingReward,write:Writer):{ok:boolean;message:string}{
+ if(exhausted(save))return{ok:false,message:EXHAUSTED_MESSAGE};
  if(!save.villageProgress?.fishingSkill)return{ok:false,message:'Aprenda a pescar com Wener na cabana do lago ou na vila.'};
  if(typeof rare!=='boolean'&&(!validFishingReward(rare)||(rare.kind==='fish'?rare.specimens.length:rare.quantity)!==(net?2:1)))return{ok:false,message:'Captura inválida.'};
  const draft=structuredClone(save),inventory=new Inventory(draft.inventory),baitCost=BAITS[draft.fishingProgress?.bait??'worm'].cost;

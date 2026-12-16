@@ -12,6 +12,7 @@ import { dungeonLightingState } from "../dungeons/lighting";
 import { petSpritePose, setupPetArt } from "../dungeons/pet-sprites";
 import Phaser from "phaser";
 import type { SaveData, Tool, ItemId } from "../types";
+import {exhausted,EXHAUSTED_SPEED} from '../systems/food-effects';
 import type { GameUI } from "../ui";
 import { Player } from "../player";
 import { gameAudio } from "../audio";
@@ -879,7 +880,9 @@ export class DungeonScene extends Phaser.Scene {
     const run = this.run,
       s = run.state;
     if (s.phase === "fighting") {
-      this.player.speedMultiplier = run.moveSpeed / 84;
+      const tired=exhausted(this.state);
+      this.player.applyVigor(this.state);
+      this.player.speedMultiplier = run.moveSpeed / 84 * (tired ? EXHAUSTED_SPEED : 1);
       this.player.update(
         dt,
         () => false,
@@ -888,7 +891,7 @@ export class DungeonScene extends Phaser.Scene {
       );
       s.player.x = this.player.x;
       s.player.y = this.player.y;
-      run.step(dt);
+      run.step(dt,!tired);
       if (this.player.x < 32 || this.player.y < 48) {
         this.player.x = s.player.x;
         this.player.y = s.player.y;

@@ -391,7 +391,7 @@ export class DungeonRun {
       this.checkLevel();
     }
   }
-  step(seconds: number): void {
+  step(seconds: number, playerCanAct = true): void {
     if (
       this.state.phase !== "fighting" ||
       !Number.isFinite(seconds) ||
@@ -401,7 +401,7 @@ export class DungeonRun {
     this.accumulator += Math.min(0.25, seconds);
     while (this.accumulator >= B.fixedStep && this.state.phase === "fighting") {
       this.accumulator -= B.fixedStep;
-      this.tick(B.fixedStep);
+      this.tick(B.fixedStep, playerCanAct);
     }
   }
   get horde() {
@@ -479,7 +479,7 @@ export class DungeonRun {
     });
     return true;
   }
-  private tick(dt: number): void {
+  private tick(dt: number, playerCanAct: boolean): void {
     const s = this.state;
     s.elapsed += dt;
     s.orbitalAngles ??= {};
@@ -602,7 +602,7 @@ export class DungeonRun {
     this.spatial.rebuild(s.enemies.filter((e) => e.hp > 0));
     for (const weapon of s.weapons) {
       s.cooldowns[weapon] = Math.max(0, (s.cooldowns[weapon] ?? 0) - dt);
-      if (!s.cooldowns[weapon]) this.attack(weapon);
+      if (playerCanAct && !s.cooldowns[weapon]) this.attack(weapon);
     }
     for (let i = this.delayed.length - 1; i >= 0; i--) {
       const a = this.delayed[i];
@@ -615,7 +615,7 @@ export class DungeonRun {
     }
     this.projectiles(dt);
     this.pet(dt);
-    this.collect(dt);
+    if(playerCanAct)this.collect(dt);
     this.events();
     s.enemies = s.enemies.filter((e) => e.hp > 0);
     if (Object.keys(s.orbitalHits).length > 600)

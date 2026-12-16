@@ -1,3 +1,4 @@
+import {blockExhausted} from '../systems/food-effects';
 import Phaser from 'phaser';
 import type {SaveData,Tool,ItemId} from '../types';
 import type {GameUI} from '../ui';
@@ -34,7 +35,6 @@ import {FIELDS_SIZE,FIELDS_ENTRY,FIELDS_EXIT,PROPERTY_FIELDS_RETURN,MEADOW_PATCH
 import {FIELDS_BRIDGES,mapBridgeAllowsStep} from '../data/bridges';
 import {sampleWaterDepth} from '../swimming/config';
 import {AREA_NAMES} from '../data/area-names';
-import {playerSpeedFactor} from '../systems/food-effects';
 import {placeHiveTrap,collectHiveTrap,nearTrap,trapHint} from '../systems/beekeeping';
 import {createFishingCast} from '../fishing-cast';
 import {fishAtBank} from '../fishing-ui';
@@ -158,6 +158,7 @@ export class OpenFieldsScene extends Phaser.Scene{
  }
  private updateHUD():void{if(!this.player)return;const resident=this.player.isSwimming?undefined:this.outings?.nearName(),ipe=this.trapNear()?undefined:this.ipeTarget(),horse=ipe?undefined:this.horseNear()??(this.state.animalEscort?.id===HORSE_ID?this.world.horse:undefined),wp=ipe?undefined:this.wildPrompt(),hp=horse?this.horsePrompt():wp?wp:!ipe&&this.trapNear()?{text:trapHint(this.state,this.trapNear()!),key:'E' as const}:!ipe&&this.basketNear()?{text:'Cesta para o cavalo · E recolher',key:'E' as const}:undefined,p=ipe||hp?undefined:this.target();this.ui.updateHUD({itemQuality:this.state.itemQuality,area:'openFields',worldMapSize:{width:96,height:72},worldWeapon:this.state.worldWeapon,toolConditions:this.state.economy6?.tools,learnedRecipes:this.state.villageProgress?.recipes??[],name:this.state.profile.name,day:this.state.day,time:this.state.time,inventory:this.state.inventory,tool:'hand',inHome:false,swimming:this.player.isSwimming,coins:this.state.villageEconomy?.coins??0,vigor:this.state.villageProgress?.vigor??100,wateringCan:!!this.state.homeSupplies?.wateringCan,wateringCanWater:this.state.wateringCanWater??0,playerTile:{x:this.player.x/32,y:this.player.y/32},interactionKey:resident||ipe||p?'E':hp?hp.key:this.fishingItemAtBank()?'E':null,prompt:resident?`E · Conversar com ${resident}`:ipe?this.ipePrompt():hp?hp.text:p?p.kind==='grass'?'Cortar capim com a foice':'Colher '+(p.kind==='herb'?'ervas':'cogumelos'):this.fieldsHint(),location:'Campos Abertos',harvests:this.state.inventory.turnip,metLia:this.state.metLia,nearWorkbench:false,sheltered:false,shelterReason:'',resourceProgress:'',farmingProgress:this.farming.progress,progress:this.state.progress});this.ui.updateCameraZoom(this.shownZoom,!this.paused);}
  private interact():void{
+  if(blockExhausted(this.state,this.ui))return;
   if(this.swing.active||this.paused||this.leaving||this.player.isSwimming||this.ui.isModalOpen())return;
   if(this.outings?.interact())return;
   if(!this.horseNear()&&this.tieWild())return;
@@ -263,7 +264,7 @@ export class OpenFieldsScene extends Phaser.Scene{
   const next=structuredClone(this.snapshotState());if(!title){next.activeArea='property';next.player={...PROPERTY_FIELDS_RETURN};if(escorting)transferFieldEscortToProperty(next,PROPERTY_FIELDS_RETURN);}if(!saveGame(next)){this.ui.toast('Não foi possível salvar. A passagem foi cancelada.');return;}this.leaving=true;this.swing.cancel();this.toolVisual.hide();this.cameras.main.fadeOut(SCENE_FADE_MS);this.time.delayedCall(SCENE_FADE_MS,()=>{this.scene.stop();this.onReturn(next,title);});}
  update(_time:number,ms:number):void{
   if(!this.player||this.leaving)return;this.daylight.update(this.state.time,false,this.state.day);if(this.paused||this.ui.isModalOpen()||document.hidden){if(this.swing.active){this.swing.cancel();this.toolVisual.hide();}return;}
-  const dt=Math.min(.1,ms/1000),before={x:this.player.x,y:this.player.y};this.player.speedMultiplier=playerSpeedFactor(this.state);this.player.keepDry=!!this.state.animalEscort;this.player.update(dt,this.blockedTile,this.solidPoint,!this.swing.active,this.swimmingPoint,this.allowStep);this.player.sprite.setDepth(this.player.y);
+  const dt=Math.min(.1,ms/1000),before={x:this.player.x,y:this.player.y};this.player.applyVigor(this.state);this.player.keepDry=!!this.state.animalEscort;this.player.update(dt,this.blockedTile,this.solidPoint,!this.swing.active,this.swimmingPoint,this.allowStep);this.player.sprite.setDepth(this.player.y);
   if(this.passage.update(before,this.player,FIELDS_EXIT)){this.leave();return;}
   if(!this.player.isSwimming&&this.coastPassage.update(before,this.player,FIELDS_COAST_EXIT)){this.enterCoast();return;}
   const impact=this.swing.advance(dt);

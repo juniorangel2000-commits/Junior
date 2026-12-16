@@ -4,6 +4,7 @@ import type {Player} from './player';
 import {loadHorseTexture} from './horse-mount';
 import {mountProblem,INDOOR_SCENES} from './systems/horse-riding';
 import {HORSE_ID,horseTaming} from './systems/horse-taming';
+import {blockExhausted} from './systems/food-effects';
 /** Liga a montaria em todos os cenários (docs/construcoes/MONTARIA.md).
  * - V perto do cavalo domado, na Propriedade: monta. V montado: desce.
  * - A cada quadro, o jogador do cenário atual fica montado enquanto `save.riding` existir.
@@ -26,6 +27,7 @@ export function installRiding(current:()=>RidingScene|undefined,ui:Toaster):void
    else ui.toast(`Você desceu. ${horseName(s)[0].toUpperCase()+horseName(s).slice(1)} voltou sozinho para a Propriedade.`);
    scene.persist();return;
   }
+  if(blockExhausted(s,ui))return;
   if(scene.scene.key!=='Vale'||scene.inHome){ui.toast('Monte no cavalo na Propriedade, perto dele.');return;}
   const problem=mountProblem(s);if(problem){ui.toast(problem);return;}
   const horse=scene.animals?.animals.find(a=>a.id===HORSE_ID&&a.sprite.visible);

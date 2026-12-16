@@ -28,6 +28,7 @@ export class LanClient {
  receive(event:LanEvent):void{
   if(event.players)this.players=event.players;
   if(event.kind==='world'&&(event.revision??this.session.revision)<this.session.revision)return;
+  if(event.restedVigor&&this.accepted.villageProgress)this.accepted.villageProgress.vigor=Math.max(this.accepted.villageProgress.vigor,event.restedVigor);
   if(event.clock){this.live.day=event.clock.day;this.live.time=event.clock.time;}
   if(event.kind==='closed'){this.online=false;this.message(event.message||'A conexão com a partida foi encerrada.');return;}
   if(event.kind!=='world'||!event.world)return;
@@ -39,12 +40,12 @@ export class LanClient {
   this.session.revision=event.revision??this.session.revision;
   if(dirty||this.pending)this.pending=this.compose();
  }
- commit(save:SaveData):boolean{
+ commit(save:SaveData,sleep?:true):boolean{
   if(!this.online||this.rejected)return false;
-  const changes=this.session.sharedKeys.filter(key=>key!=='day'&&key!=='time').filter(key=>!equal(this.world[key],sharedValue(save,key))).map(key=>({key,before:structuredClone(this.world[key]),after:worldValue(save,key)}));
-  const reply=this.bridge.commit({save,changes});
+  const changes=this.session.sharedKeys.filter(key=>key!=='day'&&key!=='time').filter(key=>sleep&&key==='crops'||!equal(this.world[key],sharedValue(save,key))).map(key=>({key,before:structuredClone(this.world[key]),after:worldValue(save,key)}));
+  const reply=this.bridge.commit({save,changes,sleep});
   if(!reply.ok){
-   if(reply.save&&validateSave(reply.save)){this.accepted=structuredClone(reply.save);this.live=Object.fromEntries(this.session.sharedKeys.filter(k=>reply.save![k]!==undefined).map(k=>[k,worldValue(reply.save!,k)]));this.rejected=true;this.pending=structuredClone(reply.save);}
+   if(!sleep&&reply.save&&validateSave(reply.save)){this.accepted=structuredClone(reply.save);this.live=Object.fromEntries(this.session.sharedKeys.filter(k=>reply.save![k]!==undefined).map(k=>[k,worldValue(reply.save!,k)]));this.rejected=true;this.pending=structuredClone(reply.save);}
    this.message(reply.message||'Não foi possível confirmar a ação no anfitrião.');return false;
   }
   if(!reply.save||!validateSave(reply.save)){this.online=false;this.message('A atualização da partida não pôde ser lida. Reconecte para continuar.');return false;}
