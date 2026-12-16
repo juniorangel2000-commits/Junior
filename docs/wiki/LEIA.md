@@ -21,3 +21,7 @@ Para verificar a interface gerada, use `python3 scripts/almanaque/validar.py` e 
 ## Wiki 3.1 — Atlas regional
 
 Uma ficha por cenário externo (13), com recortes históricos do mapa oficial, passagens, pontos de coleta e locais provenientes dos catálogos do jogo. Os marcadores são aproximados e não representam o estado do save. Recursos gerados dinamicamente e fauna variável não recebem coordenadas inventadas. Os filtros selecionam regiões únicas; o planejador usa o menor número de passagens documentadas, com aviso de acesso ao acampamento. Os dados geográficos são exportados por `scripts/almanaque/atlas-dados.ts`.
+
+## Wiki 3.2 — Portal de categorias
+
+A página inicial é o catálogo de 18 categorias, mantendo duas colunas em celular e ícones do jogo. O Atlas passa a ter endereço próprio, `#atlas`, e opção independente no diário. As 55 fichas e tópicos existentes continuam com seus endereços originais e podem ser encontrados nos centros de categoria; a pesquisa é filtrável pelas novas categorias. As quatro calculadoras têm acesso direto em `#calculadoras`. O link de retorno nas fichas regionais retorna ao Atlas, não ao início.

@@ -17,7 +17,26 @@ const output = process.env.WIKI_SCREENSHOTS;
       const screenshot=async stage=>{if(output){await page.waitForTimeout(250);fs.mkdirSync(output,{recursive:true});await page.screenshot({path:path.join(output,`${name}-${stage}.png`)})}};
       const noOverflow=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
       await page.goto(root);
-      await get('#atlas').waitFor({state:'visible'});
+      await get('#portal').waitFor({state:'visible'});assert(!(await get('#atlas').isVisible()));
+      await noOverflow();await screenshot('inicio');
+      const hubs=await get('#portal .portal-grid a').evaluateAll(els=>els.map(e=>e.getAttribute('href')));
+      assert.equal(hubs.length,18);assert.equal(new Set(hubs).size,18);
+      assert.equal(await get('#portal .portal-grid a:not(:has(img,i))').count(),0);
+      if(mobile)assert.equal(await get('.portal-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),2);
+      for(const href of hubs){
+        await get('#portal a[href="'+href+'"]').click();await page.waitForURL(url=>url.hash===href);
+        const pageHub=get(href);await pageHub.waitFor({state:'visible'});await noOverflow();
+        assert(!(await get('#portal').isVisible()));assert(!(await get('#atlas').isVisible()));
+        assert(await pageHub.locator('.category-topics a').count()>0);
+        if(href==='#categoria-agricultura'){await screenshot('categoria');await pageHub.locator('a[href="#horta"]').click();await get('#horta').waitFor({state:'visible'});assert((await get('#parent-path').innerText()).includes('Agricultura'));}
+        await get('.hud-brand').click();await get('#portal').waitFor({state:'visible'});
+      }
+      assert(await page.evaluate(()=>[...document.querySelectorAll('main section[id]')].every(s=>document.querySelector('.category-topics a[href="#'+s.id+'"]'))),'Every topic reachable from a hub');
+      await get('#portal .home-shortcuts a[href="#calculadoras"]').click();await get('#calculadoras').waitFor({state:'visible'});assert.equal(await get('#calculadoras a[data-calculator]').count(),4);
+      await get('#calculadoras a[href="#horta"]').click();await get('#horta').waitFor({state:'visible'});
+      await get('.hud-brand').click();await get('#portal').waitFor({state:'visible'});
+      if(mobile)await get('#drawer-open').click();
+      await get('#toc a[href="#atlas"]').click();await get('#atlas').waitFor({state:'visible'});assert(!(await get('#portal').isVisible()));
       await noOverflow();
       await screenshot('atlas');
       assert.equal(await get('#atlas-pins a').count(),13);
@@ -56,13 +75,13 @@ const output = process.env.WIKI_SCREENSHOTS;
         assert.equal(await section.locator('.region-map-layer').evaluate(e=>e.style.width),'150%');
         await section.locator('[data-region-zoom="0"]').click();
         if(href==='#regiao-property'){await section.locator('[data-region-filter="todos"]').click();await section.scrollIntoViewIfNeeded();await screenshot('ficha-regiao')}
-        await section.locator('.region-back').click();await page.waitForURL(/#inicio$/);
+        await section.locator('.region-back').click();await page.waitForURL(/#atlas$/);
       }
       await get('#drawer-open').click();assert.equal(await get('#drawer-open').getAttribute('aria-expanded'),String(mobile));
       if(!mobile)await get('#drawer-open').click();
       assert.equal(await get('#drawer-open').getAttribute('aria-expanded'),'true');
       await screenshot('menu');
-      await get('#toc a[href="#horta"]').click();await page.waitForURL(/#horta$/);
+      await get('#toc a[href="#categoria-agricultura"]').click();await page.waitForURL(/#categoria-agricultura$/);await get('#categoria-agricultura a[href="#horta"]').click();await page.waitForURL(/#horta$/);
       await get('#horta').waitFor({state:'visible'});assert(!(await get('#atlas').isVisible()));
       if(mobile)assert.equal(await get('#drawer-open').getAttribute('aria-expanded'),'false');
       await noOverflow();await screenshot('horta');

@@ -10,6 +10,12 @@
 - **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
 - **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
 
+## Wiki 3.2 — Portal de categorias
+
+- A pedido de Junior, o portal ilustrado é a página inicial e o Atlas tem entrada independente no menu lateral. Mantidas duas colunas e dimensões dos cartões em iPhone.
+- 18 centros de categoria, pesquisa com os mesmos grupos, acesso às quatro calculadoras e trilha de navegação. Todos os 55 tópicos e 177 fichas existentes são preservados; verificadas as mesmas fórmulas e textos dos capítulos.
+- O QA automatizado conserva os testes 3.1 e verifica os novos centros, acesso a todos os tópicos, menu, retorno ao Atlas e proporções móveis. Publicação exclusiva da Wiki, sem tag nem alterações no jogo.
+
 ## Wiki 3.1 — Atlas regional
 
 - Corrige duplicação de regiões por tipo de registro e tabela espremida no celular: 13 cartões únicos, mapas individuais recortados do mapa histórico e fichas com categorias organizadas, sprites, conexões, checklist e planejador de caminho.

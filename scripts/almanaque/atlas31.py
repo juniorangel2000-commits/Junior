@@ -93,6 +93,6 @@ def render_atlas(D,dest,areas,N,sprite,link,cost,animal_names,resident_tbl):
   if residents:body+=block('Moradores e rotinas',residents)
   if collectible:body+=block('Lista de coleta','<p>Marque os itens que pretende buscar nesta visita.</p><div class="atlas-checklist">'+''.join(f'<label><input type="checkbox">{sprite(k)} {link(k)}</label>' for k in sorted(collectible,key=N))+'</div>')
   body+=f'<details class="atlas-extra"><summary>Ficha geográfica e fontes</summary><p>Origem: ({x}, {y}) px. Dimensões: {w} × {h} px. {len(points)} pontos mapeados. Catálogos do jogo e mapa histórico; informações não registradas não implicam ausência no jogo.</p></details>'
-  sections.append(f'<section id="regiao-{key}" class="region-page" data-title="{E(name)}"><a class="region-back" href="#inicio">← Voltar ao Atlas</a><h2>{E(name)}</h2><p>{E(DESCRIPTIONS[key])}</p>{maphtml}{body}</section>')
+  sections.append(f'<section id="regiao-{key}" class="region-page" data-title="{E(name)}"><a class="region-back" href="#atlas">← Voltar ao Atlas</a><h2>{E(name)}</h2><p>{E(DESCRIPTIONS[key])}</p>{maphtml}{body}</section>')
   nodes.append(f'<a href="#regiao-{key}" aria-label="{E(name)}"><rect x="{x+70}" y="{y+70}" width="{w-140}" height="{h-140}" rx="110"/><text x="{x+w/2}" y="{y+h/2}">{E(name)}</text></a>')
  return ''.join(cards),'<svg class="atlas-schematic" viewBox="-3600 -3450 16000 10500" xmlns="http://www.w3.org/2000/svg" aria-label="Mapa esquemático do vale">'+''.join(nodes)+'</svg>',sections

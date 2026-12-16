@@ -214,8 +214,33 @@ for c in chs:
   mrow.append([f'<b>{E(c["title"])}</b><br><small>{lab}</small>','<br>'.join('• '+E(x) for x in c['missions']),f'<b>{E(c["achievement"])}</b><br><small>{E(c["description"])}</small>'])
 miss_tbl=table(['Capítulo','Missões','Conquista'],mrow)
 items_tbl=table(['Item','Identificador','Descrição'],[[illustrated(k,v['name']),E(k),E(v.get('desc') or '')] for k,v in sorted(it.items(),key=lambda kv:kv[1]['name'].casefold())])
-portal_entries=[('comecando','Primeiros dias','Comece sua jornada','hatchet'),('horta','Agricultura','Sementes e colheitas','turnip'),('animais','Animais','Criação e produtos','egg'),('maquinas','Máquinas','Produção e processamento','cheesePress'),('cozinha','Culinária','Pratos e ingredientes','campfire'),('pesca','Pesca','Espécies e equipamentos','fishingRod'),('mina','Mineração','Minérios e ferramentas','pickaxe'),('fabricacao','Fabricação','Receitas e materiais','workbench'),('vila','Moradores','Comércio e serviços','harvestBasket'),('obras','Construções','Melhorias da propriedade','plank'),('cenarios','Exploração','Regiões do vale','oldMap'),('companheiros','Combate','Companheiros e masmorras','sword'),('missoes','Missões','Capítulos e conquistas','oldMap'),('catalogo','Itens','Enciclopédia completa','backpack'),('recursos-detalhados','Coleta','Atlas de recursos','branch'),('cooperativo','Cooperativo','Jogue em rede','')]
-portal=''.join(f'<a href="#{a}">{sprite(k)}<span><strong>{E(n)}</strong><small>{E(d)}</small></span></a>' for a,n,d,k in portal_entries)
+# Wiki 3.2: links to category hubs, not arbitrary first chapters.
+portal_entries=[
+ ('primeiros','Primeiros dias','Comece sua jornada','hatchet',['comecando','controles','tempo','vigor','exaustao']),
+ ('agricultura','Agricultura','Sementes e colheitas','turnip',['horta','estufa']),
+ ('animais','Animais','Criação e produtos','egg',['animais','fauna','abrigos']),
+ ('maquinas','Máquinas','Produção e processamento','cheesePress',['maquinas']),
+ ('culinaria','Culinária','Pratos e ingredientes','campfire',['cozinha']),
+ ('pesca','Pesca','Espécies e equipamentos','fishingRod',['pesca','peixe-*']),
+ ('mineracao','Mineração','Minérios e ferramentas','pickaxe',['mina','evolucao-ferramentas']),
+ ('fabricacao','Fabricação','Receitas e materiais','@work',['fabricacao']),
+ ('moradores','Moradores','Comércio e serviços','@house',['vila','rotinas-moradores','servicos-detalhados']),
+ ('construcoes','Construções','Melhorias da propriedade','plank',['obras','abrigos']),
+ ('exploracao','Exploração','Regiões do vale','oldMap',['atlas','cenarios','regiao-*']),
+ ('combate','Combate','Inimigos e masmorras','sword',['companheiros','bestiario','chefe-*']),
+ ('missoes','Missões','Capítulos e conquistas','@journal',['missoes']),
+ ('itens','Itens','Enciclopédia completa','backpack',['catalogo']),
+ ('coleta','Coleta','Recursos e natureza','branch',['coleta','recursos-detalhados']),
+ ('cooperativo','Cooperativo','Jogue em rede','@controls',['cooperativo']),
+ ('economia','Economia','Renda e comércio','goldIngot',['dinheiro','servicos-detalhados']),
+ ('atualizacoes','Atualizações','Versões e launcher','hammer',['launcher','versoes']),
+]
+def portal_art(key):
+  if key.startswith('@'):return f'<i class="hud-icon portal-icon icon-{key[1:]}" aria-hidden="true"></i>'
+  art=sprite(key)
+  if not art:raise ValueError(f'Categoria sem sprite: {key}')
+  return art
+portal=''.join(f'<a href="#categoria-{key}" data-category="{key}" data-topics="{E(" ".join(topics))}">{portal_art(art)}<span><strong>{E(name)}</strong><small>{E(desc)}</small></span></a>' for key,name,desc,art,topics in portal_entries)
 areas=D['areas']
 forage_rows=[]
 for f in D['forage']:
@@ -377,7 +402,6 @@ atlas_index_html,atlas_svg,region_sections=render_atlas(D,dest,areas,N,sprite,li
 items_tbl+='<h3>Galeria de auditoria dos sprites</h3><p>Arte original associada a cada identificador. Itens sem referência própria são sinalizados.</p>'+table(['Sprite','Item','Identificador','Estado'],[[sprite(k) or 'Sem arte',link(k),E(k),'Referência encontrada' if k in icons else 'Revisar'] for k in sorted(it,key=N)])
 tpl=open(sys.argv[2]).read().replace('{{FISHDETAIL}}',fish_details).replace('{{FISHPAGES}}',''.join(fish_sections)).replace('{{BESTIARY}}',bestiary).replace('{{BOSSPAGES}}',''.join(boss_sections)).replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
-open(sys.argv[3],'w').write(tpl)
 
 
 # Interactive calculators, scoped to their existing topic pages.
@@ -414,7 +438,6 @@ tpl=tpl.replace(fest_tbl,calendar_html+fest_tbl,1)
 # Insert before the existing topic tables, retaining the page navigation.
 for marker,calc in [(crops_tbl,cropcalc),(mach_tbl,machinecalc),(farm_tbl,animalcalc)]:
   tpl=tpl.replace(marker,calc+marker,1)
-open(sys.argv[3],'w').write(tpl)
 
 # Páginas individuais, relações extraídas dos mesmos catálogos.
 pages=Path(sys.argv[3]).parent/'itens'
@@ -436,6 +459,32 @@ def ingredients(d):
   return ', '.join(f'{page_link(k)} × {v}' for k,v in d.items())
 def block(title,rows):
   return '<section><h2>'+E(title)+'</h2><ul>'+''.join('<li>'+v+'</li>' for v in rows)+'</ul></section>' if rows else ''
+# Static category addresses permit direct links, search and reload.
+import re
+topic_titles=dict(re.findall(r'<section id="([^"]+)"[^>]*data-title="([^"]+)"',tpl))
+topic_titles['atlas']='Atlas do Vale'
+def topic_ids(patterns):
+  return list(dict.fromkeys(id for p in patterns for id in (list(k for k in topic_titles if k.startswith(p[:-1])) if p.endswith('*') else [p])))
+def topic_art(id,fallback):
+  if id.startswith('regiao-'):return f'<img class="topic-thumb" src="sprites/region-{id[7:]}.webp" alt="" loading="lazy">'
+  if id=='atlas':return portal_art('@map')
+  if id.startswith('peixe-'):return catch_art('fish',id[6:])
+  if id.startswith('chefe-') and (dest/('boss-'+id[6:]+'.png')).exists():return f'<img class="topic-thumb" src="sprites/boss-{id[6:]}.png" alt="" loading="lazy">'
+  if id=='fauna':return '<img class="topic-thumb" src="sprites/animal-goat.png" alt="" loading="lazy">'
+  if id=='abrigos':return portal_art('@house')
+  distinct={'controles':'@controls','tempo':'@journal','vigor':'herbalTonic','exaustao':'homemadeBread','estufa':'strawberry','evolucao-ferramentas':'hammer','rotinas-moradores':'@journal','servicos-detalhados':'goldIngot','bestiario':'lantern','recursos-detalhados':'stone','versoes':'@journal'}
+  return portal_art(distinct.get(id,fallback))
+category_pages=[]
+for key,name,desc,art,patterns in portal_entries:
+  ids=topic_ids(patterns)
+  for id in ids:
+    if id not in topic_titles:raise ValueError(f'Tópico ausente na categoria {key}: {id}')
+  links=''.join(f'<a href="#{id}">{topic_art(id,art)}<span><strong>{topic_titles[id]}</strong></span><span class="topic-arrow" aria-hidden="true">›</span></a>' for id in ids)
+  category_pages.append(f'<div class="frame category-page" id="categoria-{key}" data-title="{E(name)}" hidden><div class="panel-title">{portal_art(art)}<h2>{E(name)}</h2></div><p class="category-description">{E(desc)}</p><div class="category-topics">{links}</div></div>')
+calc_links=[('tempo','Calendário interativo do vale','@journal'),('horta','Simulador de lucro agrícola','turnip'),('animais','Planejador de alimentação e produção','egg'),('maquinas','Planejador de processamento','cheesePress')]
+category_pages.append('<div class="frame category-page" id="calculadoras" data-title="Calculadoras" hidden><div class="panel-title">'+portal_art('@work')+'<h2>Calculadoras</h2></div><div class="category-topics">'+''.join(f'<a href="#{id}" data-calculator="true">{portal_art(art)}<span><strong>{name}</strong></span><span class="topic-arrow" aria-hidden="true">›</span></a>' for id,name,art in calc_links)+'</div></div>')
+tpl=tpl.replace('{{CATEGORYPAGES}}',''.join(category_pages))
+Path(sys.argv[3]).write_text(tpl,encoding='utf-8')
 style=tpl.split('<style>',1)[1].split('</style>',1)[0].replace("url('sprites/", "url('../sprites/")
 for k,v in it.items():
   commerce=[]
