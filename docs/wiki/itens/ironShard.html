@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Fragmento bruto de Ferro | After Rain</title><style>
-/* Wiki 3.4 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.5 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('../sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -280,7 +280,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.4: Home directory; card proportions retained. */
+/* Wiki 3.5: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -333,4 +333,15 @@ main{gap:10px}
 .irrigation-cell.outside[aria-pressed=true]::after{content:'×';color:#8a3528}
 .irrigation-key{display:flex;flex-wrap:wrap;gap:8px;font-size:.85em}.irrigation-key span{display:flex;align-items:center;gap:5px}.irrigation-key i{display:inline-block;width:14px;height:14px;border:1px solid #79613d}
 .irrigation-planner output{font-weight:bold;text-align:center}.irrigation-planner #irrigation-reset{min-height:44px}
+/* Social diary: actual resident sprites, responsive cards and gift planning. */
+.resident-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.resident-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start;border:1px solid #b69765;background:#fff3d3;padding:12px}
+.resident-card:not(:has(img)){grid-template-columns:1fr}.resident-card>.game-sprite{width:76px;height:112px;object-fit:contain;image-rendering:pixelated}
+.resident-card h3,.resident-card p{margin:0 0 6px}.resident-card p{font-size:.9em;overflow-wrap:anywhere}.resident-gift-link{min-height:44px;max-width:100%;padding:5px 9px}
+.social-planner{max-width:560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;align-items:center;border:2px solid #a77d48;background:#ead7af;padding:14px;border-radius:4px;margin-bottom:20px}
+.social-planner label{font-weight:bold}.social-planner input,.social-planner select{min-height:44px;width:100%;min-width:0;font-size:16px}
+.social-planner h3,.social-planner output{grid-column:1/-1;margin:0}.social-planner output{display:block;background:#fff3d3;border:1px solid #b49363;padding:10px;min-height:44px;font-weight:bold;overflow-wrap:anywhere}
+.social-story{border:1px solid #b49363;background:#fff3d3;padding:9px;margin:8px 0}.social-story summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:bold;min-height:48px}.social-story summary::before{content:'▸';color:#6c522d}.social-story[open] summary::before{content:'▾'}.social-story summary img{width:42px;height:60px;object-fit:contain}.social-story h4{margin-bottom:5px}
+.social-festival{border:1px solid #b49363;background:#fff3d3;padding:12px;margin:12px 0}.social-festival h3{margin-top:0}.festival-items{display:flex;flex-wrap:wrap;gap:6px}.festival-items span{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #b49363;max-width:100%}.festival-items img{width:32px;height:32px;object-fit:contain}
+@media(max-width:500px){.social-planner{grid-template-columns:minmax(0,1fr);gap:6px}.social-planner label:not(:first-child){margin-top:5px}.resident-card{grid-template-columns:64px minmax(0,1fr)}.resident-card>.game-sprite{width:64px;height:96px}}
 </style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a><header class="item-hero"><img class="game-sprite" src="../sprites/ironShard.png" alt="" loading="lazy" width="48" height="48"><div><div class="eyebrow">After Rain · Enciclopédia</div><h1>Fragmento bruto de Ferro</h1><p>Material metálico para a ferraria.</p><p class="item-meta">Identificador: <code>ironShard</code></p></div></header><section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section><section><h2>Comércio — preços base</h2><ul><li>Comprar de Bento: 15 C</li><li>Vender para Bento: 4 C</li></ul></section><section><h2>Receitas relacionadas</h2><ul><li>Balde de ordenha: <a href="board.html">Tábuas regulares</a> × 4, <a href="ironShard.html">Fragmento bruto de Ferro</a> × 2</li><li>Batedeira de manteiga: <a href="board.html">Tábuas regulares</a> × 6, <a href="ironShard.html">Fragmento bruto de Ferro</a> × 4, <a href="peg.html">Cavilhas</a> × 2, <a href="gear.html">Engrenagem</a> × 1</li><li>Forno de barro: <a href="stone.html">Pedra</a> × 24, <a href="wood.html">Madeira</a> × 10, <a href="board.html">Tábuas regulares</a> × 4, <a href="ironShard.html">Fragmento bruto de Ferro</a> × 2</li><li>Barril de conservas: <a href="board.html">Tábuas regulares</a> × 8, <a href="ironShard.html">Fragmento bruto de Ferro</a> × 2, <a href="peg.html">Cavilhas</a> × 4, <a href="nails.html">Pregos</a> × 4</li><li>Prensa de cera: <a href="board.html">Tábuas regulares</a> × 6, <a href="ironShard.html">Fragmento bruto de Ferro</a> × 4, <a href="peg.html">Cavilhas</a> × 4, <a href="spring.html">Molas</a> × 2, <a href="hinge.html">Dobradiça</a> × 1</li></ul></section><section><h2>Obras e construções</h2><ul><li>Silo: <a href="stone.html">Pedra</a> × 40, <a href="wood.html">Madeira</a> × 16, <a href="ironShard.html">Fragmento bruto de Ferro</a> × 8, <a href="fiber.html">Fibras vegetais</a> × 20</li></ul></section></main></html>
