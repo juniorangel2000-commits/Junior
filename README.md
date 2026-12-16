@@ -1,3 +1,5 @@
+> **Prévia 0.10.0-preview.56:** Correção da chegada ao Lago e sincronização dos moradores no cooperativo. [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.56/After-Rain-0.10.0-preview.56-Setup-Windows-x64.exe) · [Notas da versão](docs/cenarios/NOTAS-0.10.0-preview.56.md)
+
 > **Prévia 0.10.0-preview.55:** [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.55/After-Rain-0.10.0-preview.55-Setup-Windows-x64.exe) · [Notas da versão](docs/cenarios/NOTAS-0.10.0-preview.55.md) · Launcher, cooperativo mais fluido, sono em dupla e restrições com vigor zerado.
 
 > **Prévia 0.10.0-preview.53:** [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.53/After-Rain-0.10.0-preview.53-Setup-Windows-x64.exe) · [Notas da versão](docs/cenarios/NOTAS-0.10.0-preview.53.md) · Cooperativo LAN, Wener e festivais. Expedições e combates continuam individuais.
@@ -18,7 +20,7 @@
 
 # After Rain
 
-Abra o After Rain pelo atalho do Windows e use [Procurar atualização](docs/ATUALIZACOES.md). Quem já tem o launcher de teste da preview.54 pode atualizar diretamente para a preview.55.
+Abra o After Rain pelo atalho do Windows e use [Procurar atualização](docs/ATUALIZACOES.md). Quem já tem o launcher pode atualizar diretamente para a preview.56.
 
 Uma pequena clareira, uma casa que resistiu e a chance de recomeçar. **After Rain**, anteriormente chamado Jardim Depois da Chuva, é um jogo original para navegador e computador, com exploração, cultivo e construção em pixel art 2D top-down. Sua história se passa após uma chuva que transformou pessoas em zumbis. Continua no mesmo projeto, com TypeScript, Phaser 3 e Vite e aplicativo desktop em Electron.
 

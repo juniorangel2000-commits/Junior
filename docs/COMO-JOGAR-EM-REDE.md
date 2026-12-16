@@ -35,7 +35,7 @@ Ao entrar novamente na mesma fazenda pelo mesmo computador, seu personagem anter
 
 Histórias, expedições, mineração e combates são individuais. Uma alteração na fazenda não reinicia a expedição do amigo.
 
-No código da preview.56, a rotina dos moradores da Vila e o percurso do Wener entre Vila, Estrada da Cidade e Lago são transmitidos pelo anfitrião, mesmo com os jogadores em cenários diferentes. A conversa de apresentação, a primeira vara de pesca e os serviços pessoais dos moradores seguem o progresso de cada personagem.
+A partir da preview.56, a rotina dos moradores da Vila e o percurso do Wener entre Vila, Estrada da Cidade e Lago são transmitidos pelo anfitrião, mesmo com os jogadores em cenários diferentes. A conversa de apresentação, a primeira vara de pesca e os serviços pessoais dos moradores seguem o progresso de cada personagem.
 
 ## Se não conectar
 
