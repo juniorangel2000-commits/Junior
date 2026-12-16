@@ -3,6 +3,11 @@ run-name: After Rain ${{ github.ref_name }} — Windows x64
 
 on:
   workflow_dispatch:
+    inputs:
+      test_installer:
+        description: Instalar preview.53 e atualizar para validar launcher e preservação dos dados
+        type: boolean
+        default: false
   push:
     branches: ['title-screen-0.5']
     paths: ['package.json', '.gitattributes', '.github/workflows/windows-release.yml']
@@ -53,9 +58,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Gerar o executável portátil e o instalador
+        id: build
         shell: pwsh
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          "version=$version" >> $env:GITHUB_OUTPUT
           $env:VITE_DEVELOPMENT_TOOLS = if ($version.Contains('-')) { '1' } else { '0' }
           npm run desktop:win -- --publish never
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -71,10 +78,39 @@ jobs:
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           Copy-Item "docs/cenarios/LEIA-$version.md" release/LEIA.md
 
-      - name: Disponibilizar para download na execução
+      - name: Validar instalação e atualização no Windows
+        if: github.event_name == 'workflow_dispatch' && inputs.test_installer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: ./scripts/qa-windows-installer.ps1
+
+      - name: Guardar evidências da instalação
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.test_installer
         uses: actions/upload-artifact@v6
         with:
-          name: After-Rain-${{ github.ref_name }}-Windows-x64
+          name: After-Rain-QA-instalacao-Windows
+          path: ${{ runner.temp }}/after-rain-installer-qa/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Disponibilizar o instalador validado para download
+        if: github.event_name == 'workflow_dispatch' && inputs.test_installer
+        uses: actions/upload-artifact@v6
+        with:
+          name: After-Rain-${{ steps.build.outputs.version }}-Instalador-Windows-x64
+          path: |
+            release/*Setup-Windows-x64.exe
+            release/SHA256SUMS.txt
+            release/LEIA.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Disponibilizar para download na execução
+        if: github.event_name != 'workflow_dispatch' || !inputs.test_installer
+        uses: actions/upload-artifact@v6
+        with:
+          name: After-Rain-${{ steps.build.outputs.version }}-Windows-x64
           path: |
             release/*.exe
             release/SHA256SUMS.txt

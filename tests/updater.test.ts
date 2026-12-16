@@ -4,6 +4,7 @@ import {mkdtemp,readFile,writeFile,readdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
 const {createUpdater,selectRelease,compareVersions}=createRequire(import.meta.url)('../desktop/updater.cjs');
 const content=Buffer.from('instalador simulado'),sha=createHash('sha256').update(content).digest('hex');
 function release(version='0.10.0-preview.54') {
@@ -90,9 +91,10 @@ describe('permissões do launcher',()=>{
   const {installLauncherIpc}=createRequire(import.meta.url)('../desktop/launcher-service.cjs');
   const handlers=new Map<string,(event:unknown)=>Promise<unknown>>();
   const ipc={handle:(channel:string,handler:(event:unknown)=>Promise<unknown>)=>handlers.set(channel,handler)};
-  const frame={url:'file:///tmp/launcher/index.html'},sender={mainFrame:frame};
+  const file=path.join(tmpdir(),'launcher','index.html');
+  const frame={url:pathToFileURL(file).href},sender={mainFrame:frame};
   const service={status:()=>({phase:'idle'}),check:vi.fn(),download:vi.fn(),install:vi.fn()},play=vi.fn(async()=>{});
-  installLauncherIpc(ipc,()=>({webContents:sender,isDestroyed:()=>false}),'/tmp/launcher/index.html',service,play);
+  installLauncherIpc(ipc,()=>({webContents:sender,isDestroyed:()=>false}),file,service,play);
   const event={sender,senderFrame:frame};
   expect(()=>handlers.get('launcher:install')!({...event,senderFrame:{url:frame.url}})).toThrow();
   expect(()=>handlers.get('launcher:install')!({...event,sender:{}})).toThrow();
@@ -102,9 +104,10 @@ describe('permissões do launcher',()=>{
  it('bloqueia jogar durante o download e aceita nova tentativa se a abertura falhar',async()=>{
   const {installLauncherIpc}=createRequire(import.meta.url)('../desktop/launcher-service.cjs');
   const handlers=new Map<string,(event:unknown)=>Promise<unknown>>();let phase='downloading';
-  const frame={url:'file:///tmp/launcher/index.html'},sender={mainFrame:frame},event={sender,senderFrame:frame};
+  const file=path.join(tmpdir(),'launcher','index.html');
+  const frame={url:pathToFileURL(file).href},sender={mainFrame:frame},event={sender,senderFrame:frame};
   const play=vi.fn(async()=>{throw Error('Falha de abertura');});
-  installLauncherIpc({handle:(channel:string,handler:(event:unknown)=>Promise<unknown>)=>handlers.set(channel,handler)},()=>({webContents:sender,isDestroyed:()=>false}),'/tmp/launcher/index.html',{status:()=>({phase})},play);
+  installLauncherIpc({handle:(channel:string,handler:(event:unknown)=>Promise<unknown>)=>handlers.set(channel,handler)},()=>({webContents:sender,isDestroyed:()=>false}),file,{status:()=>({phase})},play);
   await expect(handlers.get('launcher:play')!(event)).rejects.toThrow('Aguarde');expect(play).not.toHaveBeenCalled();
   phase='idle';await expect(handlers.get('launcher:play')!(event)).rejects.toThrow('Falha de abertura');
   await expect(handlers.get('launcher:play')!(event)).rejects.toThrow('Falha de abertura');expect(play).toHaveBeenCalledTimes(2);
