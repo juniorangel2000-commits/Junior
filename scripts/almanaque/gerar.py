@@ -323,6 +323,28 @@ if eq:
   bestiary+=table(['Nível desejado','XP personagem','XP companheiro','Total personagem','Total companheiro'],xp_rows)
   bestiary+='<p>Os totais correspondem à evolução de um único atributo desde o nível zero. Cada compra consome XP da reserva correspondente.</p>'
 
+# Resident stories and social mechanics; narrative spoilers collapsed by default.
+sg=D.get('socialGuide')
+if sg:
+  serv_tbl+=f'<h3>Histórias pessoais dos moradores</h3><p>As histórias avançam em três partes, na ordem, conforme a amizade e as entregas. Cada parte concluída concede +{sg["storyAffinity"]} de amizade. Libere espaço na mochila para receber os prêmios. Abra uma ficha para consultar requisitos e recompensas (contém spoilers).</p>'
+  for npc,story in sg['stories'].items():
+    serv_tbl+=f'<details><summary>{E(npcFull.get(npc,npc))} — {E(story["title"])}</summary>'
+    for i,p in enumerate(story['parts']):
+      reward=p['reward']; rewards=[cost(reward['items'])] if reward.get('items') else []
+      if reward.get('coins'):rewards.append(str(reward['coins'])+' C')
+      if reward.get('recipe'):rewards.append('Receita: '+E(N(reward['recipe'])))
+      serv_tbl+=f'<h4>Parte {i+1}: {E(p["title"])}</h4><p>Amizade mínima: {p["affinity"]}. Entrega: {cost(p["need"])}. Recompensa: {", ".join(rewards)}.</p><details><summary>Ver diálogo da história</summary><p>{E(" ".join(p["ask"]))}</p><p>{E(" ".join(p["thanks"]))}</p></details>'
+    serv_tbl+='</details>'
+  serv_tbl+='<h3>Diálogos e respostas</h3><p>Uma resposta por dia. Nas conversas com três alternativas, os efeitos de afinidade são:</p>'+table(['Resposta','Afinidade'],[[label,f'{sg["answerAffinity"][k]:+d}'] for k,label in [('good','Agradável'),('neutral','Neutra'),('bad','Desagradável')]])
+  for npc,conversations in sg['answers'].items():
+    serv_tbl+=f'<details><summary>Respostas de {E(npcFull.get(npc,npc))} (spoilers)</summary>'
+    for i,answers in enumerate(conversations):
+      serv_tbl+=f'<h4>Conversa {i+1}</h4>'+table(['Resposta','Afinidade','Reação'],[[E(a['text']),f'{sg["answerAffinity"][a["tone"]]:+d}',E(a['reply'])] for a in answers])
+    serv_tbl+='</details>'
+  social=sg['social']
+  resident_tbl+=f'<h3>Comportamento social e memórias</h3><p>A afinidade social varia de {social["min"]} a {social["max"]}. Conversas sociais simples permitem uma resposta por dia: calorosa (+1) ou distante (−1). Cumprimentos mudam com a amizade. Memórias podem voltar ao diálogo após {social["memoryCooldownDays"]} dias; Bento recorda viagens, pedidos, galerias e resgates. Relações entre moradores podem gerar conversas amigáveis ou divergências, sem mudar o comércio ou os horários.</p>'
+  resident_tbl+='<details><summary>Exemplos de divergências entre moradores</summary>'+table(['Moradores','Opiniões'],[[E(' / '.join(npcFull.get(k,k) for k in pair.split(':'))),E(' / '.join(lines))] for pair,lines in sg['disagreements'].items()])+'</details>'
+
 tpl=open(sys.argv[2]).read().replace('{{FISHDETAIL}}',fish_details).replace('{{FISHPAGES}}',''.join(fish_sections)).replace('{{BESTIARY}}',bestiary).replace('{{BOSSPAGES}}',''.join(boss_sections)).replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
