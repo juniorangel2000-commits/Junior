@@ -26,14 +26,16 @@ for k,path in {'branch':'nature/fallen-branches.png','egg':'farm/products/egg.pn
 def sprite(k):
   return f'<img class="game-sprite" src="sprites/{E(icons[k])}" alt="" loading="lazy" width="48" height="48">' if k in icons else ''
 def illustrated(k,name):
-  return '<span class="sprite-label">'+sprite(k)+'<b>'+E(name)+'</b></span>'
+  return '<span class="sprite-label">'+sprite(k)+'<b>'+ (f'<a href="itens/{E(k)}.html">{E(name)}</a>' if k in it else E(name))+'</b></span>'
 
 SEAS={'spring':'Primavera','summer':'Verão','autumn':'Outono','winter':'Inverno'}
 def table(head,rows,cls=''):
   h=''.join(f'<th>{E(x)}</th>' for x in head)
   b=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)
   return f'<div class="tbl {cls}"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
-def cost(d):return ', '.join(f'{E(N(k))} {v}' for k,v in d.items())
+def link(k):
+  return f'<a href="itens/{E(k)}.html">{E(N(k))}</a>' if k in it else E(N(k))
+def cost(d):return ', '.join(f'{link(k)} × {v}' for k,v in d.items())
 # Crops
 crow=[]
 for c in D['crops']:
@@ -113,3 +115,48 @@ items_tbl=table(['Item','Identificador','Descrição'],[[illustrated(k,v['name']
 tpl=open(sys.argv[2]).read()
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
+
+# Páginas individuais, relações extraídas dos mesmos catálogos.
+pages=Path(sys.argv[3]).parent/'itens'
+pages.mkdir(exist_ok=True)
+def page_link(k):
+  return f'<a href="{E(k)}.html">{E(N(k))}</a>' if k in it else E(N(k))
+def ingredients(d):
+  return ', '.join(f'{page_link(k)} × {v}' for k,v in d.items())
+def block(title,rows):
+  return '<section><h2>'+E(title)+'</h2><ul>'+''.join('<li>'+v+'</li>' for v in rows)+'</ul></section>' if rows else ''
+style=tpl.split('<style>',1)[1].split('</style>',1)[0]
+for k,v in it.items():
+  commerce=[]
+  for m in D['merchants'].values():
+    for side,label in [('buy','Comprar de'),('sell','Vender para')]:
+      if k in (m.get(side) or {}):commerce.append(f'{label} {E(m["name"])}: {m[side][k]} C')
+  crops=[]
+  for crop in D['crops']:
+    if k in (crop['seed'],crop['harvest']):
+      crops.append(f'{page_link(crop["seed"])} → {page_link(crop["harvest"])} · '+', '.join(SEAS[s] for s in crop['seasons'])+f' · {crop["days"]} dias regados · semente {crop["seedPrice"]} C · venda {crop["salePrice"]} C'+(f' · rebrota {crop["regrow"]} dias' if crop.get('regrow') else ''))
+  recipes=[]
+  for recipe in D['recipes']:
+    if k in (recipe.get('cost') or {}) or recipe.get('id')==k or recipe.get('output')==k:
+      recipes.append(E(recipe.get('name', 'Receita'))+': '+ingredients(recipe.get('cost') or {}))
+  for dish in D['dishes']:
+    if k==dish['id'] or k in dish['ingredients']:
+      recipes.append(page_link(dish['id'])+': '+ingredients(dish['ingredients'])+f' · {dish["price"]} C · +{dish["vigor"]} vigor')
+  machines=[]
+  for rec in D['machineRecipes']:
+    ins=rec.get('ingredients',{rec['input']:rec['amount']}).copy()
+    ins.update(rec.get('extra') or {})
+    if k in ins or k in (rec['output'],rec['machine']):
+      machines.append(page_link(rec['machine'])+': '+(ingredients(ins) or 'Sem carga')+' → '+page_link(rec['output'])+f' × {rec["quantity"]} · {rec["minutes"]} min')
+  if k in D['machines']:
+    m=D['machines'][k]
+    machines.insert(0,('Obtida por enxame dos ipês' if k=='beehive' else f'Aprender com {E(npcN.get(m["npc"],m["npc"]))}: {m["learnFee"]} C · Materiais: '+ingredients(m['cost']))+f' · Largura: {m["width"]}')
+  projects=[E(p['name'])+': '+ingredients(p['items']) for p in D['projects'] if k in p['items']]
+  buildings=[E(b['name'])+': '+ingredients(b['cost']) for b in D['farm'].values() if k in b['cost']]
+  forage=[E(str(f['area']))+' · recurso coletável' for f in D['forage'] if f['item']==k]
+  sections=block('Comércio — preços base',commerce)+block('Cultivo',crops)+block('Receitas relacionadas',recipes)+block('Produção e máquinas',machines)+block('Obras e construções',projects+buildings)+block('Coleta',list(dict.fromkeys(forage)))
+  pic=sprite(k).replace('src="sprites/','src="../sprites/')
+  body='<header class="top"><div class="eyebrow">After Rain · Enciclopédia</div><h1>'+E(v['name'])+'</h1><p>'+E(v.get('desc') or '')+'</p></header>'
+  body+='<section>'+pic+'<p>Identificador: <code>'+E(k)+'</code></p><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section>'
+  body+=sections or '<section><p>Não há relações adicionais nos catálogos exportados.</p></section>'
+  (pages/(k+'.html')).write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(v['name'])+' | After Rain</title><style>'+style+'</style><main style="max-width:900px;margin:auto;padding:20px"><a href="../almanaque.html#catalogo">← Voltar à enciclopédia</a>'+body+'</main></html>',encoding='utf-8')
