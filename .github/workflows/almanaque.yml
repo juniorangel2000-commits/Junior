@@ -38,13 +38,14 @@ jobs:
           assert not re.search(r'\{\{[A-Z]+\}\}', s), 'Unresolved template tokens'
           assert 'id="catalogo"' in s
           assert 'Colmeia' in s
+          assert len(list(Path('docs/wiki/itens').glob('*.html'))) > 100, 'Missing item pages'
           assert len(list(Path('docs/wiki/sprites').glob('*.png'))) > 20, 'Missing game sprites'
           PY
       - name: Publish generated wiki
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/wiki/almanaque.html docs/wiki/sprites
+          git add docs/wiki/almanaque.html docs/wiki/sprites docs/wiki/itens
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "docs: regenerar almanaque a partir do jogo"
           git push origin HEAD:main
