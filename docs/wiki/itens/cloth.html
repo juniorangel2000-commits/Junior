@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tecidos | After Rain</title><style>
-/* Wiki 3.5 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.6 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('../sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -280,7 +280,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.5: Home directory; card proportions retained. */
+/* Wiki 3.6: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -344,4 +344,19 @@ main{gap:10px}
 .social-story{border:1px solid #b49363;background:#fff3d3;padding:9px;margin:8px 0}.social-story summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:bold;min-height:48px}.social-story summary::before{content:'▸';color:#6c522d}.social-story[open] summary::before{content:'▾'}.social-story summary img{width:42px;height:60px;object-fit:contain}.social-story h4{margin-bottom:5px}
 .social-festival{border:1px solid #b49363;background:#fff3d3;padding:12px;margin:12px 0}.social-festival h3{margin-top:0}.festival-items{display:flex;flex-wrap:wrap;gap:6px}.festival-items span{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #b49363;max-width:100%}.festival-items img{width:32px;height:32px;object-fit:contain}
 @media(max-width:500px){.social-planner{grid-template-columns:minmax(0,1fr);gap:6px}.social-planner label:not(:first-child){margin-top:5px}.resident-card{grid-template-columns:64px minmax(0,1fr)}.resident-card>.game-sprite{width:64px;height:96px}}
+/* Interior atlas: fixed grid drawn from the current map geometry. */
+.interior-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+.interior-directory a{display:flex;align-items:center;gap:12px;padding:9px;border:1px solid #b49363;background:#fff3d3;text-decoration:none;color:#425d37;min-width:0}
+.interior-directory img{width:76px;height:76px;object-fit:cover;border:1px solid #b49363}.interior-directory small{display:block;color:#705633}
+.interior-map-card{max-width:720px;margin:12px 0 20px;padding:12px;border:1px solid #b49363;background:#fff3d3}
+.interior-fold{padding:7px 10px;margin:8px 0;border:1px solid #b49363;background:#fff3d3}.interior-fold summary{cursor:pointer;font-weight:bold;padding:8px 0;min-height:44px}.interior-map-card h3{margin-top:0}.interior-map-card p{margin:3px 0 10px}
+.interior-plan{position:relative;width:100%;aspect-ratio:var(--cols)/var(--rows);background:#6f583b;border:1px solid #8e6f44;overflow:hidden}
+.interior-tiles{display:grid;width:100%;height:100%;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.interior-tile{min-width:0;min-height:0;border:0.5px solid #a68a5c}.interior-tile.floor,.interior-key .floor{background:#e2c89d}.interior-tile.wall,.interior-key .wall{background:#816344;border-color:#705336}.interior-tile.plot,.interior-key .plot{background:#8eab73;border-color:#617b50}
+.interior-pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;border:2px solid #f7e7bd;border-radius:50%;background:#45663c;color:#fff;font-weight:bold;font-size:12px;line-height:1;display:grid;place-items:center;z-index:2;box-shadow:0 1px 3px #5b4229}
+.interior-pin[aria-pressed=true]{background:#a0582c;z-index:3}
+.interior-key{display:flex;flex-wrap:wrap;gap:10px;font-size:.82em;margin:8px 0}.interior-key span{display:flex;align-items:center;gap:5px}.interior-key i{width:14px;height:14px;border:1px solid #8e6f44;display:block}
+.interior-legend{display:flex;flex-wrap:wrap;gap:6px}.interior-legend-point{min-height:44px;max-width:100%;padding:6px 10px;text-align:left}.interior-legend-point[aria-pressed=true]{background:#527043;color:#fff}
+.interior-info{display:block;margin-top:8px;padding:9px;background:#ead7af;min-height:42px}.mine-room-art{width:min(100%,720px);height:auto;border:1px solid #a88b5c}
+@media(max-width:500px){.interior-pin{height:22px;width:22px;font-size:11px}.interior-map-card{padding:8px}.interior-directory img{width:64px;height:64px}.interior-legend-point{flex:1 1 120px}}
 </style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a><header class="item-hero"><img class="game-sprite" src="../sprites/cloth.png" alt="" loading="lazy" width="48" height="48"><div><div class="eyebrow">After Rain · Enciclopédia</div><h1>Tecidos</h1><p>Matéria-prima para a costura e para os curativos.</p><p class="item-meta">Identificador: <code>cloth</code></p></div></header><section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section><section><h2>Comércio — preços base</h2><ul><li>Comprar de Celina: 8 C</li></ul></section><section><h2>Receitas relacionadas</h2><ul><li>Curativo: <a href="cloth.html">Tecidos</a> × 1, <a href="herb.html">Ervas</a> × 2</li><li>Mochila reforçada: <a href="cloth.html">Tecidos</a> × 8, <a href="cord.html">Cordas vegetais</a> × 4</li><li>Botas de caminhada: <a href="cloth.html">Tecidos</a> × 4, <a href="cord.html">Cordas vegetais</a> × 2</li><li>Acessório de pesca: <a href="cloth.html">Tecidos</a> × 2, <a href="rareHerb.html">Ervas raras</a> × 1</li></ul></section></main></html>
