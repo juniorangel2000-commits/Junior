@@ -24,6 +24,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -96,9 +99,20 @@ jobs:
           git add docs/wiki/almanaque.html docs/wiki/sprites docs/wiki/itens
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "docs: regenerar almanaque a partir do jogo"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          # Never merge stale generated files over a newer source revision.
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git reset --hard origin/main
+            ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci
+            npm run almanaque
+            python3 scripts/almanaque/validar.py
+            git add docs/wiki/almanaque.html docs/wiki/sprites docs/wiki/itens
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "docs: regenerar almanaque a partir do jogo"
+          done
+          echo "Publication failed after five attempts"
+          exit 1
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Prepare minimal website
