@@ -104,6 +104,12 @@ function createUpdater({version, directory, fetch: request = globalThis.fetch, p
       if (received !== release.size || hash.digest('hex') !== expected) throw new Error('A verificação do instalador falhou. Tente baixar novamente.');
       await fs.rm(destination, {force:true});
       await fs.rename(temporary, destination);
+      // Mantém somente o instalador atual, sem tocar em saves ou arquivos externos.
+      for (const name of await fs.readdir(directory)) {
+        if (name !== release.name && /^After-Rain-\d+\.\d+\.\d+(?:-preview\.\d+)?-Setup-Windows-x64\.exe(?:\.part)?$/.test(name)) {
+          await fs.rm(path.join(directory, name), {force:true}).catch(() => {});
+        }
+      }
       verified = {file:destination, hash:expected};
       return update('ready', 'Download verificado. Instale quando estiver pronto para fechar o launcher.');
     } catch (error) {

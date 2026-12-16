@@ -34,7 +34,10 @@ describe('launcher e atualização Windows',()=>{
   const f=await fixture();try{
    expect((await f.service.install()).phase).toBe('idle');expect(f.openInstaller).not.toHaveBeenCalled();
    expect((await f.service.check()).phase).toBe('available');
+   await writeFile(path.join(f.directory,'After-Rain-0.9.8-Setup-Windows-x64.exe'),'cache antigo');
+   await writeFile(path.join(f.directory,'preservar.txt'),'outro arquivo');
    expect((await f.service.download()).phase).toBe('ready');
+   expect(await readdir(f.directory)).toEqual([f.published.assets[0].name,'preservar.txt']);
    expect(await readFile(path.join(f.directory,f.published.assets[0].name))).toEqual(content);
    expect(f.openInstaller).not.toHaveBeenCalled();expect(f.quit).not.toHaveBeenCalled();
    await f.service.install();expect(f.openInstaller).toHaveBeenCalledOnce();expect(f.quit).toHaveBeenCalledOnce();

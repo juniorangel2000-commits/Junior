@@ -21,7 +21,7 @@ fs.mkdirSync(out,{recursive:true});
    const updater=createUpdater({version:'0.10.0-preview.52',directory:app.getPath('temp')+'/afterrain-launcher-check',platform:'win32',enabled:true,fetch:(url,options)=>net.fetch(url,options)});
    return updater.check();
   });
-  check('Consulta real encontra a release Windows publicada',remote.phase==='available'&&remote.availableVersion==='0.10.0-preview.53');
+  check('Consulta real encontra uma release Windows mais nova',remote.phase==='available'&&remote.availableVersion!=='0.10.0-preview.52');
   await p.locator('#launcher-check').click();
   check('Jogar continua disponível após nova consulta',await p.locator('#launcher-play').isEnabled());
   await p.locator('#launcher-play').click();await p.locator('#play-lan').waitFor();

@@ -16,7 +16,8 @@ na mesma versão.
 
 Os saves e os dados da sala continuam na pasta `%APPDATA%\Depois da Chuva`.
 O launcher não altera o formato dos saves. Os instaladores são guardados na
-subpasta `updates`; downloads interrompidos são removidos e devem ser iniciados
+subpasta `updates`; instaladores antigos desse cache são removidos após um novo
+download verificado. Downloads interrompidos são removidos e devem ser iniciados
 novamente por **Procurar atualização**.
 
 Quem usa o executável **portátil** também pode baixar a atualização, mas ela
