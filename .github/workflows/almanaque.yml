@@ -64,6 +64,8 @@ jobs:
         run: npx vitest run tests/commerce.test.ts tests/economy6.test.ts tests/prices-balance.test.ts tests/balance-preview48.test.ts tests/projects.test.ts tests/village-services.test.ts tests/item-quality.test.ts tests/wiki40.test.ts --maxWorkers=2 --testTimeout=30000
       - name: Verify Valley passages, resources and discoveries
         run: npx vitest run tests/wiki41.test.ts tests/map-transition.test.ts tests/valley-seams.test.ts tests/village-introduction.test.ts tests/community-center.test.ts tests/orchard.test.ts tests/open-fields.test.ts tests/ipe-trees.test.ts tests/ruins.test.ts tests/railway.test.ts tests/world-regions.test.ts tests/mine-room.test.ts --maxWorkers=2 --testTimeout=30000
+      - name: Verify first-year crop forecasts and initial supplies
+        run: npx vitest run tests/wiki43.test.ts tests/calendar.test.ts tests/crops.test.ts tests/crop-catalog.test.ts tests/home-supplies.test.ts tests/rain-watering.test.ts --maxWorkers=2 --testTimeout=30000
       - name: Install browser for wiki smoke tests
         run: |
           npm install --prefix /tmp/wiki-browser playwright
@@ -131,10 +133,12 @@ jobs:
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
-      - name: Test Wiki 4.2 navigation, inventory and responsive layout
+      - name: Test Wiki 4.3 navigation, inventory and responsive layout
         run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-wiki.cjs
       - name: Test linked encyclopedia on desktop and mobile
         run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-itens42.cjs
+      - name: Test interactive journey and year planning
+        run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-jornada43.cjs
       - name: Publish generated wiki
         run: |
           git config user.name "github-actions[bot]"

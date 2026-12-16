@@ -184,7 +184,7 @@ const output = process.env.WIKI_SCREENSHOTS;
         const failures=[];for(const src of srcs){const im=new Image();im.src=src;try{await im.decode();if(!im.naturalWidth)throw Error('empty')}catch{failures.push(src)}}
         return {forms:forms.length,sprites:srcs.length,failures,sections:document.querySelectorAll('main section').length,cards:document.querySelectorAll('.inventory-card').length};
       });
-      assert.equal(audit.forms,4);assert.equal(audit.sections,104);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
+      assert.equal(audit.forms,4);assert.equal(audit.sections,106);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
       console.log(name,JSON.stringify(audit));await page.close();
     }
   } finally {await browser.close()}

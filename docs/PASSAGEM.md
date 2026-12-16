@@ -190,3 +190,7 @@ Dados exportados em sistemas41-dados.ts: 13 passagens físicas, 26 direções a 
 ## Wiki 4.2 — Relações do inventário
 
 `itens42.py` organiza as fichas a partir dos catálogos exportados; `itens42-dados.ts` mapeia referências explícitas dos objetivos de missão. Mantidas as 177 fichas, os 104 tópicos e as calculadoras. Novas verificações automáticas de cobertura, reciprocidade e navegação de fichas em desktop e celular.
+
+## Wiki 4.3 — Plano de jornada
+
+Dois novos tópicos (106 no total): plano com 31 tarefas editoriais e planejador dos 112 dias do primeiro ano. `sistemas43-dados.ts` deriva os suprimentos de uma partida nova e testa o avanço de cada cultivo com o próprio `advanceCrop` do jogo. O progresso local do roteiro não modifica o save nem as conquistas. Testes de calendário/cultivo e `qa-jornada43.cjs` acrescentados ao CI.

@@ -120,3 +120,7 @@ Dados dinâmicos do comércio e pratos para 1.120 dias, estoque de Bento por cic
 ## Revisão 4.2 — Fichas interligadas
 
 Todos os itens possuem origem documentada, comércio ou indicação de legado. Relações de obtenção, transformação, comércio, obras e objetivos conectam as fichas com o guia correspondente; ver auditoria de limites e validação.
+
+## Revisão 4.3 — Roteiro de evolução e calendário
+
+31 sugestões organizadas por etapa e interesse; previsão da primeira colheita em 2.128 combinações (19 plantas × 112 dias), usando o avanço real dos cultivos. Festas e cadeias de obras extraídas dos catálogos existentes; sem presumir renda ou prazo obrigatório. Mantidas as 177 fichas e quatro calculadoras.

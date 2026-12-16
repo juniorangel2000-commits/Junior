@@ -65,3 +65,7 @@ O planejador do Atlas considera a apresentação de Wener, o centro comunitário
 ## Wiki 4.2 — Enciclopédia interligada
 
 As 177 fichas exibem obtenção, compras e vendas, receitas, máquinas, obras e objetivos relacionados, com links ilustrados entre os itens e pesquisa direta. Consulte [AUDITORIA-4.2.md](AUDITORIA-4.2.md).
+
+## Wiki 4.3 — Jornada e planejamento anual
+
+O plano de jornada contém 31 tarefas opcionais em quatro etapas, com filtro por área de interesse e marcações locais independentes das conquistas. O planejador do primeiro ano consulta os 19 cultivos e 112 dias do calendário, com previsões ideais de primeira colheita e alertas de murchamento. Inclui festas, sugestões de renda e metas de obras. Veja [AUDITORIA-4.3.md](AUDITORIA-4.3.md).
