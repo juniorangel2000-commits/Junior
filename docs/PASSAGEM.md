@@ -10,6 +10,12 @@
 - **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
 - **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
 
+## Wiki 3.1 — Atlas regional
+
+- Corrige duplicação de regiões por tipo de registro e tabela espremida no celular: 13 cartões únicos, mapas individuais recortados do mapa histórico e fichas com categorias organizadas, sprites, conexões, checklist e planejador de caminho.
+- Exporta dados de coordenadas e recursos dos catálogos do jogo; posições são aproximadas e não refletem um save. Nenhuma alteração no código do jogo.
+- Testes existentes mantidos; QA inclui todas as 13 fichas em desktop e duas larguras móveis, navegação, zoom, filtros, rotas e imagens.
+
 ## Wiki 3.0 — reformulação visual independente da versão do jogo
 
 - Base pública da Wiki: `e49f3c9`. Preservadas as alterações da preview.56 em andamento; esta rodada publica apenas o almanaque do GitHub Pages, sem nova tag ou instalador.

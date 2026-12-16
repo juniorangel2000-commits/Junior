@@ -17,3 +17,7 @@ npm run almanaque
 A interface usa a moldura original do HUD, o atlas de ícones da barra e a arte de abertura em tamanho web. O atlas é a página inicial; a barra superior permite pesquisar em qualquer tópico e o diário lateral pode ser recolhido. A enciclopédia apresenta os itens em slots ilustrados e mantém a tabela original em uma vista detalhada.
 
 Para verificar a interface gerada, use `python3 scripts/almanaque/validar.py` e `node scripts/almanaque/qa-wiki.cjs` com Playwright instalado (ou `PLAYWRIGHT_MODULE` apontando para a instalação). O teste cobre desktop, celular de 390 px e celular de 375 px.
+
+## Wiki 3.1 — Atlas regional
+
+Uma ficha por cenário externo (13), com recortes históricos do mapa oficial, passagens, pontos de coleta e locais provenientes dos catálogos do jogo. Os marcadores são aproximados e não representam o estado do save. Recursos gerados dinamicamente e fauna variável não recebem coordenadas inventadas. Os filtros selecionam regiões únicas; o planejador usa o menor número de passagens documentadas, com aviso de acesso ao acampamento. Os dados geográficos são exportados por `scripts/almanaque/atlas-dados.ts`.

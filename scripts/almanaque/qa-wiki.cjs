@@ -26,8 +26,38 @@ const output = process.env.WIKI_SCREENSHOTS;
       await get('#poi-filters [data-filter="pesca"]').click();
       assert(await get('#atlas-pins a[hidden]').count()>0);assert(await get('#atlas-pins a:not([hidden])').count()>0);
       await get('#poi-filters [data-filter="todos"]').click();
-      await get('#region-grid button').first().click();assert(await get('#region-detail').innerText().then(t=>t.includes('Conexões documentadas')));
-      await get('#region-detail .region-open').click();await page.waitForURL(/#regiao-/);await get('main section:not([hidden])').waitFor({state:'visible'});await noOverflow();
+      await get('#route-from').selectOption('property');await get('#route-to').selectOption('coast');await get('#route-plan').click();
+      assert.equal(await get('#route-result a').count(),3);
+      assert((await get('#route-result').innerText()).includes('Campos Abertos'));
+      await get('#route-to').selectOption('survivorCamp');await get('#route-plan').click();
+      assert((await get('#route-result').innerText()).includes('centro comunitário'));await noOverflow();
+      const regionCards=get('#poi-grid > .region-card');
+      assert.equal(await regionCards.count(),13);
+      assert.equal(await get('#poi-grid > *').count(),13);
+      const hrefs=await regionCards.evaluateAll(els=>els.map(e=>e.getAttribute('href')));
+      assert.equal(new Set(hrefs).size,13);
+      for(const href of hrefs){
+        await get('a.region-card[href="'+href+'"]').scrollIntoViewIfNeeded();
+        assert(await get('a.region-card[href="'+href+'"]').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'clipped region card');
+      }
+      await get('#poi-grid').scrollIntoViewIfNeeded();await screenshot('regioes');
+      for(const href of hrefs){
+        await get('a.region-card[href="'+href+'"]').click();
+        await page.waitForURL(url=>url.hash===href);
+        const section=get(href);await section.waitFor({state:'visible'});await noOverflow();
+        assert(await section.locator('.region-map-image').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+        assert(await section.locator('.region-pin[data-kind="passagens"]').count()>0);
+        assert(await section.locator('.region-block a[href^="#regiao-"]').count()>0);
+        await section.locator('[data-region-filter="passagens"]').click();
+        assert(await section.locator('.region-pin:not([hidden])').count()===await section.locator('.region-pin[data-kind="passagens"]').count());
+        const pin=section.locator('.region-pin:not([hidden])').first();
+        await pin.click();assert((await section.locator('.region-map-detail').textContent()).includes(await pin.getAttribute('data-label')));
+        await section.locator('[data-region-zoom="50"]').click();
+        assert.equal(await section.locator('.region-map-layer').evaluate(e=>e.style.width),'150%');
+        await section.locator('[data-region-zoom="0"]').click();
+        if(href==='#regiao-property'){await section.locator('[data-region-filter="todos"]').click();await section.scrollIntoViewIfNeeded();await screenshot('ficha-regiao')}
+        await section.locator('.region-back').click();await page.waitForURL(/#inicio$/);
+      }
       await get('#drawer-open').click();assert.equal(await get('#drawer-open').getAttribute('aria-expanded'),String(mobile));
       if(!mobile)await get('#drawer-open').click();
       assert.equal(await get('#drawer-open').getAttribute('aria-expanded'),'true');

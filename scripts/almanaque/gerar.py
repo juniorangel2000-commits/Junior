@@ -240,7 +240,6 @@ for k in D['tools']:
 tool_tbl=table(['Ferramenta','Nível','Eficiência','Durabilidade','Mão de obra','Lingotes','Dias'],tool_rows)
 metal_tbl=table(['Metal','Tempo de fundição (min)','Taxa'],[[E(n),str(eco['smeltMinutes'][k]),str(eco['smeltFee'][k])+' C'] for k,n in D['metals'].items()])
 # Atlas esquemático: posições documentadas em docs/cenarios/MAPA-DO-VALE.md.
-layout={'property':(0,0),'village':(3072,0),'orchard':(6144,192),'forest':(-3072,0),'fishingLake':(0,-2304),'cityForest':(3072,-2304),'ruins':(6144,-2112),'railway':(9216,-2112),'highland':(537,-3328),'survivorCamp':(-3488,-2304),'swamp':(-3072,2304),'openFields':(0,2304),'coast':(0,4608)}
 def creature_art(key):
   folder=root/'assets/visual/dungeons'
   manifest=folder/(key+'.json')
@@ -290,33 +289,6 @@ for n in D['residents']:
     b=D['bentoPlan'];routine='Viagens à mina nos dias semanais '+', '.join(map(str,b['regularDays']))+'; dia '+str(b['occasionalDay'])+' com chance de '+str(round(b['occasionalChance']*100))+'%. Preparação '+hhmm(b['preparationStart'])+', saída até '+hhmm(b['latestDeparture'])+', retorno previsto até '+hhmm(b['latestReturn'])+'.'
   resident_rows.append([E(n['name']),E(n['role']),f"({n['x']}, {n['y']})",E(days),E(routine)])
 resident_tbl=table(['Morador','Atividade','Posição base na Vila (ladrilhos)','Folgas por estação','Rotina'],resident_rows)
-atlas_nodes=[]
-atlas_index=[]
-connections=[('property','village'),('property','forest'),('property','fishingLake'),('property','openFields'),('village','orchard'),('village','cityForest'),('fishingLake','cityForest'),('fishingLake','highland'),('cityForest','ruins'),('ruins','railway'),('forest','survivorCamp'),('forest','swamp'),('openFields','coast')]
-for key in layout:
-  resources=list(dict.fromkeys(f['item'] for f in D['forage'] if f['area']==key))
-  animals=[animal_names.get(g['kind'],g['kind']) for g in D['wild'].get(key,[])]
-  passages=[areas.get(b if a==key else a,b if a==key else a) for a,b in connections if key in (a,b)]
-  groups={'recursos':', '.join(N(k) for k in resources),'animais':', '.join(animals),'passagens':', '.join(passages),'moradores':', '.join(npcFull.get(n,n) for n in D['services']) if key=='village' else '', 'pesca': 'Peixes raros possíveis' if key=='fishingLake' else 'Peixes raros à noite com farol aceso' if key=='coast' else '', 'inimigos':'Jacaré na lagoa da passarela (registro do mapa de 22/11)' if key=='swamp' else ''}
-  for category,detail in groups.items():
-    if detail:atlas_index.append(f'<a class="poi-card" data-category="{category}" href="#regiao-{key}">{sprite(resources[0]) if category=="recursos" and resources else sprite("fishingRod") if category=="pesca" else ""}<strong>{E(areas[key])}</strong><small>{E(detail)}</small></a>')
-atlas_index_html=''.join(atlas_index)
-
-for key,(x,y) in layout.items():
-  name=areas.get(key,key)
-  w,h=(1536,1024) if key=='highland' else (3072,2304)
-  cx,cy=x+w/2,y+h/2
-  atlas_nodes.append(f'<a href="#regiao-{key}" aria-label="{E(name)}"><rect x="{x+70}" y="{y+70}" width="{w-140}" height="{h-140}" rx="110"/><circle cx="{cx}" cy="{cy-180}" r="100"/><text x="{cx}" y="{cy+180}">{E(name)}</text></a>')
-atlas_svg='<svg class="atlas-schematic" viewBox="-3600 -3450 16000 10500" xmlns="http://www.w3.org/2000/svg" aria-label="Mapa esquemático interativo do vale">'+''.join(atlas_nodes)+'</svg>'
-region_sections=[]
-for key in layout:
-  name=areas.get(key,key)
-  resources=[f for f in D['forage'] if f['area']==key]
-  animals=D['wild'].get(key,[])
-  rr=table(['Recurso','Regeneração','Quantidade'],[[illustrated(f['item'],N(f['item'])),E(str(f.get('regrow','—'))),E(str(f.get('amount','—')))] for f in resources]) if resources else '<p>Nenhum ponto de coleta consta no catálogo exportado para esta região.</p>'
-  aa=table(['Animal','Aparecimento diário'],[[E(animal_names.get(g['kind'],g['kind'])),f"{g['min']}–{g['max']}"] for g in animals]) if animals else '<p>Nenhum animal capturável consta no catálogo exportado para esta região.</p>'
-  rr += '<h3>Moradores e rotinas</h3>'+resident_tbl if key=='village' else '<p>Wener costuma visitar o lago entre '+E(D['fisherHours']['label'])+'. A presença depende da introdução e do deslocamento.</p>' if key=='fishingLake' else ''
-  region_sections.append(f'<section id="regiao-{key}" data-title="{E(name)}"><p><a href="#inicio">← Voltar ao atlas</a></p><h2>{E(name)}</h2><h3>Recursos catalogados</h3>{rr}<h3>Fauna capturável</h3>{aa}<p>Consulte as rotinas dos moradores no tópico da Vila. Inimigos e demais pontos ainda estão em auditoria.</p></section>')
 # Wiki 3: expanded guides from exported game constants.
 g=D.get('guides')
 if g:
@@ -397,17 +369,9 @@ proj_tbl+='<p>Personalize o piso (madeira clara, madeira escura ou pedra recuper
 building_tbl+='<h3>Plantas dos interiores dos animais</h3>'+table(['Construção','Dimensões','Piso','Instalações'],[['Galinheiro','10 × 8','Palha','Cocho, bebedouro, 6 ninhos'],['Aprisco','12 × 9','Palha','Cocho, bebedouro, área de tosquia'],['Chiqueiro','10 × 8','Palha','Cocho, bebedouro, 4 pontos de esterco'],['Curral','14 × 10','Tábuas','4 baias, cocho, bebedouro']])
 building_tbl+='<p>Os interiores usam blocos de 32 pixels. A saída fica no centro da parede sul; divisórias e equipamentos sólidos bloqueiam a passagem.</p>'
 
-# Atlas regional navigation and resource planning from the existing exported catalogs.
-for i,key in enumerate(layout):
-  neighbors=[b if a==key else a for a,b in connections if key in (a,b)]
-  routes=' · '.join(f'<a href="#regiao-{k}">{E(areas.get(k,k))}</a>' for k in neighbors)
-  resources=list(dict.fromkeys(f['item'] for f in D['forage'] if f['area']==key))
-  x,y=layout[key]
-  w,h=(1536,1024) if key=='highland' else (3072,2304)
-  extra=f'<h3>Passagens para outras regiões</h3><p>{routes or "Sem passagem catalogada."}</p><h3>Ficha geográfica</h3><p>Origem no atlas: ({x}, {y}) px. Extensão: {w} × {h} px. Recursos distintos catalogados: {len(resources)}.</p>'
-  if resources:extra+='<h3>Lista de coleta</h3><p>Marque os recursos que pretende procurar nesta visita. As marcações são temporárias.</p>'+''.join(f'<label style="display:block;padding:5px"><input type="checkbox"> {sprite(k)} {link(k)}</label>' for k in resources)
-  region_sections[i]=region_sections[i].replace('</section>',extra+'</section>')
-atlas_index_html+='<h3>Conexões do vale</h3><p>Planeje deslocamentos pelas regiões vizinhas. As conexões são esquemáticas, não indicam distância percorrida nem garantem acesso antes dos desbloqueios.</p>'+table(['Região','Passagens catalogadas'],[[f'<a href="#regiao-{k}">{E(areas.get(k,k))}</a>',' · '.join(f'<a href="#regiao-{n}">{E(areas.get(n,n))}</a>' for n in [b if a==k else a for a,b in connections if k in (a,b)])] for k in layout])
+# Atlas 3.1 – region cards, scene maps and source-based catalogs.
+from atlas31 import render_atlas
+atlas_index_html,atlas_svg,region_sections=render_atlas(D,dest,areas,N,sprite,link,cost,animal_names,resident_tbl)
 
 # Visual audit, included in the existing item encyclopedia.
 items_tbl+='<h3>Galeria de auditoria dos sprites</h3><p>Arte original associada a cada identificador. Itens sem referência própria são sinalizados.</p>'+table(['Sprite','Item','Identificador','Estado'],[[sprite(k) or 'Sem arte',link(k),E(k),'Referência encontrada' if k in icons else 'Revisar'] for k in sorted(it,key=N)])
