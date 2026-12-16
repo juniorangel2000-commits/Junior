@@ -4,11 +4,18 @@
 
 - **Atualizado em:** 2026-12-16
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.55` para consultar a versão publicada. Iniciar trabalho novo em `release/v0.10.0-preview.56` a partir daqui.
+- **Continuar a partir de:** `release/v0.10.0-preview.56`, com a correção do Lago e a sincronização dos moradores.
 - **Última versão publicada:** `v0.10.0-preview.55`, commit `3af05f1`. A `main` aponta para o mesmo commit da tag.
-- **Base desta rodada:** `32a09c8`, conferido no remoto antes de criar o branch da preview.55.
-- **Estado:** preview.55 pública, com launcher, correções do cooperativo, sono em dupla e regras de vigor. O atualizador da .54 detectou e baixou a .55 com o SHA256 correto.
-- **Publicação:** Junior pediu “faça isso” para disponibilizar o download pelo launcher. Foi usada a versão .55 porque a .54 já tinha sido distribuída como teste e o launcher só oferece versões superiores à instalada.
+- **Base desta rodada:** `2c7e60e`, conferido no remoto antes de criar o branch da preview.56.
+- **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
+- **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
+
+## Wener na passagem para o Lago e moradores em rede
+
+- Junior relatou que o anfitrião ficou preso na passagem do Acesso da Vila para o Lago. No código anterior, personagem e Wener podiam chegar no mesmo ponto e bloquear a saída um do outro. Em `198cc49`, a chegada e a recuperação de uma posição salva procuram espaço livre, e a colisão com Wener permite sair de uma sobreposição que ocorra depois.
+- Em `c69d52e`, o anfitrião transmite a posição, direção, movimento e sala dos moradores da Vila e o deslocamento do Wener entre Vila, Estrada da Cidade e Lago. O convidado interpola as coordenadas e troca de mapa sem interpolar através da passagem. Os pacotes de NPC ficam fora da gravação da fazenda e da recarga de cenas. O anfitrião mantém a rotina em andamento durante pausas e menus.
+- Cada jogador mantém as histórias, os serviços pessoais e a apresentação com a primeira vara de pesca. As rotinas sincronizadas não mudaram o identificador `damiao` nem o formato de gravação.
+- Para a preview.55 instalada, a recuperação imediata é voltar ao menu e reabrir a mesma fazenda em rede. Se os controles não responderem, o convidado pode fechar o aplicativo primeiro e o anfitrião depois. Em caso de pedido repetido de download, confira a versão abaixo de **Jogar**. Ao atualizar a edição portátil, abra o atalho instalado pelo Windows.
 
 ## Publicação preview.55
 
@@ -71,7 +78,7 @@
 
 ## Em andamento e próximo passo exato
 
-- Nos dois PCs, atualizar pelo launcher para a preview.55. Depois conferir colheita, sono, vigor, trocas de cenário e relógio no Wi-Fi físico.
+- A preview.55 é a versão atual do launcher. Quando houver pedido para publicar a preview.56, validar o pacote Windows e testar a chegada ao Lago nos dois PCs usando a mesma versão no Wi-Fi físico.
 - Em futuras releases, preservar os nomes do instalador e de `SHA256SUMS.txt`. A versão precisa ser superior a todas as compilações já entregues para aparecer no launcher.
 - Servidores de QA usam Vite sem HMR/watch. `scripts/qa-lan.cjs` aceita `QA_URL`; `qa-launcher.cjs` e `qa-lan-room.cjs` precisam de `dist` compilado. Scripts lançam Electron real; não rodar vários pares simultâneos devido à memória.
 - Depois de mudar dados do jogo, rodar `npm run almanaque`; launcher não muda catálogo/dados e não exige regeneração.
@@ -94,6 +101,9 @@
 - API pública do GitHub pode impor limite de consultas; o launcher informa falha e mantém Jogar disponível. Não há download incremental nem retomada parcial; cada atualização baixa o instalador completo.
 
 ## Testes
+
+- **Preview.56:** base com 2.388 testes passando e 2 pulados. O check final e 12 testes focados passaram. Na suíte completa, 2.389 testes passaram, 2 foram pulados e um teste do Platô da Nascente excedeu o tempo limite durante a execução em paralelo com duas instâncias do Electron. Os 13 testes desse cenário passaram no reteste isolado. Logs em `/tmp/wener56-base.log`, `/tmp/afterrain56-final-tests.log` e `/tmp/afterrain56-highland-retest.log`.
+- **QA da passagem para o Lago:** duas janelas confirmaram o recebimento das rotinas, mas a renderização simultânea esgotou a memória do ambiente. O reteste em Electron no Linux com um cliente LAN leve passou em seis verificações. Confirmou Wener andando e atravessando com o anfitrião pausado, chegada do jogador fora dos pés do NPC, sprite carregada, movimento do jogador e ausência de erros. Evidências em `/tmp/afterrain56-host-retest.log` e `/tmp/afterrain56-host-result.json`. O teste no Wi-Fi físico dos dois PCs fica pendente.
 
 - **Ações, sono e vigor:** base com 2.379 testes passando e 2 pulados. Check final passou. A suíte completa passou com **2.388 testes em 301 arquivos**, 2 pulados. Após os últimos ajustes, o check e 14 testes focados de rede passaram. O reteste automatizado com dois Electron também passou. Logs em `/tmp/lan-anim-base.log`, `/tmp/lan-sono-focused.log`, `/tmp/lan-sono-final.log` e `/workspace/afterrain-preview54-sono-lan-final.log`.
 
