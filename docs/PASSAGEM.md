@@ -34,7 +34,7 @@
 
 ## Em andamento e próximo passo exato
 
-- **Cooperativo LAN solicitado depois:** dois PCs Windows, personagens, mochilas e dinheiro individuais, fazenda compartilhada. Plano em `docs/planejamento/COOPERATIVO-LAN.md`. A base de autoridade e transporte está em desenvolvimento; ainda falta integrar ao jogo e testar duas instâncias. Não anunciar multiplayer pronto nem gerar instalador antes da conclusão e do pedido do Junior.
+- **Cooperativo LAN solicitado depois:** dois PCs Windows, personagens, mochilas e dinheiro individuais, fazenda compartilhada. Plano em `docs/planejamento/COOPERATIVO-LAN.md`. Base de autoridade, transporte HTTP local, ponte isolada do Electron, menu e adaptador de sincronização implementados; a validação com duas instâncias está em andamento. Há 12 testes LAN focados passando, além do check. Revisar sincronização dos domínios do mundo, reconexão e retomada antes de anunciar pronto. Não anunciar multiplayer pronto nem gerar instalador antes da conclusão e do pedido do Junior.
 - Servidores de QA usam Vite sem HMR/watch para edições paralelas não recarregarem o jogo durante o teste. Scripts aceitam `QA_URL`; capturas e logs desta rodada ficam em `/workspace/afterrain-preview53-qa/`.
 - Depois de mudar dados do jogo, rodar `npm run almanaque` para manter a wiki sincronizada.
 

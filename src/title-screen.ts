@@ -40,6 +40,7 @@ export function createTitleScreen(holder: HTMLElement, options: TitleScreenOptio
     edit.addEventListener('click', options.onMapEditor);
     screen.querySelector('.title-actions')!.append(edit);
   }
+  if(window.afterRainLan){const network=document.createElement('button');network.type='button';network.className='button button-glass';network.id='play-lan';network.textContent='Jogar em rede';network.onclick=()=>document.dispatchEvent(new Event('after-rain:lan-menu'));screen.querySelector('.title-actions')!.append(network);}
   const art = document.createElement('img');
   art.className = 'title-illustration';
   art.alt = '';

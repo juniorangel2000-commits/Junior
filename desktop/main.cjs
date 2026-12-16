@@ -1,8 +1,9 @@
-const { app, BrowserWindow, Menu, dialog, protocol, net } = require('electron');
+const { app, BrowserWindow, Menu, dialog, protocol, net, ipcMain } = require('electron');
 const path = require('node:path');
 const { installFullscreenShortcut } = require('./fullscreen.cjs');
 const { pathToFileURL } = require('node:url');
 const { videoResponse } = require('./video-response.cjs');
+const {createLanService,installLanIpc}=require('./lan-service.cjs');
 
 // Origem fixa: o save não muda com a pasta temporária usada pelo .exe portátil.
 protocol.registerSchemesAsPrivileged([
@@ -12,9 +13,12 @@ protocol.registerSchemesAsPrivileged([
 app.setName('After Rain');
 app.setAppUserModelId('br.depoisdachuva.jogo');
 // O caminho não depende da pasta do executável nem da versão do jogo.
-app.setPath('userData', path.join(app.getPath('appData'), 'Depois da Chuva'));
+const qaUserData=!app.isPackaged&&process.env.AFTER_RAIN_QA_USER_DATA;
+app.setPath('userData', qaUserData?path.resolve(qaUserData):path.join(app.getPath('appData'), 'Depois da Chuva'));
 
 let mainWindow;
+const lan=createLanService({directory:path.join(app.getPath('userData'),'lan'),emit:event=>{if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send('lan:event',event);}});
+installLanIpc(ipcMain,()=>mainWindow,lan);
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -28,6 +32,7 @@ function createWindow() {
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -43,7 +48,8 @@ function createWindow() {
   mainWindow.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.on('closed', () => { mainWindow = undefined; });
-  mainWindow.loadURL('chuva://jogo/index.html').catch(() => {
+  const qaUrl=!app.isPackaged&&/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(process.env.AFTER_RAIN_QA_URL||'')?process.env.AFTER_RAIN_QA_URL:undefined;
+  mainWindow.loadURL(qaUrl||'chuva://jogo/index.html').catch(() => {
     dialog.showErrorBox('Não foi possível abrir o jogo', 'Os arquivos do aplicativo não puderam ser carregados. Extraia ou baixe o pacote completo novamente.');
     app.quit();
   });
@@ -77,5 +83,5 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });
-  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+  app.on('window-all-closed', () => { void lan.leave();if (process.platform !== 'darwin') app.quit(); });
 }

@@ -1,3 +1,4 @@
+import {installLanMenu} from './lan/menu';
 import { cookInScene } from './systems/kitchen';
 import {installTravelLoading} from './travel-loading';
 import {installCampfires,placeCampfireInScene,type CampfireScene} from './campfire-controller';
@@ -97,3 +98,5 @@ game.events.on(Phaser.Core.Events.POST_STEP,(time:number)=>{
  if(!view){view=new GroundItemsView(current);groundViews.set(current,view);current.events.once('shutdown',()=>{view!.destroy();groundViews.delete(current);});}
  view.tick(rt,time);
 });
+
+installLanMenu(game,ui);

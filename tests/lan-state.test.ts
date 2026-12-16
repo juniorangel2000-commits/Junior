@@ -1,0 +1,53 @@
+import {describe,it,expect} from 'vitest';
+import {createRequire} from 'node:module';
+import {createNewSave} from '../src/systems/save';
+import {createCharacterProfile} from '../src/data/characters';
+import type {SaveData} from '../src/types';
+const {LanState}=createRequire(import.meta.url)('../desktop/lan-state.cjs');
+const fresh=(name:string)=>createNewSave(createCharacterProfile(name));
+function setup(){const host=fresh('Anfitrião');host.crops=[{x:22,y:21,crop:'turnip',growth:1,watered:true,day:1,days:4}];const session=new LanState(host);const guest=session.join({code:session.code,save:fresh('Convidado')});return{session,guest,host:session.host};}
+const change=(key:string,before:unknown,after:unknown)=>({key,before,after});
+describe('autoridade da partida cooperativa LAN',()=>{
+ it('compartilha a horta e preserva mochila e dinheiro de cada pessoa',()=>{
+  const {session,guest,host}=setup(),player=session.authenticate(guest.token),save=session.snapshot(player) as SaveData;
+  expect(save.profile.name).toBe('Convidado');expect(save.crops).toEqual(session.snapshot(host).crops);
+  save.inventory.wood=9;save.villageEconomy!.coins=37;
+  expect(session.commit(player,{sequence:1,save,changes:[]}).ok).toBe(true);
+  expect(session.snapshot(player).inventory.wood).toBe(9);expect(session.snapshot(player).villageEconomy.coins).toBe(37);
+  expect(session.snapshot(host).inventory.wood).not.toBe(9);expect(session.snapshot(host).villageEconomy.coins).toBe(100);
+ });
+ it('confirma uma colheita só e não concede a segunda recompensa concorrente',()=>{
+  const {session,guest,host}=setup(),player=session.authenticate(guest.token),first=session.snapshot(host) as SaveData,second=session.snapshot(player) as SaveData;
+  const before=structuredClone(first.crops);first.crops=[];second.crops=[];first.inventory.turnip+=3;second.inventory.turnip+=3;
+  expect(session.commit(host,{sequence:1,save:first,changes:[change('crops',before,[])]}).ok).toBe(true);
+  const rejected=session.commit(player,{sequence:1,save:second,changes:[change('crops',before,[])]});
+  expect(rejected.ok).toBe(false);expect(rejected.message).toContain('alterar esse lugar');
+  expect(session.snapshot(player).inventory.turnip).toBe(0);expect(session.snapshot(host).inventory.turnip).toBe(3);expect(session.world.crops).toEqual([]);
+ });
+ it('repete a confirmação da mesma mensagem sem aplicar o pagamento duas vezes',()=>{
+  const {session,host}=setup(),save=session.snapshot(host) as SaveData;save.villageEconomy!.coins-=50;
+  const request={sequence:1,save,changes:[]},first=session.commit(host,request),again=session.commit(host,request);
+  expect(first.ok).toBe(true);expect(again).toEqual(first);expect(session.snapshot(host).villageEconomy.coins).toBe(50);
+  expect(session.commit(host,{...request,sequence:3}).ok).toBe(false);
+ });
+ it('não altera mundo, mochila ou revisão quando a gravação falha',()=>{
+  const {session,host}=setup(),before=session.snapshot(host) as SaveData,save=structuredClone(before);save.crops=[];save.inventory.turnip=3;
+  session.persist=()=>{throw Error('disco cheio');};
+  expect(session.commit(host,{sequence:1,save,changes:[change('crops',before.crops,[])]}).ok).toBe(false);
+  expect(session.snapshot(host)).toEqual(before);expect(session.revision).toBe(0);
+ });
+ it('retoma o mesmo convidado e mantém seu inventário depois de reiniciar o anfitrião',()=>{
+  const {session,guest,host}=setup(),player=session.authenticate(guest.token),save=session.snapshot(player) as SaveData;save.inventory.wood=17;
+  session.commit(player,{sequence:1,save,changes:[]});const restored=new LanState(session.snapshot(host),{restored:session.export()});
+  expect(()=>restored.join({code:'errado',save:fresh('Intruso')})).toThrow('Código');
+  expect(()=>restored.join({code:restored.code,save:fresh('Outra pessoa')})).toThrow('já tem um convidado');
+  const welcome=restored.join({code:restored.code,resumeKey:guest.resumeKey});
+  expect(welcome.playerId).toBe(guest.playerId);expect(welcome.save.inventory.wood).toBe(17);expect(welcome.save.profile.name).toBe('Convidado');expect(restored.authenticate(guest.token)).toBeUndefined();
+ });
+ it('recusa relógio do convidado e alterações fora dos domínios compartilhados',()=>{
+  const {session,guest}=setup(),player=session.authenticate(guest.token),save=session.snapshot(player) as SaveData;save.day=2;
+  expect(session.commit(player,{sequence:1,save,changes:[change('day',1,2)]}).ok).toBe(false);
+  expect(session.commit(player,{sequence:1,save,changes:[change('inventory',{},save.inventory)]}).ok).toBe(false);
+  expect(session.world.day).toBe(1);
+ });
+});
