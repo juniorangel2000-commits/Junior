@@ -4,7 +4,7 @@
 
 - **Atualizado em:** 2026-12-13
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.53`.
+- **Continuar a partir de:** `release/v0.10.0-preview.54` (em andamento; base `a5db491`).
 - **Última versão publicada:** `v0.10.0-preview.53` (workflow Windows concluído com sucesso). Depois, Junior autorizou o instalador para testar o Wi-Fi. O pacote local usa `0.10.0-preview.53`; nenhuma release/tag será publicada por esta autorização. Ao publicar futuramente, a versão já estará ajustada.
 - **Base conferida no remoto:** o ponto informado, `7c7c335` da preview.47, é ancestral da preview.52 (`89cd293`). A integração das artes dos festivais já entrou em `0698ba2`, depois do ponto informado. A preview.53 preserva todas as mudanças seguintes do outro agente.
 - **Estado:** Wener e os quatro festivais concluídos e validados. Depois, Junior pediu cooperativo no mesmo Wi-Fi para dois computadores Windows, com personagens, mochilas e dinheiro separados. A primeira versão de rede foi implementada e validada em duas instâncias reais do Electron. Código final em `f243b59`; suíte final com 2.364 testes passando. Instalador Windows x64 autorizado depois pelo Junior e gerado; nenhuma release/tag criada.
@@ -87,3 +87,11 @@
 
 - Junior pediu “pode publicar” depois de receber o instalador. Publicar `v0.10.0-preview.53`, com notas e LEIA em `docs/cenarios/`.
 - Publicada com sucesso: tag anotada `v0.10.0-preview.53` no commit `4971086`, execução `49702398835` concluída, instalador e portátil disponíveis na Release. `main` avançada para o commit da tag. Próximas alterações devem seguir na preview.54.
+
+## Preview.54 — relógio e travamento no cooperativo (em andamento)
+
+- Junior relatou que ambos os jogos ficam congelados, sem crash, quando o convidado entra; a faixa “Em rede · dados da sala” aparece. Pediu também que o tempo continue sempre que o servidor estiver aberto, inclusive durante pausas e trocas de cenário.
+- `88799e4`: relógio monotônico no processo servidor, transmissão periódica independente de movimento, checkpoints e gravação ao encerrar; clientes seguem esse relógio. O sono que adianta o tempo foi bloqueado no LAN para não surpreender o outro jogador. Pausa do menu de conexão é removida antes da carga e o Electron não reduz atividade em segundo plano.
+- `3f0c22d`: reproduzido no QA de duas instâncias o erro `Cannot read properties of undefined (reading 'cutWidth')` nos dois lados após entrada. `drawRemotes` recriava e removia a textura do personagem remoto a cada quadro; agora a textura existente é reutilizada. Ainda é necessário repetir a conferência com duas instâncias depois da correção e confirmar nos PCs do Junior. Não declarar o congelamento resolvido até verificar.
+- Base antes das mudanças: `npm ci`, check e **2.364 testes passaram** (2 pulados). Check depois das mudanças passou; testes focados de LAN passaram (incluem relógio sem movimentos, meia-noite, restauração, rejeição de relógio adulterado). Suíte completa final em execução; registrar resultado antes de encerrar. Logs: `/tmp/lan-clock-final.log`, `/tmp/lan-clock-focused2.log`; QA anterior `/workspace/afterrain-preview54-lan.log`.
+- Não publicar nem gerar instalador sem pedido de Junior. Próximo passo: teste com dois Electron em sequência após a suíte; confirmar movimentos de ambos, troca de cenário, pausa, relógio contínuo, ausência de erros e saves. Tratar falhas encontradas antes de encerrar.
