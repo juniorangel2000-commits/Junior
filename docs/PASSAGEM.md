@@ -174,3 +174,7 @@ A Wiki agora distingue evolução permanente, arsenal temporário, equipamentos 
 ## Wiki 3.8 — Cooperativo e salvamento
 
 Documentação dos fluxos de entrada, autoridade do anfitrião, relógio/sono, progresso pessoal e biblioteca de partidas. O diagnóstico orienta oito situações sem acessar a rede. Implementação em `scripts/almanaque/sistemas38.py`; somente Wiki e QA foram alterados.
+
+## Wiki 3.9 — Auditoria transversal
+
+Seis novos guias, correção de informações obsoletas e matriz em `docs/wiki/AUDITORIA-3.9.md`. As constantes de produção, relógio, viagens, visitas e objetos são extraídas de `sistemas39-dados.ts`. A suíte de navegação foi ampliada e o inventário de módulos é validado antes da publicação.

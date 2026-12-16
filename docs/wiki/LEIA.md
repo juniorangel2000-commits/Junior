@@ -49,3 +49,7 @@ Cinco novos guias: evolução permanente com planejador de XP por atributo, quat
 ## Wiki 3.8 — Cooperativo, sincronização e partidas salvas
 
 Cinco guias adicionais: hospedar/entrar, domínios compartilhados, sono cooperativo, biblioteca e recuperação, diagnóstico interativo de conexão. Os domínios técnicos vêm de `desktop/lan-state.cjs`. A Wiki não abre conexões de jogo nem lê saves. O cooperativo implementado é LAN desktop para duas pessoas.
+
+## Wiki 3.9 — Auditoria geral
+
+A revisão identifica correções de início de jogo, relógio, teclas e produção animal; inclui guias de jornada inicial, quadro de pedidos, ciclos animais, visitas, transporte e manutenção. A matriz [AUDITORIA-3.9.md](AUDITORIA-3.9.md) classifica os módulos de sistemas por tema; auditar39.py verifica a cobertura estrutural. Não é certificação de todos os caminhos de jogo.

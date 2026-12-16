@@ -52,6 +52,8 @@ jobs:
           assert len(list(Path('docs/wiki/itens').glob('*.html'))) > 100, 'Missing item pages'
           assert len(list(Path('docs/wiki/sprites').glob('*.png'))) > 20, 'Missing game sprites'
           PY
+      - name: Audit gameplay module inventory
+        run: python3 scripts/almanaque/auditar39.py
       - name: Audit links and assets
         run: python3 scripts/almanaque/validar.py
       - name: Verify cooperative and save behavior against game tests
@@ -123,7 +125,7 @@ jobs:
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
-      - name: Test Wiki 3.8 navigation, inventory and responsive layout
+      - name: Test Wiki 3.9 navigation, inventory and responsive layout
         run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/almanaque/qa-wiki.cjs
       - name: Publish generated wiki
         run: |

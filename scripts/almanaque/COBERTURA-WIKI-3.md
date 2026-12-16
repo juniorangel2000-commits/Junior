@@ -104,3 +104,7 @@ O simulador não lê o save. Próxima auditoria: cooperativo, sincronização, s
 - Diagnóstico: oito situações de conexão, conflitos, gravação e recuperação de partidas.
 
 A interface não executa comandos de rede nem lê ou altera saves. Próxima etapa: auditoria transversal de cobertura contra os sistemas e novas versões do jogo; não é certificação de cobertura completa.
+
+## Revisão 3.9 — Auditoria de consolidação
+
+A matriz explícita `docs/wiki/AUDITORIA-3.9.md` associa todos os módulos de `src/systems` a temas documentados ou suporte técnico, inventaria os domínios complementares e registra limites. Não comprova equivalência de todos os ramos. A Wiki acrescenta seis guias e corrige início, relógio, controles e ciclos de produção animal. `auditar39.py` bloqueia módulos não classificados e erros de referência na matriz.

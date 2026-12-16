@@ -5,7 +5,7 @@
 <title>After Rain | Almanaque do Vale</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Wiki 3.8 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.9 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -286,7 +286,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.8: Home directory; card proportions retained. */
+/* Wiki 3.9: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -384,7 +384,7 @@ main{gap:10px}
 @media(max-width:820px){.pet-profile-grid,.recovery-grid{grid-template-columns:1fr}.xp-attribute-grid{grid-template-columns:1fr}.xp-inputs input,.xp-inputs select{font-size:16px}.xp-planner{padding:10px}.xp-summary strong{font-size:1.05rem}}
 @media(max-width:360px){.recovery-items,.xp-inputs{grid-template-columns:1fr}}
 
-/* Wiki 3.8: network and recovery guides, consistent with existing parchment panels. */
+/* Wiki 3.9: network and recovery guides, consistent with existing parchment panels. */
 .lan-role-grid,.lan-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:960px;margin:12px 0}
 .lan-card,.lan-note,.lan-diagnostic{padding:14px;background:#fff1d1;border:1px solid #b89a66;min-width:0;max-width:960px;margin:10px 0}
 .lan-note{background:#ead6af;border-left:4px solid #60724d}.lan-card h3,.lan-card h4,.lan-diagnostic h3,.lan-diagnostic h4{margin:0 0 6px}.lan-card p,.lan-note p{margin:5px 0}
@@ -397,9 +397,13 @@ main{gap:10px}
 .lan-diagnostic{background:#efdbb3;max-width:800px}.lan-diagnostic-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.lan-diagnostic-options button{font:inherit;font-weight:600;min-height:44px;padding:9px;border:1px solid #a78655;border-radius:3px;color:#4b371f;background:#fff1d0;text-align:left;overflow-wrap:anywhere;cursor:pointer}.lan-diagnostic-options button[aria-pressed=true]{color:#fff4db;background:#4f6842;border-color:#344e2b}.lan-diagnostic-results{padding:12px;background:#fff1d0;border:1px solid #b89a66}
 @media(max-width:820px){.lan-role-grid,.lan-save-states{grid-template-columns:1fr}.lan-diagnostic,.lan-note,.lan-card{padding:10px}.lan-diagnostic-options{grid-template-columns:repeat(2,minmax(0,1fr))}.lan-diagnostic-options button{font-size:.9rem;min-height:48px;padding:7px}.lan-metrics strong{font-size:1.05em}}
 @media(max-width:340px){.lan-diagnostic-options{grid-template-columns:1fr}}
+
+/* Wiki 3.9: audit additions. */
+.audit-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:960px;margin:12px 0}.audit-card{padding:12px;background:#fff1d1;border:1px solid #b89a66;min-width:0;max-width:960px}.audit-card h3,.audit-card h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-width:0}.audit-card h3 img,.audit-card h4 img{width:38px;height:38px;object-fit:contain;flex-shrink:0}.audit-card p{margin:5px 0;overflow-wrap:anywhere}.audit-card label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:bold}.audit-card input{min-height:44px;max-width:140px;width:100%;font:inherit;font-size:16px;border:1px solid #b89a66;background:#fff6dd;padding:7px;border-radius:4px;color:#4c3922}.request-next{color:#4d653f;font-weight:bold}
+@media(max-width:820px){.audit-cards{grid-template-columns:1fr}.audit-card{padding:10px}}
 </style>
 
-<header class="hud-bar"><button id="drawer-open" aria-label="Abrir ou recolher menu lateral" aria-controls="toc-nav" aria-expanded="true">☰ <span>Diário</span></button><a class="hud-brand" href="#inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><span><strong>After Rain</strong><small>Almanaque do Vale · Wiki 3.8</small></span></a><div class="hud-search"><input id="busca" type="search" aria-label="Pesquisar no almanaque" placeholder="Pesquisar na Wiki…" autocomplete="off"><select id="search-category" aria-label="Categoria da pesquisa"><option value="all">Todos</option><option value="0">Primeiros passos</option><option value="1">Propriedade</option><option value="2">Exploração</option><option value="3">Vale e progresso</option><option value="extra">Regiões e fichas</option></select></div><a class="hud-action" href="#catalogo" aria-label="Enciclopédia de itens"><i class="hud-icon icon-bag" aria-hidden="true"></i><span>Itens</span></a></header><button id="drawer-shade" aria-label="Fechar menu" hidden></button><div class="wrap">
+<header class="hud-bar"><button id="drawer-open" aria-label="Abrir ou recolher menu lateral" aria-controls="toc-nav" aria-expanded="true">☰ <span>Diário</span></button><a class="hud-brand" href="#inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><span><strong>After Rain</strong><small>Almanaque do Vale · Wiki 3.9</small></span></a><div class="hud-search"><input id="busca" type="search" aria-label="Pesquisar no almanaque" placeholder="Pesquisar na Wiki…" autocomplete="off"><select id="search-category" aria-label="Categoria da pesquisa"><option value="all">Todos</option><option value="0">Primeiros passos</option><option value="1">Propriedade</option><option value="2">Exploração</option><option value="3">Vale e progresso</option><option value="extra">Regiões e fichas</option></select></div><a class="hud-action" href="#catalogo" aria-label="Enciclopédia de itens"><i class="hud-icon icon-bag" aria-hidden="true"></i><span>Itens</span></a></header><button id="drawer-shade" aria-label="Fechar menu" hidden></button><div class="wrap">
 <nav id="toc-nav" class="toc" aria-label="Diário de navegação"><div class="journal-heading"><i class="hud-icon icon-journal" aria-hidden="true"></i>Diário<button id="menu-toggle" aria-label="Recolher menu" aria-expanded="true">×</button></div><ol id="toc"></ol></nav>
 <main><div id="topic-path" hidden><a href="#inicio">Início</a><span id="parent-path"></span> / <span id="current-path"></span></div>
 <header class="top" id="inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><div>
@@ -420,9 +424,9 @@ main{gap:10px}
  <li>Prepare um canteiro com a enxada e plante uma semente da estação. Regue com o regador e colha quando a planta estiver pronta.</li>
  <li>Corte árvores com a machadinha e quebre pedras com a picareta. Troncos viram tábuas na bancada de trabalho.</li>
  <li>Monte a bancada e conclua a primeira construção da fazenda.</li>
- <li>Siga a estrada a leste até a <b>Vila</b>: lá estão as lojas, a pousada e os moradores.</li>
+ <li>Converse com <b>Wener na cabana do Lago da Cachoeira</b> para receber sua primeira vara e liberar a passagem para a Vila. Volte à propriedade e siga a estrada a leste até as lojas e a pousada.</li>
 </ol>
-<p class="note">Você começa com 100 coroas. Venda a primeira colheita para a Rosa ou para a Helena e compre mais sementes. Tudo o que é vendido rende mais com qualidade boa ou excelente.</p>
+<p class="note">Você começa com 100 coroas. Venda a primeira colheita para a Rosa ou para a Helena e compre mais sementes. Produtos com qualidade boa ou excelente podem render mais na venda.</p>
 </section>
 
 <section id="controles" data-title="Teclas">
@@ -431,14 +435,14 @@ main{gap:10px}
  <div><h3>Andar e explorar</h3><div class="keys"><span><kbd>W A S D</kbd> ou setas</span><span>Andar</span><span><kbd>Shift</kbd></span><span>Correr (segurando)</span><span><kbd>E</kbd></span><span>Interagir, conversar, coletar</span><span><kbd>V</kbd></span><span>Montar ou descer do cavalo</span><span><kbd>M</kbd></span><span>Mapa do vale</span></div></div>
  <div><h3>Itens e ferramentas</h3><div class="keys"><span><kbd>1</kbd>–<kbd>9</kbd></span><span>Escolher o slot da barra</span><span><kbd>E</kbd> ou clique</span><span>Usar a ferramenta</span><span><kbd>Shift</kbd>+<kbd>E</kbd></span><span>Desfazer um canteiro vazio</span><span>Botão direito no slot</span><span>Trocar ou esvaziar o slot</span></div></div>
  <div><h3>Menus</h3><div class="keys"><span><kbd>I</kbd></span><span>Mochila</span><span><kbd>C</kbd></span><span>Fabricação</span><span><kbd>B</kbd></span><span>Construções</span><span><kbd>J</kbd></span><span>Diário de pesca</span><span><kbd>L</kbd></span><span>Diário da mina</span><span><kbd>K</kbd></span><span>Companheiros</span><span><kbd>Esc</kbd></span><span>Pausa e opções</span></div></div>
- <div><h3>Animais, construção e câmera</h3><div class="keys"><span><kbd>E</kbd></span><span>Prender animal na corda</span><span><kbd>G</kbd></span><span>Soltar o animal</span><span><kbd>R</kbd></span><span>Girar banco ou porteira</span><span><kbd>F</kbd></span><span>Inverter a porteira</span><span>Roda do mouse</span><span>Zoom</span><span><kbd>Home</kbd></span><span>Zoom 100%</span></div></div>
+ <div><h3>Animais, construção e câmera</h3><div class="keys"><span><kbd>E</kbd></span><span>Prender animal na corda</span><span><kbd>G</kbd></span><span>Soltar o animal</span><span><kbd>R</kbd></span><span>Girar banco ou porteira</span><span><kbd>F</kbd></span><span>Inverter a porteira</span><span>Roda do mouse</span><span>Zoom</span><span><kbd>Home</kbd></span><span>Zoom 100%</span><span><kbd>H</kbd></span><span>Personalizar interior da casa</span><span><kbd>Q</kbd></span><span>Equipar ou guardar espada no acampamento</span><span><kbd>0</kbd> / <kbd>P</kbd></span><span>Selecionar parede / porta na propriedade</span></div></div>
 </div>
 </section>
 
 <section id="tempo" data-title="Tempo, estações e chuva">
 <h2>Tempo, estações e chuva</h2>
 <ul>
- <li>O dia vai das 06:00 à meia-noite. Cada minuto do relógio dura um segundo de verdade, então um dia tem cerca de 18 minutos de jogo.</li>
+ <li>O relógio percorre as 24 horas, inclusive a madrugada. Cada minuto do jogo dura um segundo real: um dia inteiro demora 24 minutos de simulação. Dormir entre 19:00 e antes das 08:00 leva à manhã das 08:00.</li>
  <li>O ano tem 4 estações de 28 dias: <b>Primavera, Verão, Outono e Inverno</b>. Plantas fora da estação murcham na virada.</li>
  <li><b>Chuva:</b> é sorteada a cada dia. Em dia de chuva a horta amanhece regada sozinha.</li>
  <li>Dormir na cama passa a noite e salva o jogo. Os moradores da vila têm rotina: trabalham, almoçam, folgam um dia por semana e à noite muitos vão à pousada.</li>
@@ -483,7 +487,7 @@ main{gap:10px}
 <h2>Animais</h2>
 <h3>Como conseguir</h3>
 <ul>
- <li>Os animais de criação não são comprados: eles aparecem soltos pelos cenários, sorteados a cada dia. Faça uma <b>corda vegetal</b> (3 fibras), aproxime-se e prenda com <kbd>E</kbd>. Depois leve o animal até a propriedade. <kbd>G</kbd> solta a corda, e o animal solto no caminho volta correndo para casa.</li>
+ <li>Os animais comuns de criação podem ser capturados nos cenários, sorteados a cada dia; animais de raça também podem ser comprados com Jonas. Faça uma <b>corda vegetal</b> (3 fibras), aproxime-se e prenda com <kbd>E</kbd>. Depois leve o animal até a propriedade. <kbd>G</kbd> solta a corda, e o animal solto no caminho volta correndo para casa.</li>
  <li><b>Onde aparecem:</b>
   <ul>
    <li>galinha: Floresta Antiga, Costa, Pomar, Ruínas e Estação;</li>
@@ -502,11 +506,11 @@ main{gap:10px}
  <li><b>Comida:</b> cada animal come 1 palha do cocho às 06:00. A palha sai do capim dos Campos, cortado com a foice e seco no silo, ou de 3 fibras. O porco come sobras da horta.</li>
  <li><b>Produção:</b>
   <ul>
-   <li>galinha: um ovo por dia (20 C);</li>
-   <li>pato: ovo de pata (30 C) e penas;</li>
+   <li>galinha: um ovo por dia alimentado, se houver ninho livre (20 C);</li>
+   <li>pato: ovo de pata a cada 2 manhãs alimentadas, se houver ninho livre (30 C); pena a cada 4 ovos de pato recolhidos;</li>
    <li>vaca: leite (30 C), tirado com o balde de ordenha;</li>
    <li>cabra: leite de cabra (36 C);</li>
-   <li>ovelha: lã (60 C), tirada com a tesoura de tosquia;</li>
+   <li>ovelha: lã após 3 manhãs alimentadas (60 C), tirada com a tesoura de tosquia;</li>
    <li>porco: esterco, que vira adubo na composteira.</li>
   </ul></li>
  <li><b>Amizade:</b> vai de 0 a 30.
@@ -542,7 +546,7 @@ main{gap:10px}
 <section id="pesca" data-title="Pesca">
 <h2>Pesca</h2>
 <ul>
- <li><b>Começar:</b> o Wener ensina a pescar e vende vara (70 C), minhocas (3 C) e rede (120 C).</li>
+ <li><b>Começar:</b> Wener oferece a primeira vara gratuitamente na apresentação do lago. A primeira aula custa 30 C; ele também vende vara (70 C), minhocas (3 C) e rede (120 C).</li>
  <li><b>Como pescar:</b> lance perto da água. Quando morder, aperte <kbd>E</kbd> ou <kbd>Espaço</kbd> em até 3 segundos. Depois segure para manter o peixe dentro da faixa de captura.</li>
  <li><b>Onde:</b> peixes raros aparecem no Lago da Cachoeira. Depois da obra do farol, também na Costa à noite, das 19h às 5h.</li>
  <li><b>Diário de pesca</b> (<kbd>J</kbd>): guarda a coleção, os recordes e as iscas.</li>
@@ -746,7 +750,7 @@ main{gap:10px}
 <section id="fauna" data-title="Fauna capturável"><h2>Fauna capturável</h2><p>Os animais de criação são encontrados soltos e levados com a corda. Cada manhã há um novo sorteio de animais disponíveis; os já alojados saem do sorteio. Os números abaixo são limites do sorteio, não garantia de encontro.</p>{{WILDDETAIL}}<h3>Retorno à propriedade</h3><ul><li>Bosque e Campos Abertos: retorno direto.</li><li>Pântano: pelo Bosque.</li><li>Costa: pelos Campos Abertos.</li><li>Pomar: pela Vila.</li><li>Ruínas: pela Floresta da Cidade e Vila.</li><li>Estação: pelas Ruínas, Floresta da Cidade e Vila.</li></ul><p><a href="#abrigos">Consulte os abrigos antes de capturar.</a></p></section>
 <section id="abrigos" data-title="Dimensões e capacidade dos abrigos"><h2>Dimensões e capacidade dos abrigos</h2><p>As construções destinadas aos animais exigem madeira nobre. O silo armazena palha; sua capacidade não representa vagas de animais.</p>{{BUILDDETAIL}}<p>A base inicial exige 4 madeiras e 4 pedras, separadamente dos materiais da tabela.</p></section>
 <section id="evolucao-ferramentas" data-title="Evolução das ferramentas"><h2>Evolução das ferramentas</h2><p>Foice e pá começam no ferro. A espada não se desgasta. Os valores são parâmetros base do código; a primeira compra de foice (80 C) ou pá (90 C) exige também 3 lingotes de ferro e 2 madeiras. Ferramentas de metal negro exigem 9 lingotes de metal negro e 4 de ouro.</p>{{TOOLDETAIL}}<h3>Fundição</h3><p>São necessários nove fragmentos por lingote. Depósitos raros regeneram em 30 dias; comércio mineral a partir do dia 31.</p>{{METALDETAIL}}</section>
-{{REGIONPAGES}}<section id="bestiario" data-title="Bestiário"><h2>Bestiário das masmorras</h2><p>Perfis extraídos do código de combate. Os atributos efetivos podem variar durante a partida.</p>{{BESTIARY}}</section>{{BOSSPAGES}}{{SYSTEMGUIDES}}{{GUIDES34}}{{GUIDES35}}{{GUIDES36}}{{GUIDES37}}{{GUIDES38}}<p id="vazio" class="empty" hidden>Nada encontrado. Tente outra palavra, como "leite", "Wener" ou "Inverno".</p>
+{{REGIONPAGES}}<section id="bestiario" data-title="Bestiário"><h2>Bestiário das masmorras</h2><p>Perfis extraídos do código de combate. Os atributos efetivos podem variar durante a partida.</p>{{BESTIARY}}</section>{{BOSSPAGES}}{{SYSTEMGUIDES}}{{GUIDES34}}{{GUIDES35}}{{GUIDES36}}{{GUIDES37}}{{GUIDES38}}{{GUIDES39}}<p id="vazio" class="empty" hidden>Nada encontrado. Tente outra palavra, como "leite", "Wener" ou "Inverno".</p>
 <footer>Almanaque do Vale — revisão documental de 16/12/2026 (preview.55 publicada; preview.56 em desenvolvimento). Catálogos gerados separadamente. Preços em coroas (C).</footer>
 </main>
 </div>
@@ -829,5 +833,6 @@ if(xpPlanner){
 
 const lanDiagnostic=document.getElementById('lan-diagnostic');
 if(lanDiagnostic){const buttons=[...lanDiagnostic.querySelectorAll('[data-lan-case]')],panels=[...lanDiagnostic.querySelectorAll('[data-lan-result]')];buttons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.lanCase;buttons.forEach(option=>option.setAttribute('aria-pressed',String(option===b)));panels.forEach(panel=>panel.hidden=panel.dataset.lanResult!==key)}));}
+const requestDay=document.getElementById('request-day');if(requestDay){const update=()=>{const day=Math.max(1,Math.min(999999,Math.trunc(Number(requestDay.value)||1)));document.querySelectorAll('.request-cycle').forEach(card=>{const interval=Number(card.dataset.interval),next=(Math.floor((day-1)/interval)+1)*interval+1;card.querySelector('.request-next').textContent=next>999999?'Calendário no limite':'Próximo ciclo: dia '+next+' · em '+(next-day)+' dia(s)'})};requestDay.addEventListener('input',update);requestDay.addEventListener('change',()=>{requestDay.value=Math.max(1,Math.min(999999,Math.trunc(Number(requestDay.value)||1)));update()});update();}
 </script>
 </html>
