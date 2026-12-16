@@ -84,3 +84,13 @@ Exportação: `sistemas35-dados.ts`, consulta real de `giftTaste` e `giftable`, 
 | Viagens | passagem direcional, doma, montaria, restrições de água e entrada |
 
 As plantas são esquemáticas amostradas a partir do código, não substituem a colisão por pixel nem o estado de uma partida. Galerias procedurais e configurações do editor variam. Restam auditorias aprofundadas de resgates, atributos permanentes, cooperação e sincronização.
+
+## Revisão 3.7 — Personagens e progressão
+
+- Atributos permanentes: custo por nível e saldo de XP, seis atributos do personagem e cinco de cada companheiro, recuperação em vida/s corrigida na tabela anterior.
+- Companheiros: quatro fichas com quadros originais dos atlas, bônus comuns/raros, habilidade, recuperação e condição de adoção.
+- Equipamentos: capacidade, velocidade, pesca, roupas e desgaste, sem confundir com o arsenal temporário.
+- Derrota na mina: lista exata dos 15 itens preservados; demais itens da mochila, cesta de pesca, objetos de missão, passagem do tempo e retorno.
+- Recompensas e sobreviventes: ganho de XP e aprendizado, resultados e recrutamento.
+
+O simulador não lê o save. Próxima auditoria: cooperativo, sincronização, salvamento e recuperação de sessão; não é certificação de cobertura integral.

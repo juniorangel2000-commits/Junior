@@ -166,3 +166,7 @@
 - Assets: instalador `After-Rain-0.10.0-preview.53-Setup-Windows-x64.exe`, portátil, `SHA256SUMS.txt` e `LEIA.md`. Windows CI nativo concluído com sucesso.
 - Cópia local anterior em `/workspace/afterrain-preview53-download/`, com guia e SHA256. Conferidos PE/NSIS e `app.asar`. A extração `UninstallerReader` foi habilitada somente no `node_modules` local para gerar sem Wine; `npm ci` desfaz essa alteração. Não é dependência do jogo.
 - Novo instalador solicitado depois por “faã isso”; preview.54 concluída e entregue pelo artifact indicado acima. Naquela rodada, a última release pública era .53. A publicação seguinte foi a .55.
+
+## Wiki 3.7 — Personagens, equipamentos e progressão
+
+A Wiki agora distingue evolução permanente, arsenal temporário, equipamentos do vale e resgate da mina. Novos tópicos em `scripts/almanaque/sistemas37.py`: atributos permanentes, fichas dos quatro companheiros, equipamentos, resgate na mina e recompensas/sobreviventes. O planejador usa os custos de `permanentUpgradeCost` extraídos pelo exportador existente. Nenhum código de gameplay alterado.

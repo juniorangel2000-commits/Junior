@@ -41,3 +41,7 @@ Seis tópicos sociais organizados em Moradores: fichas ilustradas, consulta de p
 ## Wiki 3.6 — Atlas de interiores e viagens
 
 Seis novos tópicos, 21 plantas esquemáticas interativas com pontos de referência, casa inicial e melhorias, ferraria atual, nove lojas, centro comunitário, quatro abrigos, dois níveis de estufa, porão, estação e salão da Mina. Diagramas derivados do estado padrão, amostrando a geometria nos centros dos blocos; não representam o save nem um mapa exato de colisão. A estufa usa a posição dos canteiros e o limite da sala. As galerias variáveis não recebem planta fixa. Guia de montaria e passagem entre cenários. Mantém 82 tópicos, 177 fichas, 18 categorias e quatro calculadoras anteriores.
+
+## Wiki 3.7 — Personagens, equipamentos e progressão
+
+Cinco novos guias: evolução permanente com planejador de XP por atributo, quatro fichas de companheiros com sprites do jogo, equipamentos do vale, perdas no resgate na Mina Antiga e recompensas/recrutamento. A calculadora de XP usa a tabela exportada do jogo; não lê saves nem modifica atributos. A regeneração permanente é vida por segundo, não porcentagem.

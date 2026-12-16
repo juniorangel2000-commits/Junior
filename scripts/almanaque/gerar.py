@@ -222,14 +222,14 @@ portal_entries=[
  ('maquinas','Máquinas','Produção e processamento','cheesePress',['maquinas','automacao-producao']),
  ('culinaria','Culinária','Pratos e ingredientes','campfire',['cozinha','alimentos-efeitos']),
  ('pesca','Pesca','Espécies e equipamentos','fishingRod',['pesca','pesca-progresso','peixe-*']),
- ('mineracao','Mineração','Minérios e ferramentas','pickaxe',['mina','mina-expedicoes','evolucao-ferramentas','oficina-ferramentas']),
+ ('mineracao','Mineração','Minérios e ferramentas','pickaxe',['mina','mina-expedicoes','resgate-mina','evolucao-ferramentas','oficina-ferramentas']),
  ('fabricacao','Fabricação','Receitas e materiais','@work',['fabricacao','oficina-ferramentas','automacao-producao']),
- ('moradores','Moradores','Comércio e serviços','@house',['fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos','vila','rotinas-moradores','servicos-detalhados','sobreviventes']),
+ ('moradores','Moradores','Comércio e serviços','@house',['fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos','vila','rotinas-moradores','servicos-detalhados','sobreviventes','progresso-resgates']),
  ('construcoes','Construções','Melhorias da propriedade','plank',['obras','abrigos','interior-casa','interior-animais','interior-estufa']),
  ('exploracao','Exploração','Regiões do vale','oldMap',['atlas','atlas-interiores','interiores-historicos','viagens-montaria','cenarios','regiao-*']),
- ('combate','Combate','Inimigos e masmorras','sword',['companheiros','casinha-companheiros','combate-expedicoes','armas-expedicoes','bestiario','chefe-*']),
+ ('combate','Combate','Inimigos e masmorras','sword',['companheiros','fichas-companheiros','casinha-companheiros','atributos-permanentes','progresso-resgates','combate-expedicoes','armas-expedicoes','bestiario','chefe-*']),
  ('missoes','Missões','Capítulos e conquistas','@journal',['missoes','trilha-missoes']),
- ('itens','Itens','Enciclopédia completa','backpack',['catalogo','mochila-atalhos']),
+ ('itens','Itens','Enciclopédia completa','backpack',['catalogo','mochila-atalhos','equipamentos-exploracao']),
  ('coleta','Coleta','Recursos e natureza','branch',['coleta','recursos-detalhados','ecologia','reciclagem']),
  ('cooperativo','Cooperativo','Jogue em rede','@controls',['cooperativo']),
  ('economia','Economia','Renda e comércio','goldIngot',['dinheiro','servicos-detalhados','reciclagem']),
@@ -336,7 +336,7 @@ if adv:
   tool_tbl+=table(['Material','Dias mínimos para renovação'],[[label,str(regen['days'][k])] for k,label in [('stone','Pedra'),('iron','Ferro'),('gold','Ouro'),('blackMetal','Metal negro')]])
   tool_tbl+=f'<p>Até {regen["fraction"]*100:g}% das células elegíveis (arredondado para cima), limitado a {regen["maxPerEntry"]} por entrada; intervalo mínimo de {regen["minimumDaysBetweenRenewals"]} dias entre renovações efetivas. A presença de atores e a conectividade das galerias podem reduzir esse número.</p>'
   labels={'strength':'Força','resistance':'Resistência','agility':'Agilidade','vitality':'Vitalidade','precisionAccuracy':'Precisão: acerto','precisionCritical':'Precisão: crítico','survival':'Sobrevivência','petResistance':'Resistência do companheiro'}
-  bestiary+='<h3>Progressão permanente de combate</h3><p>Incrementos de balanceamento por nível adquirido (não representam os atributos finais).</p>'+table(['Atributo','Incremento por nível'],[[labels.get(k,k),f'{v*100:g}%'] for k,v in adv['permanent'].items()])
+  bestiary+='<h3>Progressão permanente de combate</h3><p>Incrementos de balanceamento por nível adquirido (não representam os atributos finais).</p>'+table(['Atributo','Incremento por nível'],[[labels.get(k,k),(f'{v:g} vida/s' if k=='survival' else f'{v*100:g}%')] for k,v in adv['permanent'].items()])
   bestiary+='<h3>Arsenal das masmorras</h3><p>Valores básicos, antes das melhorias. O escudo é defensivo e não possui dano básico.</p>'+table(['Arma','Dano','Intervalo (s)','Alcance (px)','Tipo'],[[E(w['name']),str(w['damage']),str(w['cooldown']),str(w['range']),'Corpo a corpo' if w['kind']=='melee' else 'Distância'] for w in dc['weapons'].values()])
   bestiary+=f'<p>Até {bal["maxWeapons"]} armas por expedição.</p><h3>Companheiros: atributos e bônus</h3>'+table(['Espécie','Vida','Dano','Velocidade','Evasão','Intervalo de ataque (s)'],[[E(p['name']),str(p['health']),str(p['damage']),str(p['speed']),f'{p["evasion"]*100:g}%',str(p['cooldown'])] for p in dc['pets'].values()])
   bestiary+=table(['Espécie','Bônus comum','Bônus raro'],[[E(dc['pets'][p['species']]['name']),E(p['common']),E(p['rare'])] for p in adv['petBonuses']])
@@ -472,9 +472,17 @@ from sistemas36 import render_systems36
 with Image.open(root/D['systems36']['mine']['file']) as mine_art:
   mine_art.thumbnail((960,640));mine_art.save(dest/'interior-mine.webp',quality=88)
 tpl=tpl.replace('{{GUIDES36}}',render_systems36(D,N,sprite,link,cost))
+from sistemas37 import pet_art,render_systems37
+pet_art(root,dest,D['dungeonCatalog']['pets'])
+tpl=tpl.replace('{{GUIDES37}}',render_systems37(D,N,sprite,link))
 # Contextual cross-links keep existing topic text intact and make the new guides discoverable.
 related={'vigor':[('alimentos-efeitos','Alimentos, vigor e efeitos')],'cozinha':[('alimentos-efeitos','Efeitos e recuperação dos pratos')],'horta':[('cultivo-avancado','Qualidade, adubo e estufas')],'estufa':[('cultivo-avancado','Regras de cultivo e qualidade')],'pesca':[('pesca-progresso','Diário e evolução da pesca')],'coleta':[('ecologia','Árvores e recursos renováveis'),('reciclagem','Sucata e reciclagem')],'mina':[('mina-expedicoes','Expedições, perigos e pedidos da Mina')],'evolucao-ferramentas':[('mina-expedicoes','Expedições e renovação da Mina')],'companheiros':[('casinha-companheiros','Etapas e materiais da casinha')],'vila':[('sobreviventes','Sobreviventes e tarefas')],'missoes':[('trilha-missoes','Trilha de progresso e conquistas')],'dinheiro':[('reciclagem','Reciclagem com Ícaro')]}
 for id, entries in {
+ 'companheiros':[('fichas-companheiros','Fichas de companheiros'),('atributos-permanentes','Planejador de evolução')],
+ 'combate-expedicoes':[('atributos-permanentes','Planejador de evolução'),('progresso-resgates','Recompensas e sobreviventes')],
+ 'mina-expedicoes':[('resgate-mina','Perdas e recuperação com Bento')],
+ 'mochila-atalhos':[('equipamentos-exploracao','Efeitos dos equipamentos')],
+ 'sobreviventes':[('progresso-resgates','Recrutamento e progressão')],
  'obras':[('interior-casa','Planta e decoração da casa')],
  'abrigos':[('interior-animais','Plantas dos abrigos')],
  'estufa':[('interior-estufa','Planta da estufa')],
@@ -506,7 +514,7 @@ def topic_art(id,fallback):
   if id.startswith('chefe-') and (dest/('boss-'+id[6:]+'.png')).exists():return f'<img class="topic-thumb" src="sprites/boss-{id[6:]}.png" alt="" loading="lazy">'
   if id=='fauna':return '<img class="topic-thumb" src="sprites/animal-goat.png" alt="" loading="lazy">'
   if id=='abrigos':return portal_art('@house')
-  distinct={'atlas-interiores':'@map','interior-casa':'@house','interior-animais':'egg','interior-estufa':'turnip','interiores-historicos':'lantern','viagens-montaria':'oldMap','fichas-moradores':'npc-rosa','presentes-amizade':'honey','historias-moradores':'@journal','conversas-memorias':'npc-bento','saidas-moradores':'oldMap','festivais-concursos':'daisy','mochila-atalhos':'backpack','oficina-ferramentas':'hammer','irrigacao-automatica':'waterPump','automacao-producao':'forge','combate-expedicoes':'sword','armas-expedicoes':'sword','pesca-progresso':'fishingRod','mina-expedicoes':'lantern','alimentos-efeitos':'heartyBreakfast','cultivo-avancado':'fertilizer','ecologia':'oakSeed','reciclagem':'gear','casinha-companheiros':'@house','sobreviventes':'@house','trilha-missoes':'@journal','controles':'@controls','tempo':'@journal','vigor':'herbalTonic','exaustao':'homemadeBread','estufa':'strawberry','evolucao-ferramentas':'hammer','rotinas-moradores':'@journal','servicos-detalhados':'goldIngot','bestiario':'lantern','recursos-detalhados':'stone','versoes':'@journal'}
+  distinct={'atributos-permanentes':'sword','fichas-companheiros':'@house','equipamentos-exploracao':'boots','resgate-mina':'bandage','progresso-resgates':'@journal','atlas-interiores':'@map','interior-casa':'@house','interior-animais':'egg','interior-estufa':'turnip','interiores-historicos':'lantern','viagens-montaria':'oldMap','fichas-moradores':'npc-rosa','presentes-amizade':'honey','historias-moradores':'@journal','conversas-memorias':'npc-bento','saidas-moradores':'oldMap','festivais-concursos':'daisy','mochila-atalhos':'backpack','oficina-ferramentas':'hammer','irrigacao-automatica':'waterPump','automacao-producao':'forge','combate-expedicoes':'sword','armas-expedicoes':'sword','pesca-progresso':'fishingRod','mina-expedicoes':'lantern','alimentos-efeitos':'heartyBreakfast','cultivo-avancado':'fertilizer','ecologia':'oakSeed','reciclagem':'gear','casinha-companheiros':'@house','sobreviventes':'@house','trilha-missoes':'@journal','controles':'@controls','tempo':'@journal','vigor':'herbalTonic','exaustao':'homemadeBread','estufa':'strawberry','evolucao-ferramentas':'hammer','rotinas-moradores':'@journal','servicos-detalhados':'goldIngot','bestiario':'lantern','recursos-detalhados':'stone','versoes':'@journal'}
   return portal_art(distinct.get(id,fallback))
 category_pages=[]
 for key,name,desc,art,patterns in portal_entries:

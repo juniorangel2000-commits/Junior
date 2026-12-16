@@ -93,7 +93,7 @@ const output = process.env.WIKI_SCREENSHOTS;
       assert(await get('.item-hero img').evaluate(img=>img.complete&&img.naturalWidth>0));await noOverflow();await screenshot('ficha');
       await get('.back-link').click();await page.waitForURL(/#catalogo$/);
       // 3.3: new source-based guides and personal chapter tracking.
-      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes','mochila-atalhos','oficina-ferramentas','irrigacao-automatica','automacao-producao','combate-expedicoes','armas-expedicoes','fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos','atlas-interiores','interior-casa','interior-animais','interior-estufa','interiores-historicos','viagens-montaria']){
+      for(const id of ['pesca-progresso','alimentos-efeitos','cultivo-avancado','ecologia','reciclagem','mina-expedicoes','casinha-companheiros','sobreviventes','trilha-missoes','mochila-atalhos','oficina-ferramentas','irrigacao-automatica','automacao-producao','combate-expedicoes','armas-expedicoes','fichas-moradores','presentes-amizade','historias-moradores','conversas-memorias','saidas-moradores','festivais-concursos','atlas-interiores','interior-casa','interior-animais','interior-estufa','interiores-historicos','viagens-montaria','atributos-permanentes','fichas-companheiros','equipamentos-exploracao','resgate-mina','progresso-resgates']){
         await page.goto(root+'#'+id);await get('#'+id).waitFor({state:'visible'});await noOverflow();
         assert(await get('#'+id+' .guide-source').count()===1);
         if(mobile)assert(await get('#'+id+' .guide-table').evaluateAll(tables=>tables.every(t=>t.scrollWidth<=t.clientWidth+1)),'guide table clipped');
@@ -125,6 +125,17 @@ const output = process.env.WIKI_SCREENSHOTS;
       await get('#interior-estufa .interior-legend-point').last().click();assert((await get('#interior-estufa .interior-info').last().textContent()).includes('Reabastece'));await screenshot('interior-estufa');
       await page.goto(root+'#interiores-historicos');await get('#interiores-historicos').waitFor({state:'visible'});assert(await get('.mine-room-art').evaluate(async im=>{await im.decode();return im.naturalWidth>0}));await screenshot('interior-historico');
       await page.goto(root+'#trilha-missoes');await get('#trilha-missoes').waitFor({state:'visible'});
+      await page.goto(root+'#atributos-permanentes');await get('#xp-planner').waitFor({state:'visible'});
+      assert.equal(await get('#xp-cost').textContent(),'1.650 XP');
+      await get('#xp-wallet').fill('2000');assert.equal(await get('#xp-balance').textContent(),'350 XP de saldo');
+      await get('#xp-attribute').selectOption('survival');assert.equal(await get('#xp-target').textContent(),'+0,3 vida/s');
+      await get('#xp-kind').selectOption('pet');assert.equal(await get('#xp-cost').textContent(),'1.340 XP');
+      await get('#xp-attribute').selectOption('resistance');assert((await get('#xp-target').textContent()).includes('40% vida'));
+      await noOverflow();await screenshot('atributos');
+      await get('#xp-from').fill('20');await get('#xp-to').fill('20');assert.equal(await get('#xp-cost').textContent(),'0 XP');
+      await page.goto(root+'#fichas-companheiros');await get('#fichas-companheiros').waitFor({state:'visible'});assert.equal(await get('.pet-profile').count(),4);await noOverflow();await screenshot('companheiros');
+      await page.goto(root+'#resgate-mina');await get('#resgate-mina').waitFor({state:'visible'});assert.equal(await get('.recovery-items li').count(),15);await noOverflow();await screenshot('resgate');
+      await page.goto(root+'#trilha-missoes');await get('#trilha-missoes').waitFor({state:'visible'});
       const tracker=get('#trilha-missoes');const checks=tracker.locator('[data-chapter]');
       assert.equal(await checks.count(),47);
       await tracker.locator('#chapter-reset').click();await checks.first().check();
@@ -139,7 +150,7 @@ const output = process.env.WIKI_SCREENSHOTS;
         const failures=[];for(const src of srcs){const im=new Image();im.src=src;try{await im.decode();if(!im.naturalWidth)throw Error('empty')}catch{failures.push(src)}}
         return {forms:forms.length,sprites:srcs.length,failures,sections:document.querySelectorAll('main section').length,cards:document.querySelectorAll('.inventory-card').length};
       });
-      assert.equal(audit.forms,4);assert.equal(audit.sections,82);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
+      assert.equal(audit.forms,4);assert.equal(audit.sections,87);assert.equal(audit.failures.length,0, audit.failures.join('\n'));assert.deepEqual(errors,[]);
       console.log(name,JSON.stringify(audit));await page.close();
     }
   } finally {await browser.close()}
