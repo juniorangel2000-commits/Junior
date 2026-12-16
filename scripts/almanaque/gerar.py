@@ -23,6 +23,18 @@ for c in D['crops']:
   register(c['harvest'],[f"crops/{c['id']}/harvest.png"])
 for k,path in {'branch':'nature/fallen-branches.png','egg':'farm/products/egg.png','milk':'farm/products/milk.png','goatMilk':'farm/products/goat-milk.png','wool':'farm/products/wool.png','hay':'farm/hay.png','honey':'kitchen/honey.png','beeswax':'kitchen/beeswax.png','fertilizer':'kitchen/fertilizer.png','emptyHive':'kitchen/empty-hive.png','duckEgg':'kitchen/duck-egg.png','feather':'kitchen/feather.png','manure':'kitchen/manure.png','campfire':'kitchen/campfire.png','fishingRod':'fishing/fishing-rod.png','bait':'fishing/basic-worm.png','freshGrass':'open-fields/fresh-grass.png','hardwood':'open-fields/hardwood.png','milkPail':'farm/products/milk-pail.png','shears':'farm/products/shears.png','harvestBasket':'crops/harvest-basket.png','lamp':'equipment/lamp-off.png','waterPump':'equipment/irrigation-sprinkler-off.png','sword':'items/swords/improvisada.png'}.items():
   register(k,[path])
+# Use the same explicit icon paths as the game.
+for k in ['ironShard','ironOre','ironIngot','goldShard','goldOre','goldIngot','blackMetalShard','blackMetalOre','blackMetalIngot','forge','crown','furniture','doorKit','windowKit','fenceKit','mushroom']:
+  register(k,[f'economy/icons/{k}.png'])
+for k in ['apple','pear','orange']:
+  register(k,[f'orchard/{k}.png'])
+for k,material in [('hoe','stone'),('sickle','iron'),('shovel','iron')]:
+  register(k,[f'economy/tools/{material}-{k}.png'])
+# Read PNG dimensions directly so SVG atlas crops use native pixel coordinates.
+def png_dimensions(path):
+  with path.open('rb') as f:
+    header=f.read(24)
+  return int.from_bytes(header[16:20],'big'),int.from_bytes(header[20:24],'big')
 def sprite(k):
   return f'<img class="game-sprite" src="sprites/{E(icons[k])}" alt="" loading="lazy" width="48" height="48">' if k in icons else ''
 def illustrated(k,name):
@@ -159,7 +171,8 @@ for kind,name,home,food,product,period,tool,cap in [
     if all(k in frame for k in ('x','y','w','h')):
       filename='animal-'+kind+'.png'
       shutil.copyfile(atlas,dest/filename)
-      art=f'<svg width="96" height="96" viewBox="{frame["x"]} {frame["y"]} {frame["w"]} {frame["h"]}" role="img" aria-label="{name}"><image href="sprites/{filename}"/></svg>'
+      aw,ah=png_dimensions(atlas)
+      art=f'<svg width="96" height="96" viewBox="{frame["x"]} {frame["y"]} {frame["w"]} {frame["h"]}" role="img" aria-label="{name}"><image href="sprites/{filename}" width="{aw}" height="{ah}"/></svg>'
   extra='<p>Uma pena a cada quatro ovos de pato recolhidos.</p>' if kind=='duck' else ''
   animal_cards.append(f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{name}</h3>{art}<p>Habitação: {E(D["farm"][home]["name"])} · Cocho: {cap} porções.</p><p>Alimentação: {food} (uma porção às 06:00).</p><p>Produto: {illustrated(product,N(product))} · {period}.</p>'+ (f'<p>Ferramenta: {link(tool)}.</p>' if tool else '')+extra+'</article>')
 farm_tbl+='<h3>Enciclopédia dos animais</h3>'+''.join(animal_cards)+'<h3>Cuidados e qualidade</h3><p>Amizade de 0 a 30: +1 por manhã alimentada, +1 por carinho diário e −2 por manhã sem alimento. Animais de raça produzem no mínimo qualidade boa. O galinheiro possui seis ninhos compartilhados; o chiqueiro possui quatro pontos de esterco. Leite pendente não acumula. A recuperação de produção fora da propriedade é limitada a sete manhãs.</p>'
@@ -219,7 +232,8 @@ def creature_art(key):
   if not f:return ''
   shutil.copyfile(source,dest/(key+'.png'))
   # SVG viewport isolates the original idle frame without image processing dependencies.
-  return f'<svg class="creature-art" viewBox="{f["x"]} {f["y"]} {f["width"]} {f["height"]}" width="96" height="96" aria-hidden="true"><image href="sprites/{key}.png"/></svg>'
+  aw,ah=png_dimensions(source)
+  return f'<svg class="creature-art" viewBox="{f["x"]} {f["y"]} {f["width"]} {f["height"]}" width="96" height="96" aria-hidden="true"><image href="sprites/{key}.png" width="{aw}" height="{ah}"/></svg>'
 dc=D['dungeonCatalog']; bal=dc['balance']
 attacks=['Impacto no chão','Investida','Varredura de correntes','Contaminação','Alterna os quatro ataques']
 boss_rows=[]
