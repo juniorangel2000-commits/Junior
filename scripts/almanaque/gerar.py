@@ -286,6 +286,28 @@ tpl=open(sys.argv[2]).read().replace('{{FISHDETAIL}}',fish_details).replace('{{F
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
 
+
+# Interactive calculators, scoped to their existing topic pages.
+def calculator(title,options,fields,script,note):
+  opts=''.join(f'<option value="{i}">{E(name)}</option>' for i,name in enumerate(options))
+  inputs=''.join(f'<label style="display:block;margin:8px 0">{E(label)} <input name="{key}" type="number" min="0" max="100000" step="1" value="{value}" style="width:100px"></label>' for key,label,value in fields)
+  handler="const f=this;const n=k=>Math.max(0,Math.min(100000,Math.floor(Number(f.elements[k].value)||0)));"+script
+  return f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{E(title)}</h3><form oninput="{E(handler,quote=True)}"><label>Selecione <select name="choice">{opts}</select></label>{inputs}<button type="button" onclick="this.form.dispatchEvent(new Event(\'input\'))">Calcular</button><p><output aria-live="polite">Escolha os valores e calcule.</output></p></form><small>{E(note)}</small></article>'
+cropdata=json.dumps([[c['days'],c.get('regrow',0),c['yieldCount'],c['seedPrice'],c['salePrice']] for c in D['crops']])
+cropcalc=calculator('Simulador de lucro agrícola',[c['name'] for c in D['crops']],[('plants','Plantas',10),('days','Dias disponíveis de cultivo',28)],'const [d,r,y,p,v]='+cropdata+'[Number(f.choice.value)];const t=n("days"),a=n("plants"),h=t<d?0:r?1+Math.floor((t-d)/r):1;const units=a*h*y;f.querySelector("output").textContent="Colheitas: "+h+" | Unidades: "+units+" | Sementes: "+a*p+" C | Receita: "+units*v+" C | Saldo: "+(units*v-a*p)+" C";','Uma plantação inicial, regada diariamente, em estação compatível. Sem replantio, sementes recuperadas, bônus de qualidade ou outros custos.')
+mr=D['machineRecipes']
+machine_data=[]
+for rec in mr:
+  ins=rec.get('ingredients',{rec['input']:rec['amount']}).copy()
+  for k,v in (rec.get('extra') or {}).items():ins[k]=ins.get(k,0)+v
+  machine_data.append([[[N(k),v] for k,v in ins.items()],N(rec['output']),rec['quantity'],rec['minutes']])
+machinecalc=calculator('Planejador de processamento',[mnames[r['machine']]+' — '+N(r['output']) for r in mr],[('batches','Lotes',10),('machines','Máquinas disponíveis',1)],'const [ins,out,q,t]='+json.dumps(machine_data,ensure_ascii=False)+'[Number(f.choice.value)];const b=n("batches"),m=Math.max(1,n("machines"));f.querySelector("output").textContent="Ingredientes: "+ins.map(([k,v])=>k+": "+v*b).join(", ")+" | Produção: "+q*b+" "+out+" | Tempo ideal: "+Math.ceil(b/m)*t+" min";','Lotes iguais, máquinas disponíveis em paralelo, recarga imediata; não inclui espera ou construção.')
+animalcalc=calculator('Planejador de alimentação e produção',['Galinha','Pato','Vaca','Cabra','Ovelha','Porco'],[('animals','Animais',4),('days','Manhãs alimentadas',7)],'const i=Number(f.choice.value),a=n("animals"),d=n("days"),p=[1,2,1,1,3,1][i];f.querySelector("output").textContent="Alimento: "+a*d+" porções | Produção estimada: "+a*Math.floor(d/p)+" "+["ovos","ovos de pato","leites","leites de cabra","lãs","estercos"][i];','Estimativa a partir de ciclo zerado, com coleta regular, espaço livre, cochos reabastecidos e ferramentas disponíveis. Não inclui penas ou qualidade.')
+# Insert before the existing topic tables, retaining the page navigation.
+for marker,calc in [(crops_tbl,cropcalc),(mach_tbl,machinecalc),(farm_tbl,animalcalc)]:
+  tpl=tpl.replace(marker,calc+marker,1)
+open(sys.argv[3],'w').write(tpl)
+
 # Páginas individuais, relações extraídas dos mesmos catálogos.
 pages=Path(sys.argv[3]).parent/'itens'
 pages.mkdir(exist_ok=True)
