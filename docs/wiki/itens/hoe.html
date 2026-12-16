@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Enxada | After Rain</title><style>
-/* Wiki 3.6 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.7 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('../sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -280,7 +280,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.6: Home directory; card proportions retained. */
+/* Wiki 3.7: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -359,4 +359,22 @@ main{gap:10px}
 .interior-legend{display:flex;flex-wrap:wrap;gap:6px}.interior-legend-point{min-height:44px;max-width:100%;padding:6px 10px;text-align:left}.interior-legend-point[aria-pressed=true]{background:#527043;color:#fff}
 .interior-info{display:block;margin-top:8px;padding:9px;background:#ead7af;min-height:42px}.mine-room-art{width:min(100%,720px);height:auto;border:1px solid #a88b5c}
 @media(max-width:500px){.interior-pin{height:22px;width:22px;font-size:11px}.interior-map-card{padding:8px}.interior-directory img{width:64px;height:64px}.interior-legend-point{flex:1 1 120px}}
+
+/* 3.7: panels for permanent progression and companion profiles. */
+.xp-planner{padding:14px;background:#eed8ad;border:2px solid #b39361;box-shadow:inset 0 0 0 2px #f9eac5;max-width:790px}
+.xp-planner h3{margin:0 0 4px}.xp-planner p{margin:6px 0}
+.xp-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px;margin:12px 0}
+.xp-inputs label{display:flex;flex-direction:column;gap:4px;font-weight:bold;min-width:0}
+.xp-inputs input,.xp-inputs select{width:100%;min-width:0;min-height:44px;padding:8px;font:inherit;color:#48371f;background:#fff4d9;border:1px solid #a38455;border-radius:4px}
+.xp-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.xp-summary>div{padding:9px;background:#4c6440;border:1px solid #344a2b;color:#fff4da;min-width:0}
+.xp-summary small,.xp-summary strong{display:block;overflow-wrap:anywhere;color:#fff4da}.xp-summary strong{font-size:1.3rem;line-height:1.25;margin-top:4px}
+.xp-effect{background:#fff2d4;border:1px solid #b39361;margin-top:8px;padding:8px}.xp-next{font-size:.91em}
+.xp-attribute-grid,.pet-profile-grid,.recovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;max-width:960px}
+.xp-attribute,.pet-profile{padding:12px;border:1px solid #c1a371;background:#fff2d4;min-width:0}.xp-attribute p{margin:5px 0}.xp-attribute h3{margin:0 0 8px}
+.pet-profile-head{display:flex;gap:12px;align-items:center}.pet-profile-head img{width:88px;height:88px;object-fit:contain;image-rendering:pixelated;flex-shrink:0;background:#efdfb9;border:1px solid #bca16d;padding:5px}.pet-profile h3{margin:0;font-size:1.18em}.pet-profile p{margin:3px 0}.pet-profile dl{margin:8px 0 0}.pet-profile dt{font-size:.85em;font-weight:bold;color:#586745}.pet-profile dd{margin:0 0 6px;overflow-wrap:anywhere}
+.equipment-card>div{display:flex;gap:10px;align-items:center}.equipment-card .game-sprite{width:48px;height:48px;object-fit:contain}
+.recovery-items{padding:0;list-style:none;margin:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.recovery-items li{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}.recovery-items img{width:28px;height:28px;object-fit:contain;flex-shrink:0}
+@media(max-width:820px){.pet-profile-grid,.recovery-grid{grid-template-columns:1fr}.xp-attribute-grid{grid-template-columns:1fr}.xp-inputs input,.xp-inputs select{font-size:16px}.xp-planner{padding:10px}.xp-summary strong{font-size:1.05rem}}
+@media(max-width:360px){.recovery-items,.xp-inputs{grid-template-columns:1fr}}
 </style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a><header class="item-hero"><img class="game-sprite" src="../sprites/hoe.png" alt="" loading="lazy" width="48" height="48"><div><div class="eyebrow">After Rain · Enciclopédia</div><h1>Enxada</h1><p>E ou clique prepara um canteiro no solo livre da propriedade. Shift + E ou Shift + clique desfaz o canteiro vazio e restaura o piso anterior.</p><p class="item-meta">Identificador: <code>hoe</code></p></div></header><section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section><section><h2>Receitas relacionadas</h2><ul><li>Enxada simples: <a href="handle.html">Cabos</a> × 1, <a href="flakedStone.html">Pedras lascadas</a> × 1, <a href="cord.html">Cordas vegetais</a> × 1</li></ul></section></main></html>
