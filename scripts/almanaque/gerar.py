@@ -139,6 +139,17 @@ tool_tbl=table(['Ferramenta','Nível','Eficiência','Durabilidade','Mão de obra
 metal_tbl=table(['Metal','Tempo de fundição (min)','Taxa'],[[E(n),str(eco['smeltMinutes'][k]),str(eco['smeltFee'][k])+' C'] for k,n in D['metals'].items()])
 # Atlas esquemático: posições documentadas em docs/cenarios/MAPA-DO-VALE.md.
 layout={'property':(0,0),'village':(3072,0),'orchard':(6144,192),'forest':(-3072,0),'fishingLake':(0,-2304),'cityForest':(3072,-2304),'ruins':(6144,-2112),'railway':(9216,-2112),'highland':(537,-3328),'survivorCamp':(-3488,-2304),'swamp':(-3072,2304),'openFields':(0,2304),'coast':(0,4608)}
+resident_rows=[]
+def hhmm(m):return f'{m//60:02d}:{m%60:02d}'
+for n in D['residents']:
+  k=n['id']; rest=D['restWeekday'].get(k)
+  days=', '.join(str(d) for d in range(1,29) if rest is not None and d%7==rest) or 'Sem folga semanal cadastrada'
+  routine='Localização variável conforme horário, clima e progresso.'
+  if k=='damiao':routine='Lago da Cachoeira: '+D['fisherHours']['label']+' (horário previsto; introdução e deslocamento podem alterar a presença).'
+  if k=='bento':
+    b=D['bentoPlan'];routine='Viagens à mina nos dias semanais '+', '.join(map(str,b['regularDays']))+'; dia '+str(b['occasionalDay'])+' com chance de '+str(round(b['occasionalChance']*100))+'%. Preparação '+hhmm(b['preparationStart'])+', saída até '+hhmm(b['latestDeparture'])+', retorno previsto até '+hhmm(b['latestReturn'])+'.'
+  resident_rows.append([E(n['name']),E(n['role']),f"({n['x']}, {n['y']})",E(days),E(routine)])
+resident_tbl=table(['Morador','Atividade','Posição base na Vila (ladrilhos)','Folgas por estação','Rotina'],resident_rows)
 atlas_nodes=[]
 atlas_index=[]
 connections=[('property','village'),('property','forest'),('property','fishingLake'),('property','openFields'),('village','orchard'),('village','cityForest'),('fishingLake','cityForest'),('fishingLake','highland'),('cityForest','ruins'),('ruins','railway'),('forest','survivorCamp'),('forest','swamp'),('openFields','coast')]
@@ -164,8 +175,9 @@ for key in layout:
   animals=D['wild'].get(key,[])
   rr=table(['Recurso','Regeneração','Quantidade'],[[illustrated(f['item'],N(f['item'])),E(str(f.get('regrow','—'))),E(str(f.get('amount','—')))] for f in resources]) if resources else '<p>Nenhum ponto de coleta consta no catálogo exportado para esta região.</p>'
   aa=table(['Animal','Aparecimento diário'],[[E(animal_names.get(g['kind'],g['kind'])),f"{g['min']}–{g['max']}"] for g in animals]) if animals else '<p>Nenhum animal capturável consta no catálogo exportado para esta região.</p>'
-  region_sections.append(f'<section id="regiao-{key}" data-title="{E(name)}"><p><a href="#inicio">← Voltar ao atlas</a></p><h2>{E(name)}</h2><h3>Recursos catalogados</h3>{rr}<h3>Fauna capturável</h3>{aa}<p>Moradores, inimigos e outros pontos de interesse ainda não foram auditados nesta região.</p></section>')
-tpl=open(sys.argv[2]).read().replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
+  rr += '<h3>Moradores e rotinas</h3>'+resident_tbl if key=='village' else '<p>Wener costuma visitar o lago entre '+E(D['fisherHours']['label'])+'. A presença depende da introdução e do deslocamento.</p>' if key=='fishingLake' else ''
+  region_sections.append(f'<section id="regiao-{key}" data-title="{E(name)}"><p><a href="#inicio">← Voltar ao atlas</a></p><h2>{E(name)}</h2><h3>Recursos catalogados</h3>{rr}<h3>Fauna capturável</h3>{aa}<p>Consulte as rotinas dos moradores no tópico da Vila. Inimigos e demais pontos ainda estão em auditoria.</p></section>')
+tpl=open(sys.argv[2]).read().replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
 
