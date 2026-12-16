@@ -6,12 +6,21 @@
 - **Por:** Codex
 - **Continuar a partir de:** `release/v0.10.0-preview.54`.
 - **Última versão publicada:** `v0.10.0-preview.53`, commit `4971086`. Workflow Windows `49702398835` concluído; instalador e portátil disponíveis na Release. `main` continua no commit da tag.
-- **Base desta rodada:** `a5971d2`, conferido no remoto após `git fetch --all --tags`; árvore limpa. Lidos AGENTS.md e este arquivo inteiro antes de editar.
-- **Estado:** instalador preview.54 gerado e validado no Windows. Execução `49716851540` concluída com sucesso: 2.379 testes, build e 12 verificações de instalação/atualização. Preview.53 atualizada para .54, launcher e consulta pública funcionando, save/backup preservados byte a byte e partida continuada sem erros.
-- **Publicação:** pedido atual autoriza gerar e testar o instalador, sem nova release. `package.json`/lock já estão em `0.10.0-preview.54` para identificar o pacote. Não criar tag nem avançar `main`; publicar somente mediante pedido posterior.
+- **Base desta rodada:** `9b2c367`, conferido no remoto após `git fetch --all --tags`; árvore limpa. Lidos AGENTS.md e este arquivo inteiro antes de editar.
+- **Estado:** correções dos travamentos nas ações em LAN, sono cooperativo e restrições com vigor zerado implementadas no branch. O instalador preview.54 já entregue foi gerado antes desta rodada.
+- **Publicação:** preparar um pacote atualizado ou uma release somente quando Junior pedir. A última versão publicada permanece a preview.53. A prévia local de teste segue com versão de pacote `0.10.0-preview.54`.
 - **Atenção ao publicar:** preparar `NOTAS-<versão>.md` e `LEIA-<versão>.md` em `docs/cenarios/`. Usar destino explícito `HEAD:refs/heads/<branch>` no push, pois há tags antigas com nomes semelhantes a branches. Nunca mover tags publicadas.
 
-## Feito nesta rodada — instalador Windows
+## Feito nesta rodada — ações em rede, sono e vigor
+
+- Junior esclareceu que as ações de ambos travavam a partida. O envio de posições copiava toda a fazenda a cada mensagem. Agora a presença usa somente jogadores e relógio, o convidado mantém no máximo uma pose em trânsito e a mais recente em espera, e o movimento remoto é interpolado entre mensagens. Ações que mudam somente o personagem não retransmitem o mundo.
+- O anfitrião grava a base inicializada quando abre a partida. As mudanças comuns de horta, capim, ipês, recursos, cuidados dos animais, fogueiras e itens no chão são aplicadas na cena existente. Mudanças estruturais e rollback ainda têm o caminho de recarga. Ações simultâneas que soltam itens comuns em pontos diferentes recebem IDs distintos, com a mesma proteção contra colher ou recolher o mesmo item duas vezes.
+- Quando duas presenças recentes estão dentro da casa da propriedade, qualquer um dos jogadores pode usar a cama e confirmar o descanso à noite. O servidor grava a mudança de horário, a colheita em crescimento e a recuperação do vigor em uma transação. Os dois acordam às 08:00. Se alguém saiu ou a gravação falha, o relógio segue no horário corrente.
+- Com vigor zerado e sem o vigor extra do café, o jogador caminha em ritmo reduzido e não corre, trabalha, fabrica, coleta, pesca ou ataca. Alimentos e itens de recuperação e o uso da cama continuam disponíveis. A expedição mantém a movimentação e suspende os ataques automáticos e a coleta do personagem exausto.
+- Código enviado em `4437913`, `41f9fc9` e `7ce2306`. Guia atualizado em [Como jogar em rede](COMO-JOGAR-EM-REDE.md). As mudanças aguardam um pacote novo para os dois PCs Windows.
+- Em QA com dois Electron, colheita nos dois sentidos preservou a instância do jogador do outro lado. O jogo recusou o sono com o convidado fora e recuperou o vigor dos dois com ambos dentro. Na primeira passagem, a coordenada do roteiro dentro do móvel não permitia salvar. O roteiro passou a escolher uma posição válida ao lado da cama. O reteste automatizado confirmou 11 verificações, sem erros, em duas instâncias do Electron. Resultados e capturas em `/workspace/afterrain-preview54-qa/sono-lan-final/`.
+
+## Instalador Windows (rodada anterior)
 
 - `83b244f`: versão .54, guia LEIA, workflow manual `test_installer`, scripts Windows e caminhos multiplataforma nos testes. `044df5d`: espera explícita do resultado da consulta e jobs separados para geração/QA, permitindo repetir só a validação sem recompilar. `ca4e03f`: controles do teste restritos ao runner descartável, para não substituir uma partida pessoal por engano.
 - Execução aprovada: `https://github.com/juniorangel2000-commits/Junior/actions/runs/49716851540`, fonte `044df5d`. Etapa de publicação ignorada; nenhuma tag ou release criada. Mudanças posteriores em scripts de teste/documentação não mudam o aplicativo empacotado.
@@ -35,7 +44,7 @@
 ## Preview.54 — relógio e travamento no cooperativo (já enviados)
 
 - Junior relatou que os dois jogos congelavam, sem crash, quando o convidado entrava, com a faixa “Em rede · dados da sala”. Pediu tempo contínuo enquanto o servidor estiver aberto, incluindo pausas e trocas de cenário.
-- `88799e4`: relógio monotônico no processo servidor, transmissão periódica independente de movimento, checkpoints e gravação ao encerrar. Clientes seguem esse relógio. O sono que adianta o tempo foi bloqueado no LAN; o menu de conexão fecha antes da carga e Electron não reduz atividade em segundo plano.
+- `88799e4`: relógio monotônico no processo servidor, transmissão periódica independente de movimento, checkpoints e gravação ao encerrar. Clientes seguem esse relógio. O sono que adianta o tempo foi bloqueado nessa etapa e voltou a funcionar em dupla na rodada mais recente; o menu de conexão fecha antes da carga e Electron não reduz atividade em segundo plano.
 - `3f0c22d`: reproduzido o erro `Cannot read properties of undefined (reading 'cutWidth')` nos dois lados. `drawRemotes` removia/recriava a textura do personagem remoto a cada quadro; agora reutiliza a textura existente.
 - Reteste com duas instâncias reais do Electron confirmou entrada dos dois, personagens visíveis, movimento do convidado, colheita compartilhada e zero erros. Resultado: `/workspace/afterrain-preview54-qa/reteste/resultado.json`.
 - A renderização do anfitrião foi temporariamente pausada durante a carga do convidado para caber na memória do ambiente. Falta conferir movimento de ambos, transições reais, pausas e firewall nos dois Windows físicos do Junior. Relógio contínuo e virada de dia estão cobertos em testes do servidor.
@@ -56,7 +65,7 @@
 
 ## Em andamento e próximo passo exato
 
-- Junior deve baixar o ZIP, extrair e executar o Setup nos dois PCs Windows, depois abrir o atalho After Rain. Conferir entrada na sala, movimento de ambos, trocas de cenário, pausas e relógio no Wi-Fi físico. O teste de instalação Windows passou; a conferência dessa rede física continua pendente.
+- O instalador anterior foi validado no Windows. Para conferir as mudanças desta rodada, preparar um pacote atualizado quando pedido e instalar a mesma compilação nos dois computadores. Testar colheita, sono, vigor, trocas de cenário, pausas e relógio no Wi-Fi físico.
 - Na próxima publicação, manter versão `0.10.0-preview.54`, preservar assets NSIS e `SHA256SUMS.txt`, completar NOTAS, retirar o aviso de pacote de teste do LEIA e seguir o protocolo do AGENTS.md (LEIA já preparado). O instalador novo é necessário uma primeira vez para passar a ter o launcher.
 - Servidores de QA usam Vite sem HMR/watch. `scripts/qa-lan.cjs` aceita `QA_URL`; `qa-launcher.cjs` e `qa-lan-room.cjs` precisam de `dist` compilado. Scripts lançam Electron real; não rodar vários pares simultâneos devido à memória.
 - Depois de mudar dados do jogo, rodar `npm run almanaque`; launcher não muda catálogo/dados e não exige regeneração.
@@ -79,6 +88,8 @@
 - API pública do GitHub pode impor limite de consultas; o launcher informa falha e mantém Jogar disponível. Não há download incremental nem retomada parcial; cada atualização baixa o instalador completo.
 
 ## Testes
+
+- **Ações, sono e vigor:** base com 2.379 testes passando e 2 pulados. Check final passou. A suíte completa passou com **2.388 testes em 301 arquivos**, 2 pulados. Após os últimos ajustes, o check e 14 testes focados de rede passaram. O reteste automatizado com dois Electron também passou. Logs em `/tmp/lan-anim-base.log`, `/tmp/lan-sono-focused.log`, `/tmp/lan-sono-final.log` e `/workspace/afterrain-preview54-sono-lan-final.log`.
 
 - **Base para o instalador:** `npm ci`, check e suíte completa passaram: 2.379 testes, 2 pulados. Log `/tmp/installer54-baseline.log`. Check, 12 testes focados e geração da partida v4 de QA também passaram após ajustar caminhos Windows. Validação Windows final passou; detalhes e links acima.
 
