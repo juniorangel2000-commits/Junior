@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Doce de leite | After Rain</title><style>
-/* Wiki 3.3 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.4 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('../sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -280,7 +280,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.3: Home directory; card proportions retained. */
+/* Wiki 3.4: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -322,4 +322,15 @@ main{gap:10px}
  .guide-table td:last-child{border-bottom:0}
  .guide-table td::before{content:attr(data-label);text-align:left;font-size:.84em;font-weight:600;color:#6b5131}
 }.guide-related{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.guide-related a{padding:10px;border:1px solid #b49363;background:#ead7af;color:#375638;text-decoration:none;min-width:0;overflow-wrap:anywhere}
+/* Irrigation planning, using the existing parchment and field palette. */
+.irrigation-planner{max-width:430px;margin:12px auto 20px;display:grid;gap:10px;padding:12px;background:#e8d6b2;border:2px solid #a77d48;border-radius:4px}
+.irrigation-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;min-width:0}
+.irrigation-grid>*{aspect-ratio:1;min-width:0;width:100%;border:1px solid #79613d;border-radius:2px;padding:0;display:grid;place-items:center}
+.irrigation-grid .covered,.irrigation-key .covered{background:#b8cda0}
+.irrigation-grid .outside,.irrigation-key .outside{background:#dfc8a0}
+.irrigation-center{background:#a7bdc6}.irrigation-center img{width:85%;height:85%;object-fit:contain}
+.irrigation-cell[aria-pressed=true]::after{content:'✓';font-weight:bold;color:#284427;font-size:clamp(15px,4vw,24px)}
+.irrigation-cell.outside[aria-pressed=true]::after{content:'×';color:#8a3528}
+.irrigation-key{display:flex;flex-wrap:wrap;gap:8px;font-size:.85em}.irrigation-key span{display:flex;align-items:center;gap:5px}.irrigation-key i{display:inline-block;width:14px;height:14px;border:1px solid #79613d}
+.irrigation-planner output{font-weight:bold;text-align:center}.irrigation-planner #irrigation-reset{min-height:44px}
 </style><main class="item-page"><a class="back-link" href="../almanaque.html#catalogo">← Voltar à enciclopédia</a><header class="item-hero"><img class="game-sprite" src="../sprites/dulceDeLeche.png" alt="" loading="lazy" width="48" height="48"><div><div class="eyebrow">After Rain · Enciclopédia</div><h1>Doce de leite</h1><p>Prato do fogão a lenha. Recupera 45 de vigor. Helena compra.</p><p class="item-meta">Identificador: <code>dulceDeLeche</code></p></div></header><section><p>Dados extraídos dos catálogos do jogo. Ofertas e acesso podem variar com o progresso.</p></section><section><h2>Comércio — preços base</h2><ul><li>Vender para Helena: 180 C</li></ul></section><section><h2>Receitas relacionadas</h2><ul><li><a href="dulceDeLeche.html">Doce de leite</a>: <a href="milk.html">Leite</a> × 3, <a href="honey.html">Mel</a> × 1 · 180 C · +45 vigor</li></ul></section></main></html>
