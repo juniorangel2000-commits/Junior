@@ -1,4 +1,5 @@
 import json,html,sys,shutil
+from PIL import Image
 from pathlib import Path
 D=json.load(open(sys.argv[1]))
 it=D['items'];N=lambda k:it.get(k,{}).get('name',k)
@@ -187,9 +188,11 @@ for kind,name,home,food,product,period,tool,cap in [
     frame=json.loads(meta.read_text()).get('frames',{}).get('0',{}).get('frame',{})
     if all(k in frame for k in ('x','y','w','h')):
       filename='animal-'+kind+'.png'
-      shutil.copyfile(atlas,dest/filename)
-      aw,ah=png_dimensions(atlas)
-      art=f'<svg width="96" height="96" viewBox="{frame["x"]} {frame["y"]} {frame["w"]} {frame["h"]}" role="img" aria-label="{name}"><image href="sprites/{filename}" width="{aw}" height="{ah}"/></svg>'
+      with Image.open(atlas) as im:
+        x,y,w,h=(frame[k] for k in ('x','y','w','h'))
+        assert 0<=x<x+w<=im.width and 0<=y<y+h<=im.height
+        im.crop((x,y,x+w,y+h)).convert('RGBA').save(dest/filename)
+      art=f'<img class="creature-art" src="sprites/{filename}" alt="{name}" width="96" height="96">'
   extra='<p>Uma pena a cada quatro ovos de pato recolhidos.</p>' if kind=='duck' else ''
   animal_cards.append(f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{name}</h3>{art}<p>Habitação: {E(D["farm"][home]["name"])} · Cocho: {cap} porções.</p><p>Alimentação: {food} (uma porção às 06:00).</p><p>Produto: {illustrated(product,N(product))} · {period}.</p>'+ (f'<p>Ferramenta: {link(tool)}.</p>' if tool else '')+extra+'</article>')
 farm_tbl+='<h3>Enciclopédia dos animais</h3>'+''.join(animal_cards)+'<h3>Cuidados e qualidade</h3><p>Amizade de 0 a 30: +1 por manhã alimentada, +1 por carinho diário e −2 por manhã sem alimento. Animais de raça produzem no mínimo qualidade boa. O galinheiro possui seis ninhos compartilhados; o chiqueiro possui quatro pontos de esterco. Leite pendente não acumula. A recuperação de produção fora da propriedade é limitada a sete manhãs.</p>'
@@ -247,10 +250,11 @@ def creature_art(key):
   if not source.is_file():return ''
   f=data['frames'].get('idle-south') or data['frames'].get('south-0')
   if not f:return ''
-  shutil.copyfile(source,dest/(key+'.png'))
-  # SVG viewport isolates the original idle frame without image processing dependencies.
-  aw,ah=png_dimensions(source)
-  return f'<svg class="creature-art" viewBox="{f["x"]} {f["y"]} {f["width"]} {f["height"]}" width="96" height="96" aria-hidden="true"><image href="sprites/{key}.png" width="{aw}" height="{ah}"/></svg>'
+  with Image.open(source) as im:
+    x,y,w,h=(f[k] for k in ('x','y','width','height'))
+    assert 0<=x<x+w<=im.width and 0<=y<y+h<=im.height
+    im.crop((x,y,x+w,y+h)).convert('RGBA').save(dest/(key+'.png'))
+  return f'<img class="creature-art" src="sprites/{key}.png" alt="" width="96" height="96">'
 dc=D['dungeonCatalog']; bal=dc['balance']
 attacks=['Impacto no chão','Investida','Varredura de correntes','Contaminação','Alterna os quatro ataques']
 boss_rows=[]
