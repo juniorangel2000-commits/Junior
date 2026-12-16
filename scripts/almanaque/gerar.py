@@ -140,6 +140,17 @@ metal_tbl=table(['Metal','Tempo de fundição (min)','Taxa'],[[E(n),str(eco['sme
 # Atlas esquemático: posições documentadas em docs/cenarios/MAPA-DO-VALE.md.
 layout={'property':(0,0),'village':(3072,0),'orchard':(6144,192),'forest':(-3072,0),'fishingLake':(0,-2304),'cityForest':(3072,-2304),'ruins':(6144,-2112),'railway':(9216,-2112),'highland':(537,-3328),'survivorCamp':(-3488,-2304),'swamp':(-3072,2304),'openFields':(0,2304),'coast':(0,4608)}
 atlas_nodes=[]
+atlas_index=[]
+connections=[('property','village'),('property','forest'),('property','fishingLake'),('property','openFields'),('village','orchard'),('village','cityForest'),('fishingLake','cityForest'),('fishingLake','highland'),('cityForest','ruins'),('ruins','railway'),('forest','survivorCamp'),('forest','swamp'),('openFields','coast')]
+for key in layout:
+  resources=list(dict.fromkeys(f['item'] for f in D['forage'] if f['area']==key))
+  animals=[animal_names.get(g['kind'],g['kind']) for g in D['wild'].get(key,[])]
+  passages=[areas.get(b if a==key else a,b if a==key else a) for a,b in connections if key in (a,b)]
+  groups={'recursos':', '.join(N(k) for k in resources),'animais':', '.join(animals),'passagens':', '.join(passages),'moradores':', '.join(npcFull.get(n,n) for n in D['services']) if key=='village' else '', 'pesca': 'Peixes raros possíveis' if key=='fishingLake' else 'Peixes raros à noite com farol aceso' if key=='coast' else '', 'inimigos':'Jacaré na lagoa da passarela (registro do mapa de 22/11)' if key=='swamp' else ''}
+  for category,detail in groups.items():
+    if detail:atlas_index.append(f'<a class="poi-card" data-category="{category}" href="#regiao-{key}">{sprite(resources[0]) if category=="recursos" and resources else sprite("fishingRod") if category=="pesca" else ""}<strong>{E(areas[key])}</strong><small>{E(detail)}</small></a>')
+atlas_index_html=''.join(atlas_index)
+
 for key,(x,y) in layout.items():
   name=areas.get(key,key)
   w,h=(1536,1024) if key=='highland' else (3072,2304)
@@ -154,7 +165,7 @@ for key in layout:
   rr=table(['Recurso','Regeneração','Quantidade'],[[illustrated(f['item'],N(f['item'])),E(str(f.get('regrow','—'))),E(str(f.get('amount','—')))] for f in resources]) if resources else '<p>Nenhum ponto de coleta consta no catálogo exportado para esta região.</p>'
   aa=table(['Animal','Aparecimento diário'],[[E(animal_names.get(g['kind'],g['kind'])),f"{g['min']}–{g['max']}"] for g in animals]) if animals else '<p>Nenhum animal capturável consta no catálogo exportado para esta região.</p>'
   region_sections.append(f'<section id="regiao-{key}" data-title="{E(name)}"><p><a href="#inicio">← Voltar ao atlas</a></p><h2>{E(name)}</h2><h3>Recursos catalogados</h3>{rr}<h3>Fauna capturável</h3>{aa}<p>Moradores, inimigos e outros pontos de interesse ainda não foram auditados nesta região.</p></section>')
-tpl=open(sys.argv[2]).read().replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
+tpl=open(sys.argv[2]).read().replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
 
