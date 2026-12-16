@@ -126,6 +126,29 @@ anim={'coop':'Galinhas e patos','barn':'Vacas','stable':'1 cavalo','aprisco':'Ov
 for k,v in D['farm'].items():
   l=lab.get(k);frm.append([f'<b>{E(v["name"])}</b>',anim[k],str(v['capacity']) if k!='silo' else '—',cost(v['cost']),(f'{l:,}'.replace(',','.')+' C') if l else '—'])
 farm_tbl=table(['Construção','Para quem','Vagas','Materiais','Mão de obra do Tobias'],frm)
+# Animal encyclopedia: rules audited in src/systems/animal-production.ts.
+animal_cards=[]
+for kind,name,home,food,product,period,tool,cap in [
+ ('chicken','Galinha','coop','Palha','egg','Uma manhã alimentada, com ninho livre',None,12),
+ ('duck','Pato','coop','Palha','duckEgg','Duas manhãs alimentadas, com ninho livre',None,12),
+ ('cow','Vaca','barn','Palha','milk','Uma manhã alimentada','milkPail',8),
+ ('goat','Cabra','aprisco','Palha','goatMilk','Uma manhã alimentada','milkPail',8),
+ ('sheep','Ovelha','aprisco','Palha','wool','Três manhãs alimentadas','shears',8),
+ ('pig','Porco','pigsty','Legumes, frutas ou grãos colhidos','manure','Uma manhã alimentada, com espaço livre',None,8)]:
+  art=''
+  folder=root/'assets/animals'/kind
+  atlas=folder/'atlas-packed.png'
+  meta=folder/'atlas-packed.json'
+  if atlas.is_file() and meta.is_file():
+    frame=json.loads(meta.read_text()).get('frames',{}).get('0',{}).get('frame',{})
+    if all(k in frame for k in ('x','y','w','h')):
+      filename='animal-'+kind+'.png'
+      shutil.copyfile(atlas,dest/filename)
+      art=f'<svg width="96" height="96" viewBox="{frame["x"]} {frame["y"]} {frame["w"]} {frame["h"]}" role="img" aria-label="{name}"><image href="sprites/{filename}"/></svg>'
+  extra='<p>Uma pena a cada quatro ovos de pato recolhidos.</p>' if kind=='duck' else ''
+  animal_cards.append(f'<article style="border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0"><h3>{name}</h3>{art}<p>Habitação: {E(D["farm"][home]["name"])} · Cocho: {cap} porções.</p><p>Alimentação: {food} (uma porção às 06:00).</p><p>Produto: {illustrated(product,N(product))} · {period}.</p>'+ (f'<p>Ferramenta: {link(tool)}.</p>' if tool else '')+extra+'</article>')
+farm_tbl+='<h3>Enciclopédia dos animais</h3>'+''.join(animal_cards)+'<h3>Cuidados e qualidade</h3><p>Amizade de 0 a 30: +1 por manhã alimentada, +1 por carinho diário e −2 por manhã sem alimento. Animais de raça produzem no mínimo qualidade boa. O galinheiro possui seis ninhos compartilhados; o chiqueiro possui quatro pontos de esterco. Leite pendente não acumula. A recuperação de produção fora da propriedade é limitada a sete manhãs.</p>'
+
 # Festivals
 fest=D['festivals'][0][1];frow2=[]
 for f in fest:
