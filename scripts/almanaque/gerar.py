@@ -69,6 +69,20 @@ craft_tbl=table(['Receita','Materiais','Para que serve'],rrow,'craft')
 rar={'common':'Comum','uncommon':'Incomum','rare':'Raro','very-rare':'Muito raro'}
 frow=[[f'<b>{E(f["name"])}</b>',rar[f['rarity']],f'{f["minCm"]}–{f["maxCm"]} cm',E(f['description'])] for f in D['fish']]
 fish_tbl=table(['Peixe','Raridade','Tamanho','Como é'],frow)
+# Fishing encyclopedia
+for kind in ('fish','trash'):
+  shutil.copyfile(root/f'assets/visual/fishing/catches/{kind}.svg',dest/f'catch-{kind}.svg')
+def catch_art(kind,k):
+  return f'<img class="catch-art" src="sprites/catch-{kind}.svg#{E(k)}" alt="" loading="lazy" width="128" height="80">'
+fish_sections=[]
+fish_cards=[]
+for f in D['fish']:
+  k=f['id']; name=E(f['name']); rare=f['stock']=='rareFish'
+  habitat='Lago da Cachoeira; Costa à noite com farol aceso' if rare else 'Águas com pesca comum'
+  fish_cards.append(f'<a class="fish-card" href="#peixe-{k}">{catch_art("fish",k)}<b>{name}</b><small>{E(f["label"])}</small></a>')
+  fish_sections.append(f'<section id="peixe-{k}" data-title="{name}"><h2>{name}</h2>{catch_art("fish",k)}<p>{E(f["description"])}</p>'+table(['Característica','Valor'],[['Raridade',E(f['label'])],['Habitat',habitat],['Comprimento',f'{f["minCm"]}–{f["maxCm"]} cm'],['Peso de referência',f'{f["maxGrams"]} g'],['Peso relativo no grupo',str(f['weight'])],['Item recebido',link(f['stock'])]])+'<p>O peso real varia com o comprimento e um fator aleatório de 0,9 a 1,1. O peso relativo não é a chance total de captura; iscas podem alterar a distribuição.</p><a href="#pesca">Voltar à pesca</a></section>')
+hab_names={'lake':'Lago da Cachoeira','other':'Outras águas','lighthouse':'Costa à noite, farol aceso'}
+fish_details='<h3>Espécies</h3><div class="fish-grid">'+''.join(fish_cards)+'</div><h3>Habitats</h3>'+table(['Local','Peixe raro possível','Resíduo em captura não rara'],[[hab_names[k],'Sim' if v['rare'] else 'Não',f'{v["trash"]*100:.0f}%'] for k,v in D['fishingHabitats'].items()])+'<h3>Resíduos reaproveitáveis</h3>'+table(['Captura','Material','Descrição'],[[catch_art('trash',t['id'])+E(t['name']),link(t['item']),E(t['description'])] for t in D['fishingTrash']])+'<p>A rede gera duas capturas de peixe ou duas unidades do resíduo. A vara gera uma.</p>'
 # Merchants
 mer=[]
 owners={'general':'Armazém do Augusto','seeds':'Sementes da Rosa','blacksmith':'Ferraria do Bento','herbalist':'Ervas da Amélia','carpenter':'Carpintaria do Tobias','traveler':'Nilo, o viajante','tailor':'Ateliê da Celina','fisher':'Cabana do Wener','inn':'Pousada da Helena','mechanic':'Oficina do Ícaro'}
@@ -203,7 +217,7 @@ for key in layout:
   aa=table(['Animal','Aparecimento diário'],[[E(animal_names.get(g['kind'],g['kind'])),f"{g['min']}–{g['max']}"] for g in animals]) if animals else '<p>Nenhum animal capturável consta no catálogo exportado para esta região.</p>'
   rr += '<h3>Moradores e rotinas</h3>'+resident_tbl if key=='village' else '<p>Wener costuma visitar o lago entre '+E(D['fisherHours']['label'])+'. A presença depende da introdução e do deslocamento.</p>' if key=='fishingLake' else ''
   region_sections.append(f'<section id="regiao-{key}" data-title="{E(name)}"><p><a href="#inicio">← Voltar ao atlas</a></p><h2>{E(name)}</h2><h3>Recursos catalogados</h3>{rr}<h3>Fauna capturável</h3>{aa}<p>Consulte as rotinas dos moradores no tópico da Vila. Inimigos e demais pontos ainda estão em auditoria.</p></section>')
-tpl=open(sys.argv[2]).read().replace('{{BESTIARY}}',bestiary).replace('{{BOSSPAGES}}',''.join(boss_sections)).replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
+tpl=open(sys.argv[2]).read().replace('{{FISHDETAIL}}',fish_details).replace('{{FISHPAGES}}',''.join(fish_sections)).replace('{{BESTIARY}}',bestiary).replace('{{BOSSPAGES}}',''.join(boss_sections)).replace('{{RESIDENTS}}',resident_tbl).replace('{{ATLASINDEX}}',atlas_index_html).replace('{{ATLASMAP}}',atlas_svg).replace('{{REGIONPAGES}}',''.join(region_sections)).replace('{{WILDDETAIL}}',wild_tbl).replace('{{BUILDDETAIL}}',building_tbl).replace('{{TOOLDETAIL}}',tool_tbl).replace('{{METALDETAIL}}',metal_tbl).replace('{{PORTAL}}',portal).replace('{{FORAGE}}',forage_tbl).replace('{{DETAILSERV}}',detailserv)
 for k,v in dict(ITEMS=items_tbl,CROPS=crops_tbl,DISHES=dish_tbl,MACHINES=mach_tbl,CRAFT=craft_tbl,FISH=fish_tbl,SHOPS=shop_tbl,SERVICES=serv_tbl,PROJECTS=proj_tbl,FARM=farm_tbl,FEST=fest_tbl,MISSIONS=miss_tbl,NCAP=str(len(chs)),NMIS=str(sum(len(c['missions']) for c in chs))).items():tpl=tpl.replace('{{'+k+'}}',v)
 open(sys.argv[3],'w').write(tpl)
 
