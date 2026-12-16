@@ -1,3 +1,5 @@
+> **Pacote de teste 0.10.0-preview.54:** [Baixar instalador Windows x64 (ZIP)](https://github.com/juniorangel2000-commits/Junior/actions/runs/49716851540/artifacts/16962488503) · Launcher e correções do cooperativo. Extraia e execute o Setup nos dois PCs; depois abra pelo atalho After Rain. Instalação e preservação da partida validadas no Windows. Artifact disponível por 30 dias.
+
 > **Prévia 0.10.0-preview.53:** [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.53/After-Rain-0.10.0-preview.53-Setup-Windows-x64.exe) · [Notas da versão](docs/cenarios/NOTAS-0.10.0-preview.53.md) · Cooperativo LAN, Wener e festivais. Expedições e combates continuam individuais.
 
 > **Prévia histórica 0.10.0-preview.33:** [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.33/After-Rain-0.10.0-preview.33-Setup-Windows-x64.exe) · [Notas da atualização](docs/cenarios/NOTAS-0.10.0-preview.33.md) · Campos Abertos, coleta de capim com a foice, secagem no silo e protocolo de revezamento.
@@ -16,7 +18,7 @@
 
 # After Rain
 
-Em desenvolvimento na preview.54: [launcher e atualização pelo próprio computador](docs/ATUALIZACOES.md). A preview.53 publicada ainda abre diretamente no jogo.
+O [launcher e a atualização pelo próprio computador](docs/ATUALIZACOES.md) estão no pacote de teste preview.54. A preview.53 publicada ainda abre diretamente no jogo.
 
 Uma pequena clareira, uma casa que resistiu e a chance de recomeçar. **After Rain**, anteriormente chamado Jardim Depois da Chuva, é um jogo original para navegador e computador, com exploração, cultivo e construção em pixel art 2D top-down. Sua história se passa após uma chuva que transformou pessoas em zumbis. Continua no mesmo projeto, com TypeScript, Phaser 3 e Vite e aplicativo desktop em Electron.
 

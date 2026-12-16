@@ -52,5 +52,7 @@ launcher poderá buscar e abrir os instaladores das próximas versões.
   Se o ambiente de QA usa uma CA própria de proxy, informe seu arquivo em
   `QA_TLS_CA_FILE`; o script confia somente na chave dessa CA. Essa opção não é
   usada pelo aplicativo distribuído, que mantém a validação TLS normal.
-- Ainda é necessário conferir uma instalação/atualização real no Windows. O QA
-  Linux não executa o instalador `.exe`.
+- A instalação da preview.53 e sua atualização para a .54 foram conferidas no
+  Windows, com consulta pública funcionando, save/backup preservados e partida
+  continuada. [Execução aprovada](https://github.com/juniorangel2000-commits/Junior/actions/runs/49716851540).
+  A conferência do cooperativo no Wi-Fi dos dois PCs físicos continua pendente.
