@@ -94,3 +94,13 @@ As plantas são esquemáticas amostradas a partir do código, não substituem a 
 - Recompensas e sobreviventes: ganho de XP e aprendizado, resultados e recrutamento.
 
 O simulador não lê o save. Próxima auditoria: cooperativo, sincronização, salvamento e recuperação de sessão; não é certificação de cobertura integral.
+
+## Revisão 3.8 — Cooperativo, sincronização e salvamento
+
+- Entrada LAN: duas pessoas, código, endereço local, cópia do mundo e convidado persistente.
+- Sincronização: domínios extraídos do servidor, concorrência entre colheitas, posição dos avatares, rotinas NPC da preview.56 e espaços individuais.
+- Descanso: autoridade do relógio, duas presenças no interior, horário e recuperação de vigor.
+- Biblioteca: estados de leitura, ordem de recuperação e proteção do original, cópias da partida solo e da sessão em rede.
+- Diagnóstico: oito situações de conexão, conflitos, gravação e recuperação de partidas.
+
+A interface não executa comandos de rede nem lê ou altera saves. Próxima etapa: auditoria transversal de cobertura contra os sistemas e novas versões do jogo; não é certificação de cobertura completa.

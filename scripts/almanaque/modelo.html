@@ -5,7 +5,7 @@
 <title>After Rain | Almanaque do Vale</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Wiki 3.7 — interface do diário e do inventário do próprio After Rain. */
+/* Wiki 3.8 — interface do diário e do inventário do próprio After Rain. */
 :root{--paper:#f5e6c5;--light:#fff4dc;--ink:#513c26;--muted:#775b34;--line:#b58d56;--moss:#52683c;--rain:#425d32;--chip:#ead1a7;--wheat:#b0874f;--mark:#f9d48b;--display:Georgia,serif;--body:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--wood:repeating-linear-gradient(0deg,#85522d 0 3px,#8d5931 3px 6px,#7b4928 6px 7px,#925e34 7px 11px);--frame:url('sprites/cozy-frame.svg');color-scheme:light}
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{scroll-padding-top:92px}
@@ -286,7 +286,7 @@ main{gap:10px}
 .route-steps{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:650px){.route-controls{grid-template-columns:minmax(0,1fr)}.route-steps{display:block}.route-steps li{margin:6px 0}}
 
-/* Wiki 3.7: Home directory; card proportions retained. */
+/* Wiki 3.8: Home directory; card proportions retained. */
 #portal .portal-grid{background:#d3b68c;border:1px solid #b49363;border-image:none;padding:7px;gap:7px}
 .portal-grid a{align-items:center;min-height:70px}
 .portal-grid a>span{min-width:0}
@@ -383,9 +383,23 @@ main{gap:10px}
 .recovery-items{padding:0;list-style:none;margin:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.recovery-items li{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}.recovery-items img{width:28px;height:28px;object-fit:contain;flex-shrink:0}
 @media(max-width:820px){.pet-profile-grid,.recovery-grid{grid-template-columns:1fr}.xp-attribute-grid{grid-template-columns:1fr}.xp-inputs input,.xp-inputs select{font-size:16px}.xp-planner{padding:10px}.xp-summary strong{font-size:1.05rem}}
 @media(max-width:360px){.recovery-items,.xp-inputs{grid-template-columns:1fr}}
+
+/* Wiki 3.8: network and recovery guides, consistent with existing parchment panels. */
+.lan-role-grid,.lan-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:960px;margin:12px 0}
+.lan-card,.lan-note,.lan-diagnostic{padding:14px;background:#fff1d1;border:1px solid #b89a66;min-width:0;max-width:960px;margin:10px 0}
+.lan-note{background:#ead6af;border-left:4px solid #60724d}.lan-card h3,.lan-card h4,.lan-diagnostic h3,.lan-diagnostic h4{margin:0 0 6px}.lan-card p,.lan-note p{margin:5px 0}
+.lan-steps{padding-left:24px;margin:12px 0}.lan-steps li{padding:4px 0 8px;margin-bottom:6px;border-bottom:1px solid #d6bc8b}.lan-steps li::marker{font-weight:bold;color:#526944}.lan-steps li p{margin:5px 0}
+.lan-domain-list{list-style:none;padding:0;margin:0}.lan-domain-list li{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0;border-bottom:1px solid #dfc69b}.lan-domain-list img{width:34px;height:34px;object-fit:contain;flex-shrink:0}
+.lan-flow{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:440px;margin:15px auto}.lan-flow div{width:100%;padding:10px;background:#e8d2a8;border:1px solid #ac8e5e;text-align:center}.lan-flow div:nth-of-type(2){background:#4d653f;color:#fff4d8}.lan-flow strong,.lan-flow div span{display:block}.lan-flow>span{color:#536e46;font-size:1.4em;font-weight:bold;line-height:1}
+.lan-keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lan-keys code{overflow-wrap:anywhere;max-width:100%;background:#ead6af;padding:4px;font-size:.82em}
+.lan-metrics>div{min-width:0;padding:10px;background:#4d653f;color:#fff4d8;border:1px solid #354c2b}.lan-metrics strong,.lan-metrics small,.lan-metrics span{display:block;color:#fff4d8}.lan-metrics strong{font-size:1.25em;overflow-wrap:anywhere}.lan-metrics span{font-size:.85em}
+.lan-save-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:960px}.lan-save-states .lan-card{margin:0}
+.lan-diagnostic{background:#efdbb3;max-width:800px}.lan-diagnostic-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.lan-diagnostic-options button{font:inherit;font-weight:600;min-height:44px;padding:9px;border:1px solid #a78655;border-radius:3px;color:#4b371f;background:#fff1d0;text-align:left;overflow-wrap:anywhere;cursor:pointer}.lan-diagnostic-options button[aria-pressed=true]{color:#fff4db;background:#4f6842;border-color:#344e2b}.lan-diagnostic-results{padding:12px;background:#fff1d0;border:1px solid #b89a66}
+@media(max-width:820px){.lan-role-grid,.lan-save-states{grid-template-columns:1fr}.lan-diagnostic,.lan-note,.lan-card{padding:10px}.lan-diagnostic-options{grid-template-columns:repeat(2,minmax(0,1fr))}.lan-diagnostic-options button{font-size:.9rem;min-height:48px;padding:7px}.lan-metrics strong{font-size:1.05em}}
+@media(max-width:340px){.lan-diagnostic-options{grid-template-columns:1fr}}
 </style>
 
-<header class="hud-bar"><button id="drawer-open" aria-label="Abrir ou recolher menu lateral" aria-controls="toc-nav" aria-expanded="true">☰ <span>Diário</span></button><a class="hud-brand" href="#inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><span><strong>After Rain</strong><small>Almanaque do Vale · Wiki 3.7</small></span></a><div class="hud-search"><input id="busca" type="search" aria-label="Pesquisar no almanaque" placeholder="Pesquisar na Wiki…" autocomplete="off"><select id="search-category" aria-label="Categoria da pesquisa"><option value="all">Todos</option><option value="0">Primeiros passos</option><option value="1">Propriedade</option><option value="2">Exploração</option><option value="3">Vale e progresso</option><option value="extra">Regiões e fichas</option></select></div><a class="hud-action" href="#catalogo" aria-label="Enciclopédia de itens"><i class="hud-icon icon-bag" aria-hidden="true"></i><span>Itens</span></a></header><button id="drawer-shade" aria-label="Fechar menu" hidden></button><div class="wrap">
+<header class="hud-bar"><button id="drawer-open" aria-label="Abrir ou recolher menu lateral" aria-controls="toc-nav" aria-expanded="true">☰ <span>Diário</span></button><a class="hud-brand" href="#inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><span><strong>After Rain</strong><small>Almanaque do Vale · Wiki 3.8</small></span></a><div class="hud-search"><input id="busca" type="search" aria-label="Pesquisar no almanaque" placeholder="Pesquisar na Wiki…" autocomplete="off"><select id="search-category" aria-label="Categoria da pesquisa"><option value="all">Todos</option><option value="0">Primeiros passos</option><option value="1">Propriedade</option><option value="2">Exploração</option><option value="3">Vale e progresso</option><option value="extra">Regiões e fichas</option></select></div><a class="hud-action" href="#catalogo" aria-label="Enciclopédia de itens"><i class="hud-icon icon-bag" aria-hidden="true"></i><span>Itens</span></a></header><button id="drawer-shade" aria-label="Fechar menu" hidden></button><div class="wrap">
 <nav id="toc-nav" class="toc" aria-label="Diário de navegação"><div class="journal-heading"><i class="hud-icon icon-journal" aria-hidden="true"></i>Diário<button id="menu-toggle" aria-label="Recolher menu" aria-expanded="true">×</button></div><ol id="toc"></ol></nav>
 <main><div id="topic-path" hidden><a href="#inicio">Início</a><span id="parent-path"></span> / <span id="current-path"></span></div>
 <header class="top" id="inicio"><i class="hud-icon icon-map" aria-hidden="true"></i><div>
@@ -732,7 +746,7 @@ main{gap:10px}
 <section id="fauna" data-title="Fauna capturável"><h2>Fauna capturável</h2><p>Os animais de criação são encontrados soltos e levados com a corda. Cada manhã há um novo sorteio de animais disponíveis; os já alojados saem do sorteio. Os números abaixo são limites do sorteio, não garantia de encontro.</p>{{WILDDETAIL}}<h3>Retorno à propriedade</h3><ul><li>Bosque e Campos Abertos: retorno direto.</li><li>Pântano: pelo Bosque.</li><li>Costa: pelos Campos Abertos.</li><li>Pomar: pela Vila.</li><li>Ruínas: pela Floresta da Cidade e Vila.</li><li>Estação: pelas Ruínas, Floresta da Cidade e Vila.</li></ul><p><a href="#abrigos">Consulte os abrigos antes de capturar.</a></p></section>
 <section id="abrigos" data-title="Dimensões e capacidade dos abrigos"><h2>Dimensões e capacidade dos abrigos</h2><p>As construções destinadas aos animais exigem madeira nobre. O silo armazena palha; sua capacidade não representa vagas de animais.</p>{{BUILDDETAIL}}<p>A base inicial exige 4 madeiras e 4 pedras, separadamente dos materiais da tabela.</p></section>
 <section id="evolucao-ferramentas" data-title="Evolução das ferramentas"><h2>Evolução das ferramentas</h2><p>Foice e pá começam no ferro. A espada não se desgasta. Os valores são parâmetros base do código; a primeira compra de foice (80 C) ou pá (90 C) exige também 3 lingotes de ferro e 2 madeiras. Ferramentas de metal negro exigem 9 lingotes de metal negro e 4 de ouro.</p>{{TOOLDETAIL}}<h3>Fundição</h3><p>São necessários nove fragmentos por lingote. Depósitos raros regeneram em 30 dias; comércio mineral a partir do dia 31.</p>{{METALDETAIL}}</section>
-{{REGIONPAGES}}<section id="bestiario" data-title="Bestiário"><h2>Bestiário das masmorras</h2><p>Perfis extraídos do código de combate. Os atributos efetivos podem variar durante a partida.</p>{{BESTIARY}}</section>{{BOSSPAGES}}{{SYSTEMGUIDES}}{{GUIDES34}}{{GUIDES35}}{{GUIDES36}}{{GUIDES37}}<p id="vazio" class="empty" hidden>Nada encontrado. Tente outra palavra, como "leite", "Wener" ou "Inverno".</p>
+{{REGIONPAGES}}<section id="bestiario" data-title="Bestiário"><h2>Bestiário das masmorras</h2><p>Perfis extraídos do código de combate. Os atributos efetivos podem variar durante a partida.</p>{{BESTIARY}}</section>{{BOSSPAGES}}{{SYSTEMGUIDES}}{{GUIDES34}}{{GUIDES35}}{{GUIDES36}}{{GUIDES37}}{{GUIDES38}}<p id="vazio" class="empty" hidden>Nada encontrado. Tente outra palavra, como "leite", "Wener" ou "Inverno".</p>
 <footer>Almanaque do Vale — revisão documental de 16/12/2026 (preview.55 publicada; preview.56 em desenvolvimento). Catálogos gerados separadamente. Preços em coroas (C).</footer>
 </main>
 </div>
@@ -812,5 +826,8 @@ if(xpPlanner){
  kind.addEventListener('change',()=>{attribute.replaceChildren(...d[kind.value].map(k=>new Option(d.labels[k],k)));update()});
  xpPlanner.addEventListener('input',update);xpPlanner.addEventListener('change',()=>{from.value=rank(from.value);to.value=Math.max(rank(from.value),rank(to.value));wallet.value=Math.max(0,Math.min(999999999,Math.trunc(Number(wallet.value)||0)));update()});update();
 }
+
+const lanDiagnostic=document.getElementById('lan-diagnostic');
+if(lanDiagnostic){const buttons=[...lanDiagnostic.querySelectorAll('[data-lan-case]')],panels=[...lanDiagnostic.querySelectorAll('[data-lan-result]')];buttons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.lanCase;buttons.forEach(option=>option.setAttribute('aria-pressed',String(option===b)));panels.forEach(panel=>panel.hidden=panel.dataset.lanResult!==key)}));}
 </script>
 </html>

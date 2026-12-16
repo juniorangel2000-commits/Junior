@@ -170,3 +170,7 @@
 ## Wiki 3.7 — Personagens, equipamentos e progressão
 
 A Wiki agora distingue evolução permanente, arsenal temporário, equipamentos do vale e resgate da mina. Novos tópicos em `scripts/almanaque/sistemas37.py`: atributos permanentes, fichas dos quatro companheiros, equipamentos, resgate na mina e recompensas/sobreviventes. O planejador usa os custos de `permanentUpgradeCost` extraídos pelo exportador existente. Nenhum código de gameplay alterado.
+
+## Wiki 3.8 — Cooperativo e salvamento
+
+Documentação dos fluxos de entrada, autoridade do anfitrião, relógio/sono, progresso pessoal e biblioteca de partidas. O diagnóstico orienta oito situações sem acessar a rede. Implementação em `scripts/almanaque/sistemas38.py`; somente Wiki e QA foram alterados.

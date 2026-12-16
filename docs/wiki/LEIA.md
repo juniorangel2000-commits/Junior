@@ -45,3 +45,7 @@ Seis novos tópicos, 21 plantas esquemáticas interativas com pontos de referên
 ## Wiki 3.7 — Personagens, equipamentos e progressão
 
 Cinco novos guias: evolução permanente com planejador de XP por atributo, quatro fichas de companheiros com sprites do jogo, equipamentos do vale, perdas no resgate na Mina Antiga e recompensas/recrutamento. A calculadora de XP usa a tabela exportada do jogo; não lê saves nem modifica atributos. A regeneração permanente é vida por segundo, não porcentagem.
+
+## Wiki 3.8 — Cooperativo, sincronização e partidas salvas
+
+Cinco guias adicionais: hospedar/entrar, domínios compartilhados, sono cooperativo, biblioteca e recuperação, diagnóstico interativo de conexão. Os domínios técnicos vêm de `desktop/lan-state.cjs`. A Wiki não abre conexões de jogo nem lê saves. O cooperativo implementado é LAN desktop para duas pessoas.
