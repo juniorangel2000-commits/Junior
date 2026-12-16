@@ -82,3 +82,8 @@
 - A execução do instalador em dois Windows físicos fica para o teste do Junior; não há Wine instalado neste ambiente.
 
 - **Pacote concluído:** instalador NSIS de aproximadamente 436 MiB, cabeçalho PE/NSIS conferido, `app.asar` validado e SHA256 em `/workspace/afterrain-preview53-download/SHA256SUMS.txt`. A extração nativa `UninstallerReader` do electron-builder foi habilitada no `node_modules` local para gerar o desinstalador sem Wine; não modifica os arquivos do jogo nem é uma dependência de execução.
+
+## Publicação autorizada
+
+- Junior pediu “pode publicar” depois de receber o instalador. Publicar `v0.10.0-preview.53`, com notas e LEIA em `docs/cenarios/`.
+- Verificações finais em andamento; depois criar tag anotada, acompanhar o workflow Windows e atualizar `main` sem forçar histórico.

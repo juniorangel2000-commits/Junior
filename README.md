@@ -1,6 +1,6 @@
-> **Branch de trabalho preview.53 (sem novo instalador):** cooperativo para dois PCs na mesma rede, com personagens, mochilas e dinheiro separados. [Como jogar em rede](docs/COMO-JOGAR-EM-REDE.md). Expedições e combates continuam individuais.
+> **Prévia 0.10.0-preview.53:** [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.53/After-Rain-0.10.0-preview.53-Setup-Windows-x64.exe) · [Notas da versão](docs/cenarios/NOTAS-0.10.0-preview.53.md) · Cooperativo LAN, Wener e festivais. Expedições e combates continuam individuais.
 
-> **Prévia atual 0.10.0-preview.33:** [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.33/After-Rain-0.10.0-preview.33-Setup-Windows-x64.exe) · [Notas da atualização](docs/cenarios/NOTAS-0.10.0-preview.33.md) · Campos Abertos, coleta de capim com a foice, secagem no silo e protocolo de revezamento.
+> **Prévia histórica 0.10.0-preview.33:** [Instalador Windows x64](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.33/After-Rain-0.10.0-preview.33-Setup-Windows-x64.exe) · [Notas da atualização](docs/cenarios/NOTAS-0.10.0-preview.33.md) · Campos Abertos, coleta de capim com a foice, secagem no silo e protocolo de revezamento.
 
 > **Manutenção:** [Arquivo das prévias históricas e restauração](docs/manutencao/README.md). Os estudos e testes visuais antigos continuam disponíveis na versão publicada, sem ocupar a árvore atual.
 
