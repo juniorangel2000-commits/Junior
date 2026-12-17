@@ -31,4 +31,17 @@
 
 .hud-status .resources .resource:nth-child(5),.hud-status .resources .resource:nth-child(6){grid-column:span 2}.hud-status .resources .resource:nth-child(6){justify-content:flex-end;gap:4px}
 
-.wiki-panel{width:420px;max-width:100%;padding:24px;max-height:calc(100dvh - 48px);overflow:auto}.wiki-panel p{font-size:14px;line-height:1.55;margin:16px 0}.wiki-panel .button{width:100%;text-decoration:none;gap:10px}.wiki-panel .wiki-note{font-size:12px;margin-bottom:0}
+/* Almanaque: ocupa a área de consulta sem substituir a cena ou a HUD. */
+#ui .modal-root:has(>.wiki-panel){z-index:100;padding:0}
+#ui:has(.wiki-panel) .ui-base,#ui:has(.wiki-panel)>.toast-stack{visibility:hidden;pointer-events:none}
+#ui .modal-root .panel.wiki-panel{position:relative;width:min(1500px,calc(100vw - 24px));height:calc(100dvh - 24px);max-width:none;max-height:none;padding:0;display:flex;flex-direction:column;overflow:hidden;background:#263e35}
+#ui .modal-root .panel.wiki-panel .wiki-heading{margin:0;padding:5px 12px;flex:none;display:flex;justify-content:space-between;align-items:center;gap:6px;border-radius:0;position:static;box-shadow:none}
+#ui .wiki-heading h2{display:flex;align-items:center;gap:8px;margin:0;font-size:clamp(16px,2vw,23px);line-height:1.1;white-space:nowrap}
+#ui .wiki-heading h2 .icon{width:30px;height:30px}
+#ui .wiki-actions{display:flex;gap:6px;align-items:center}
+#ui .wiki-actions .button,#ui .wiki-actions .icon-button{min-height:36px;margin:0;padding:4px 9px;white-space:nowrap;font-size:12px}
+#ui .wiki-actions .icon-button{min-width:36px}
+#ui .wiki-panel iframe{flex:1;min-height:0;width:100%;border:0;display:block;background:#263e35}
+#ui .wiki-panel .wiki-status{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);padding:14px;background:#f5e6c5;color:#513c26;border:2px solid #b58d56}
+#ui .wiki-panel .wiki-status[hidden]{display:none}
+@media(max-width:600px){#ui .modal-root .panel.wiki-panel{width:100vw;height:100dvh;border-width:5px}#ui .modal-root .panel.wiki-panel .wiki-heading{padding:4px 6px}#ui .wiki-heading h2 .icon{display:none}#ui .wiki-actions .button{min-height:40px;padding:4px 7px}#ui .wiki-actions .icon-button{min-width:40px;min-height:40px}}

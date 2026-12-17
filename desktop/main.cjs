@@ -1,6 +1,5 @@
 const { app, BrowserWindow, Menu, dialog, protocol, net, ipcMain, shell } = require('electron');
 const path = require('node:path');
-const {handleWikiWindowOpen}=require('./wiki-link.cjs');
 const { installFullscreenShortcut } = require('./fullscreen.cjs');
 const { pathToFileURL } = require('node:url');
 const { videoResponse } = require('./video-response.cjs');
@@ -55,7 +54,7 @@ function createWindow() {
   });
   installFullscreenShortcut(mainWindow);
   mainWindow.removeMenu();
-  mainWindow.webContents.setWindowOpenHandler(({url}) => handleWikiWindowOpen(url, target => shell.openExternal(target)));
+  mainWindow.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   mainWindow.webContents.on('will-navigate', event => event.preventDefault());
   mainWindow.webContents.on('will-attach-webview', event => event.preventDefault());
   mainWindow.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));

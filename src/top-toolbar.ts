@@ -31,7 +31,7 @@ export class TopToolbar {
       { id: 'graphics', label: 'Gráficos', cls: 'toolbar-graphics-button' },
       { id: 'save', label: 'Salvar', cls: 'toolbar-save-button' },
       { id: 'controls', label: 'Controles', cls: 'toolbar-controls-button' },
-      { id: 'wiki', label: 'Wiki', cls: 'toolbar-wiki-button' },
+      { id: 'wiki', label: 'Almanaque', cls: 'toolbar-wiki-button' },
       { id: 'options', label: 'Opções', shortcut: 'Esc', cls: 'pause-button' },
     ];
     const list = this.root.querySelector<HTMLElement>('.toolbar-actions')!;

@@ -1,4 +1,4 @@
-import {wikiPanelMarkup} from './wiki-link';
+import {mountWikiPanel} from './wiki-link';
 import {promptWithoutKey} from './prompt-key';
 import './crafting.css';
 import {categoryIcon} from './category-icons';
@@ -360,6 +360,7 @@ export class GameUI {
   }
 
   showTitle(hasSave: boolean): void {
+    if(this.modal==='wiki'){this.onModalClose?.();this.onModalClose=undefined;}
     this.cleanupLibrary?.(); this.cleanupLibrary = undefined;
     this.cleanupOpening?.(); this.cleanupOpening = undefined;
     this.hideCameraZoom();
@@ -470,6 +471,7 @@ export class GameUI {
   }
 
   showHUD(area: NonNullable<SaveData['activeArea']>='property'): void {
+    if(this.modal==='wiki'){this.onModalClose?.();this.onModalClose=undefined;}
     this.cleanupOpening?.(); this.cleanupOpening = undefined;
     this.hideCameraZoom();
     this.root.dataset.area=area;
@@ -702,10 +704,7 @@ export class GameUI {
     this.topToolbar?.setOpen(false, false);
     if (action === 'wiki') {
       this.openModal('wiki');
-      this.overlay.innerHTML = wikiPanelMarkup(icon('close'));
-      const close = this.overlay.querySelector('button')!;
-      close.onclick = () => this.closeModal();
-      close.focus();
+      this.onModalClose = mountWikiPanel(this.overlay, icon('close'), () => this.closeModal());
     }
     else if (action === 'controls') {
       this.openModal('controls');
