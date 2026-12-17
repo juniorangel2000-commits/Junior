@@ -113,3 +113,57 @@ describe('permissões do launcher',()=>{
   await expect(handlers.get('launcher:play')!(event)).rejects.toThrow('Falha de abertura');expect(play).toHaveBeenCalledTimes(2);
  });
 });
+
+describe('aplicação silenciosa da edição instalada',()=>{
+ it('inicia NSIS sem shell, preserva o modo atualização e pede reabertura',async()=>{
+  const {applyInstalledUpdate}=createRequire(import.meta.url)('../desktop/windows-update.cjs');
+  const {EventEmitter}=await import('node:events');
+  const process=new EventEmitter() as import('node:events').EventEmitter & {unref:()=>void};
+  process.unref=vi.fn();
+  const spawn=vi.fn(()=>process);
+  const pending=applyInstalledUpdate('C:\\After Rain\\setup.exe',spawn);
+  expect(spawn).toHaveBeenCalledWith('C:\\After Rain\\setup.exe',['/S','--updated','--force-run'],{detached:true,stdio:'ignore',windowsHide:true,shell:false});
+  expect(process.unref).not.toHaveBeenCalled();
+  process.emit('spawn');expect(await pending).toBe('');expect(process.unref).toHaveBeenCalledOnce();
+ });
+ it('propaga erro de criação do processo sem fechar o launcher',async()=>{
+  const {applyInstalledUpdate}=createRequire(import.meta.url)('../desktop/windows-update.cjs');
+  const {EventEmitter}=await import('node:events');
+  const child=new EventEmitter();
+  const pending=applyInstalledUpdate('setup.exe',()=>child);
+  child.emit('error',new Error('Windows bloqueou'));
+  await expect(pending).rejects.toThrow('Windows bloqueou');
+ });
+});
+
+describe('botão Atualizar e reabrir do launcher',()=>{
+ async function ui(phase:'ready'|'error'){
+  const {runInNewContext}=await import('node:vm');
+  const source=await readFile(new URL('../desktop/launcher/launcher.js',import.meta.url),'utf8');
+  const elements=new Map<string,{hidden?:boolean;disabled?:boolean;textContent?:string;addEventListener:(event:string,fn:()=>void)=>void}>();
+  const clicks=new Map<string,()=>void>();
+  const state=(phase:string)=>({version:'0.10.0-preview.57',portable:false,phase,message:phase});
+  const launcher={status:vi.fn(async()=>state('idle')),check:vi.fn(async()=>state('available')),download:vi.fn(async()=>state(phase)),install:vi.fn(async()=>state('installing')),subscribe:vi.fn(),play:vi.fn()};
+  const document={getElementById:(id:string)=>{
+   if(!elements.has(id))elements.set(id,{addEventListener:(_event,fn)=>clicks.set(id,fn)});
+   return elements.get(id);
+  }};
+  runInNewContext(source,{window:{afterRainLauncher:launcher},document});
+  await new Promise(resolve=>setTimeout(resolve,0));
+  return {launcher,elements,clicks};
+ }
+ it('não baixa ao iniciar e após um clique aplica apenas um download verificado',async()=>{
+  const {launcher,elements,clicks}=await ui('ready');
+  expect(launcher.download).not.toHaveBeenCalled();expect(launcher.install).not.toHaveBeenCalled();
+  expect(elements.get('launcher-download')?.textContent).toBe('Atualizar e reabrir');
+  clicks.get('launcher-download')?.();clicks.get('launcher-download')?.();
+  await new Promise(resolve=>setTimeout(resolve,0));
+  expect(launcher.download).toHaveBeenCalledOnce();expect(launcher.install).toHaveBeenCalledOnce();
+ });
+ it('não instala se a verificação falha e permite jogar',async()=>{
+  const {launcher,elements,clicks}=await ui('error');
+  clicks.get('launcher-download')?.();
+  await new Promise(resolve=>setTimeout(resolve,0));
+  expect(launcher.install).not.toHaveBeenCalled();expect(elements.get('launcher-play')?.disabled).toBe(false);
+ });
+});

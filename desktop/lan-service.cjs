@@ -2,6 +2,13 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{createHash}=require('node:crypto');
 const {createLanServer,lanAddress,post,subscribe}=require('./lan-server.cjs');
 function atomicJson(file,data){fs.mkdirSync(path.dirname(file),{recursive:true});const next=file+'.tmp';fs.writeFileSync(next,JSON.stringify(data));fs.renameSync(next,file);}
+// A enumeração das interfaces pode estar indisponível em ambientes restritos.
+// A sessão local continua possível; nunca anunciamos um IP de rede inventado.
+function lanAddresses(port,enumerate=os.networkInterfaces){
+ let addresses=[];
+ try{addresses=Object.values(enumerate()).flat().filter(n=>n&&n.family==='IPv4'&&!n.internal).map(n=>`${n.address}:${port}`);}catch{}
+ return addresses.length?addresses:[`127.0.0.1:${port}`];
+}
 function createLanService({directory,emit=()=>{},port=28765}){
  let host,connection,unsubscribe,sendGuestPose,online=false,sequence=0;
  const resumeFile=path.join(directory,'guest-keys.json');
@@ -26,7 +33,7 @@ function createLanService({directory,emit=()=>{},port=28765}){
   await leave();if(typeof source!=='string'||source.length>200)throw Error('Selecione uma partida para hospedar.');
   const file=path.join(directory,'world-'+createHash('sha256').update(source).digest('hex')+'.json'),restored=read(file);
   host=await createLanServer(save,{port,restored,persist:data=>atomicJson(file,data),onEvent:received});
-  connection={...host.state.welcome(host.state.host),source,code:host.state.code,addresses:Object.values(os.networkInterfaces()).flat().filter(n=>n&&n.family==='IPv4'&&!n.internal).map(n=>`${n.address}:${host.port}`)};
+  connection={...host.state.welcome(host.state.host),source,code:host.state.code,addresses:lanAddresses(host.port)};
   sequence=0;online=true;return view();
  }
  async function join({address,code,save}){
@@ -73,4 +80,4 @@ function installLanIpc(ipcMain,getWindow,service){
  ipcMain.on('lan:pose',(event,data)=>{if(allowed(event))void service.pose(data);});
  ipcMain.on('lan:npcs',(event,data)=>{if(allowed(event))service.npcs(data);});
 }
-module.exports={createLanService,installLanIpc,atomicJson};
+module.exports={createLanService,installLanIpc,atomicJson,lanAddresses};

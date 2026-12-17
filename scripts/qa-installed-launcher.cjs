@@ -59,6 +59,19 @@ const checks=[],errors=[],check=(name,condition)=>{assert.ok(condition,name);che
    const continued=await page.evaluate(()=>JSON.parse(localStorage.getItem('depois-da-chuva-v1')));
    check('Progresso anterior permanece após continuar',continued.profile.name==='Instalação QA'&&continued.inventory.wood===17&&continued.villageEconomy.coins===777&&continued.damiaoIntroduction===true);
    await page.screenshot({path:path.join(out,'partida-preservada.png')});
+   if(expected==='0.10.0-preview.57'){
+    await page.locator('.toolbar-handle').click();
+    await page.locator('[data-toolbar-action="wiki"]').click();
+    const frame=page.frameLocator('.wiki-panel iframe');
+    await frame.locator('#portal').waitFor({state:'visible'});
+    check('Almanaque local abre no Electron Windows',await frame.locator('.portal-grid a').count()===18);
+    await frame.locator('#toc a[href="#atlas"]').click();
+    await frame.locator('#atlas').waitFor({state:'visible'});
+    check('Atlas local possui 13 regiões',await frame.locator('#atlas-pins a').count()===13);
+    await page.screenshot({path:path.join(out,'almanaque-windows.png')});
+    await page.locator('.wiki-close').click();
+    check('Almanaque fecha na mesma partida',await page.locator('.wiki-panel').count()===0);
+   }
   }
   check('Sem erros de execução',errors.length===0);
  }finally{

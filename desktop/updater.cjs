@@ -111,7 +111,7 @@ function createUpdater({version, directory, fetch: request = globalThis.fetch, p
         }
       }
       verified = {file:destination, hash:expected};
-      return update('ready', 'Download verificado. Instale quando estiver pronto para fechar o launcher.');
+      return update('ready', portable?'Download verificado. Instale a edição atualizável uma única vez.':'Download verificado. Pronto para aplicar e reabrir.');
     } catch (error) {
       await fs.rm(temporary, {force:true}).catch(() => {});
       return update('error', error.name === 'TimeoutError' ? 'O download demorou demais. Tente novamente.' : error.message);
@@ -119,7 +119,7 @@ function createUpdater({version, directory, fetch: request = globalThis.fetch, p
   }
   async function install() {
     if (busy || !verified || state.phase !== 'ready') return status();
-    busy = true; update('installing', 'Abrindo o instalador…');
+    busy = true; update('installing', portable?'Abrindo a instalação inicial…':'Aplicando atualização. O launcher será reaberto…');
     try {
       if (await fileHash(verified.file) !== verified.hash) throw new Error('O instalador foi alterado. Procure a atualização e baixe novamente.');
       const error = await openInstaller(verified.file);

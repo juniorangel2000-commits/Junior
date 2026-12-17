@@ -30,3 +30,12 @@ describe('persistência e reconexão do cooperativo',()=>{
   }finally{await guest.leave();await host.leave();rmSync(root,{recursive:true,force:true});}
  });
 });
+
+describe('endereço de rede disponível',()=>{
+ it('mantém o IP LAN quando disponível e usa loopback somente quando não é possível enumerar a rede',()=>{
+  const {lanAddresses}=createRequire(import.meta.url)('../desktop/lan-service.cjs');
+  expect(lanAddresses(1234,()=>({wifi:[{address:'192.168.0.7',family:'IPv4',internal:false}]}))).toEqual(['192.168.0.7:1234']);
+  expect(lanAddresses(1234,()=>{throw Error('enumeração indisponível');})).toEqual(['127.0.0.1:1234']);
+  expect(lanAddresses(1234,()=>({}))).toEqual(['127.0.0.1:1234']);
+ });
+});

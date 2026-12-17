@@ -4,11 +4,17 @@
 
 - **Atualizado em:** 2026-12-16
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.57` — Almanaque integrado 5.0.
+- **Continuar a partir de:** `release/v0.10.0-preview.57` — Almanaque integrado 5.0 e launcher atualizável.
 - **Última versão com tag:** `v0.10.0-preview.56`, commit `44efb5d`. A main também contém as melhorias documentais da Wiki 4.4.
 - **Base desta rodada:** `85d531d` (Wiki 4.4 pública e preview.56).
 - **Estado:** integração offline do Almanaque enviada à preview.57, commit de código `d702fb7`. Não altera save nem regras do jogo.
-- **Publicação:** não solicitada para esta rodada. Não criar tag ou publicar executável sem autorização do Junior.
+- **Publicação:** autorizada por Junior para preview.57. O workflow da branch de lançamento exige testes e validação de instalação antes de criar tag e publicar.
+
+## Preview.57 — launcher permanente
+
+- A instalação inicial permanece necessária. Atualizações posteriores usam o mesmo atalho: o launcher baixa, valida SHA-256 e tamanho, inicia o atualizador silencioso NSIS e reabre o aplicativo. A edição portátil avulsa precisa migrar para a instalação uma vez. O pacote continua sendo integral.
+- Impede cliques duplicados, conserva o instalador verificado para tentativa posterior em caso de erro e mantém saves. Corrigida também a enumeração LAN quando o sistema não fornece interfaces de rede; nesse caso apenas loopback é anunciado.
+- `npm run check` e `npm test`: 2.414 testes aprovados, 2 pulados, nenhuma falha. Workflow exige build Windows, atualização silenciosa a partir da preview.53, preservação de save e Almanaque offline no Electron instalado antes da release. O resultado do workflow é a fonte de verdade para a publicação.
 
 ## Almanaque 5.0 — dentro do jogo
 
@@ -17,7 +23,7 @@
 - `src/wiki-link.ts` centraliza painel, histórico de navegação e limpeza de eventos. As marcações pessoais continuam no armazenamento local, separado do save. A janela Electron volta a negar popups. Sem mudança nas permissões do renderer.
 - Comparação em Chromium real: entrou em uma partida, abriu a HUD, pesquisou, consultou atlas/rota/zoom, calculadoras, ficha Madeira, mapa completo, notas locais, checklist persistente, Esc e retorno à mesma posição/inventário. 1280×800 e 390×844 simulados. Todas as requisições externas foram bloqueadas; a captura inicial revelou sobreposição de HUD/toast, corrigida no CSS. QA `scripts/almanaque/qa-integrado50.cjs` incorporado ao workflow do almanaque.
 - `npm ci` e `npm run check` passaram. Suíte antes: 2.406 aprovados, 2 pulados, 1 falha de ambiente (`uv_interface_addresses`, LAN). Final: 2.408 aprovados, 2 pulados, mesma falha; testes novos de empacotamento, navegação e isolamento passaram. Os testes de atalho externo obsoleto foram substituídos pelos do painel local; o teste do reparo continua. `npm run build` concluiu e empacotou Wiki, mapa e fichas; compressão preservou pixels e nomes. Logs locais `/tmp/wiki50-*.log`.
-- **Próximo passo:** testar o pacote Electron no Windows físico e, somente a pedido de Junior, publicar a preview.57. Não há novo instalador/tag nesta rodada. A consulta ao vivo de releases depende de conexão no launcher, como antes.
+- **Próximo passo:** validar o pacote Electron no Windows por CI e publicar a preview.57, conforme autorização de Junior. A consulta ao vivo de releases depende de conexão no launcher, como antes.
 
 
 ## Wiki 3.6 — Atlas de interiores e viagens

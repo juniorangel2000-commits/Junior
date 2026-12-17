@@ -5,13 +5,12 @@ A consulta também acontece ao abrir o launcher. Sem internet, você pode entrar
 normalmente no jogo instalado.
 
 1. Se houver uma versão publicada mais nova, confira **O que mudou**.
-2. Clique em **Baixar atualização** e espere a conclusão. O launcher confere o
-   tamanho e o SHA256 do instalador publicado no GitHub.
-3. Clique em **Instalar e fechar**. O launcher fecha depois que o Windows aceita
-   abrir o instalador. Ao terminar, abra o After Rain novamente pelo atalho.
+2. A partir da preview.57 instalada, clique em **Atualizar e reabrir**. O launcher baixa e confere o tamanho e o SHA256 do pacote, inicia a atualização silenciosa e solicita a reabertura do aplicativo. Use sempre o mesmo atalho.
+3. Se o launcher ainda for da preview.56 ou anterior, use o fluxo antigo **Baixar atualização → Instalar e fechar** uma última vez para receber a edição atualizável.
+4. Em caso de falha, abra o atalho novamente e procure atualização. O botão Jogar funciona offline.
 
 A instalação acontece antes de entrar no jogo. Não há instalação automática
-durante uma partida. Para jogar no mesmo Wi-Fi, mantenham os dois computadores
+durante uma partida nem download sem consentimento. Para jogar no mesmo Wi-Fi, mantenham os dois computadores
 na mesma versão.
 
 Os saves e os dados da sala continuam na pasta `%APPDATA%\Depois da Chuva`.
@@ -33,7 +32,7 @@ tarde; o botão Jogar continua funcionando.
 
 ## Primeira instalação com launcher
 
-Execute o Setup da preview.56 para instalar o jogo com o launcher. Quem já tem o launcher pode atualizar pela opção **Procurar atualização**. [Instalador Windows x64 da preview.56](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.56/After-Rain-0.10.0-preview.56-Setup-Windows-x64.exe)
+Execute o Setup da preview.57 uma única vez. Quem já tem o launcher pode atualizar pela opção **Procurar atualização**. [Instalador Windows x64 da preview.57](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.57/After-Rain-0.10.0-preview.57-Setup-Windows-x64.exe)
 
 ## Manutenção
 

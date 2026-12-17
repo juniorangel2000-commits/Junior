@@ -5,6 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { videoResponse } = require('./video-response.cjs');
 const {createLanService,installLanIpc}=require('./lan-service.cjs');
 const {createUpdater}=require('./updater.cjs');
+const {applyInstalledUpdate}=require('./windows-update.cjs');
 const {installLauncherIpc}=require('./launcher-service.cjs');
 
 // Origem fixa: o save não muda com a pasta temporária usada pelo .exe portátil.
@@ -22,10 +23,11 @@ let mainWindow;
 const lan=createLanService({directory:path.join(app.getPath('userData'),'lan'),emit:event=>{if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send('lan:event',event);}});
 installLanIpc(ipcMain,()=>mainWindow,lan);
 const launcherFile=path.join(__dirname,'launcher','index.html');
+const portable=Boolean(process.env.PORTABLE_EXECUTABLE_FILE);
 const updater=createUpdater({version:app.getVersion(),directory:path.join(app.getPath('userData'),'updates'),
-  enabled:app.isPackaged,portable:Boolean(process.env.PORTABLE_EXECUTABLE_FILE),fetch:(url,options)=>net.fetch(url,options),
+  enabled:app.isPackaged,portable,fetch:(url,options)=>net.fetch(url,options),
   emit:state=>{if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send('launcher:state',state);},
-  openInstaller:file=>shell.openPath(file),quit:()=>app.quit()});
+  openInstaller:file=>portable?shell.openPath(file):applyInstalledUpdate(file),quit:()=>app.quit()});
 installLauncherIpc(ipcMain,()=>mainWindow,launcherFile,updater,async()=>{
   const qaUrl=!app.isPackaged&&/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(process.env.AFTER_RAIN_QA_URL||'')?process.env.AFTER_RAIN_QA_URL:undefined;
   await mainWindow.loadURL(qaUrl||'chuva://jogo/index.html');
