@@ -1,6 +1,7 @@
 // Atlas compacto: oito direções × (parado + quatro poses). Fontes preservadas.
 const fs=require('node:fs'),{PNG}=require('pngjs'),{createHash}=require('node:crypto');const root=process.argv[2]||'public/assets/animals';
-for(const kind of ['pig','duck','rabbit','deer','bee']){
+// Coelho e cervo usam scripts/pack-fauna-four.cjs desde a preview.58.
+for(const kind of ['pig','duck','bee']){
  const dir=`${root}/${kind}`,raw=fs.readFileSync(`${dir}/source.png`),source=PNG.sync.read(raw),cell=224,atlas=new PNG({width:cell*5,height:cell*8}),frames=[];
  for(let row=0;row<8;row++){
   const cuts=Array.from({length:5},(_,col)=>{const x0=Math.floor(col*source.width/5),y0=Math.floor(row*source.height/8),x1=Math.floor((col+1)*source.width/5),y1=Math.floor((row+1)*source.height/8);let x=x1,y=y1,right=x0,bottom=y0;for(let py=y0;py<y1;py++)for(let px=x0;px<x1;px++)if(source.data[(py*source.width+px)*4+3]>=200){x=Math.min(x,px);y=Math.min(y,py);right=Math.max(right,px);bottom=Math.max(bottom,py);}return{x,y,width:right-x+1,height:bottom-y+1};});

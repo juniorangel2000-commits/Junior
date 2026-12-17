@@ -84,3 +84,8 @@ animais de cada espécie, entra andando, alimenta, ordenha, tosquia, sai e
 recarrega a partida. A prévia final compara os sprites reais na mesma câmera e
 escala; `ffmpeg` gera o GIF de caminhada. Evidências em
 `docs/planejamento/qa-aprisco/`.
+
+> Desde a preview.58, o atlas da cabra usa quatro direções, com 20 quadros.
+> Para reempacotar a cabra (e também cervo e coelho), execute
+> `node scripts/pack-fauna-four.cjs` e `python3 scripts/pack_animal_atlases.py goat deer rabbit`.
+> O empacotador antigo do aprisco permanece para a ovelha e os produtos.
