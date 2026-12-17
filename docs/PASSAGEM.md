@@ -2,20 +2,22 @@
 
 <!-- Reescreva este arquivo inteiro ao fim de cada rodada, mantendo as seções. -->
 
-- **Atualizado em:** 2026-12-16
+- **Atualizado em:** 2026-12-17
 - **Por:** Codex
 - **Continuar a partir de:** `release/v0.10.0-preview.58` — auditoria da fauna, em andamento.
 - **Última versão com tag:** `v0.10.0-preview.57`, commit `7fc4cd7`.
 - **Base desta rodada:** `7fc4cd7`.
-- **Estado:** alterações WIP nas reações de jacaré e sapo; atlas de cabra, cervo e coelho conferidos, ainda sem substituição visual.
+- **Estado:** arte e ciclos de cabra, cervo e coelho revisados em quatro direções; reações do Pântano reforçadas; QA LAN pendente.
 - **Publicação:** não solicitada para preview.58. Não publicar antes dos testes completos.
 
-## Preview.58 — fauna do Pântano (WIP)
+## Preview.58 — fauna e quatro direções (WIP)
 
-- `src/systems/swamp-fauna.ts`, `src/swamp-world.ts` e `src/scenes/TrailScene.ts`: sapo foge com saltos, jacaré reage ao jogador na água, persegue dentro de território, faz uma pausa de preparação e dá bote com perda provisória de 8 vigor. Junior aprovou a arte do jacaré: preservar sprites, cores, sombras e efeitos de água; alterar somente comportamento. Sem alterações no formato do save. Precisa de QA visual e LAN.
-- `docs/planejamento/AUDITORIA-FAUNA.md`: revisão inicial das espécies, incluindo atlas de cabra, cervo e coelho. Não houve troca de sprites; corrida/pastagem e novas sequências ficam pendentes.
-- `npm ci` executado. Checkout parcial sem todos os assets: check e suíte padrão bloqueados desde a base. Check antes/depois apresentou a mesma lista de erros de assets ausentes; Vitest isolado passou 3 testes novos + 7 de animação, outro arquivo de animais bloqueado por JSON ausente. Não declarar suíte aprovada.
-- **Próximo passo:** checkout integral, check e suíte completa, validar fuga e perseguição em jogo real, verificar custos/limites e sincronização em LAN, criar e aprovar os atlas corrigidos. Depois revisar as demais espécies.
+- Junior pediu expressamente quatro direções para cabra, cervo (veado) e coelho. Novas pranchas em `public/assets/animals/{goat,deer,rabbit}/source.png` com 20 quadros por espécie: frente, esquerda, direita, costas, com repouso e quatro poses de locomoção. O cervo tem pernas/rosto mais adultos, a cabra apoios alternados e o coelho antecipação, salto e aterrissagem. Os sprites antigos continuam no histórico Git.
+- `scripts/pack-fauna-four.cjs` recorta por separadores transparentes, preserva a escala de arte, pivô, altura relativa e recalcula âncoras da corda em cada quadro; `scripts/pack_animal_atlases.py goat deer rabbit` recompõe e verifica os pixels. Os atlas de distribuição são menores. A movimentação em oito direções permanece; diagonais exibem a vista lateral correspondente. Sem alteração dos demais animais, colisões, saves ou produção.
+- `src/systems/swamp-fauna.ts`, `src/swamp-world.ts`: saltos menores de fuga quando a rota está apertada, verificação do caminho em saltos e botes, respeito ao território do jacaré e preparação separada do intervalo. Arte, cores, sombras e efeitos originais do jacaré preservados; o bote mantém o custo provisório de 8 vigor. Ainda falta validar o comportamento no cenário real e na rede.
+- Checkout integral, `npm ci`, check da base e suíte base: 2.417 aprovados, 2 pulados. Check final, 45 testes focados e suíte completa final: **2.421 aprovados, 2 pulados**, nenhuma falha. Logs locais: `/tmp/ar58-base-tests.log`, `/tmp/ar58-final-check.log`, `/tmp/ar58-focused.log`, `/tmp/ar58-final-tests.log`.
+- QA em Chromium com o jogo real: `scripts/capture-new-animals.cjs` abriu uma nova partida, renderizou 10 animais na propriedade e registrou 24 passos de animação (direita e diagonal correspondente), sem erros de JavaScript. Captura e tamanhos em `docs/planejamento/qa-fauna58/`; GIF local em `/tmp/ar58-visual/escala-andando.gif`.
+- **Próximo passo:** QA de movimentação/ataque no Pântano e sincronização compartilhada da fauna em LAN. Não anunciar a fauna de rede como implementada. Não publicar sem solicitação de Junior.
 
 ## Preview.57 — launcher permanente
 
