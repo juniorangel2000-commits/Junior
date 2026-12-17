@@ -1,4 +1,4 @@
-import {ANIMAL_ART,animalFrame,type AnimatedAnimalKind} from '../data/animal-art';
+import {ANIMAL_ART,animalFrame,fourDirectionAnimal,type AnimatedAnimalKind} from '../data/animal-art';
 import type {CharacterDirection} from '../character-directions';
 
 /** Keep the supplied poses in order; fast travel must not skip the whole gait between frames. */
@@ -13,7 +13,10 @@ export class AnimalWalkCycle {
     this.distance=totalDistance;if(!dt)return;
     if(moving&&moved>.001){
       const art=ANIMAL_ART[this.kind];
-      this.phase=(this.phase+Math.min(moved/art.stride*8,art.maxWalkFps*dt))%8;
+      // Quatro poses reais: cada avanço de dois pontos troca a imagem.
+      // O limite deve medir imagens exibidas, não as antigas duplicatas.
+      const maxPhaseRate=art.maxWalkFps*(fourDirectionAnimal(this.kind)?2:1);
+      this.phase=(this.phase+Math.min(moved/art.stride*8,maxPhaseRate*dt))%8;
       this.walking=true;this.stoppedFor=0;
     }else{
       this.stoppedFor+=dt;

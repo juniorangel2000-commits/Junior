@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {ANIMAL_ART,animalFrame,animalHeadOffset} from '../src/data/animal-art';
 import {AnimalWalkCycle} from '../src/systems/animal-animation';
 import {CHARACTER_DIRECTIONS} from '../src/character-directions';
-it.each(['sheep','goat'] as const)('%s: oito direções e ciclo de quatro poses com contato e passagem, compatível com o controle existente',kind=>{
+it.each(['sheep'] as const)('%s: oito direções e ciclo de quatro poses com contato e passagem, compatível com o controle existente',kind=>{
  const base=`public/assets/animals/${kind}`,book=JSON.parse(fs.readFileSync(`${base}/atlas.json`,'utf8')),png=fs.readFileSync(`${base}/atlas.png`);
  expect(book.sha256).toBe(createHash('sha256').update(fs.readFileSync(`${base}/source.png`)).digest('hex'));
  expect(book.directions).toEqual([...CHARACTER_DIRECTIONS]);expect(book.frames).toHaveLength(72);expect(book.walkPoses).toBe(4);

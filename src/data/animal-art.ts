@@ -3,10 +3,20 @@ import {CHARACTER_DIRECTIONS,type CharacterDirection} from '../character-directi
 import headAnchors from './animal-head-anchors.json';
 
 /** Atlas compactos reservam só cinco imagens por direção, sem duplicar poses na GPU. */
-export const COMPACT_ANIMAL_KINDS=['pig','duck','rabbit','deer','bee'] as const;
+export const COMPACT_ANIMAL_KINDS=['pig','duck','rabbit','deer','bee','goat'] as const;
 export const PREPARED_ANIMAL_KINDS=['bee'] as const;
 export const compactAnimal=(kind:AnimalKind)=>COMPACT_ANIMAL_KINDS.includes(kind as typeof COMPACT_ANIMAL_KINDS[number]);
 export const animalColumns=(kind:AnimalKind)=>compactAnimal(kind)?5:9;
+export const FOUR_DIRECTION_ANIMALS=['goat','deer','rabbit'] as const;
+export const fourDirectionAnimal=(kind:AnimalKind)=>FOUR_DIRECTION_ANIMALS.includes(kind as typeof FOUR_DIRECTION_ANIMALS[number]);
+export const animalDirections=(kind:AnimalKind):readonly CharacterDirection[]=>fourDirectionAnimal(kind)?CHARACTER_DIRECTIONS.slice(0,4):CHARACTER_DIRECTIONS;
+/** O movimento permanece em oito direções; a arte dos três animais usa quatro vistas. */
+export function animalArtDirection(kind:AnimalKind,direction:CharacterDirection):CharacterDirection {
+  if(!fourDirectionAnimal(kind))return direction;
+  if(direction.includes('left'))return 'left';
+  if(direction.includes('right'))return 'right';
+  return direction;
+}
 export const ANIMAL_ART = {
   pig:{cell:224,scale:.28,foot:90,stride:36,maxWalkFps:8},
   duck:{cell:224,scale:.18,foot:90,stride:24,maxWalkFps:10},
@@ -26,7 +36,7 @@ export const animalTexture=(kind:AnimatedAnimalKind):string=>`animal-${kind}-ani
 export function animalFrame(kind:AnimatedAnimalKind,direction:CharacterDirection,moving:boolean,distance:number):number {
   const step=Math.floor(Math.max(0,distance)/ANIMAL_ART[kind].stride*8)%8;
   const phase=moving?(compactAnimal(kind)?Math.floor(step/2)+1:step+1):0;
-  return CHARACTER_DIRECTIONS.indexOf(direction)*animalColumns(kind)+phase;
+  return animalDirections(kind).indexOf(animalArtDirection(kind,direction))*animalColumns(kind)+phase;
 }
 /** Local head position measured separately in every supplied idle/walk pose. */
 export function animalHeadOffset(kind:AnimatedAnimalKind,frame:number):{x:number;y:number} {
@@ -35,7 +45,7 @@ export function animalHeadOffset(kind:AnimatedAnimalKind,frame:number):{x:number
     :kind==='rabbit'?[[0,-95],[-50,-90],[50,-90],[0,-115],[-35,-90],[35,-90],[-35,-110],[35,-110]]
     :kind==='bee'?[[0,-25],[-25,-20],[25,-20],[0,-35],[-20,-20],[20,-20],[-20,-30],[20,-30]]
     :[[0,-115],[-65,-105],[65,-105],[0,-140],[-45,-110],[45,-110],[-45,-130],[45,-130]];
-  const [x,y]=kind==='cow'||kind==='horse'||kind==='chicken'?headAnchors[kind][frame]:anchors[row];
+  const [x,y]=kind==='cow'||kind==='horse'||kind==='chicken'||kind==='goat'||kind==='deer'||kind==='rabbit'?headAnchors[kind][frame]:anchors[row];
   return {x:x*scale,y:y*scale};
 }
 

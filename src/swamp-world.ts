@@ -14,7 +14,7 @@ import { addWaterMotion } from './water-motion';
 import { drawExitSign } from './exit-signs';
 import frames from '../public/assets/visual/swamp/animals.json';
 import {drawValleySeams} from './valley-seams';
-import {CaimanReaction,SWAMP_FAUNA,faunaDistance,faunaStep,frogEscape} from './systems/swamp-fauna';
+import {CaimanReaction,SWAMP_FAUNA,faunaDistance,faunaLineClear,faunaStep,frogEscape} from './systems/swamp-fauna';
 
 const ROOT='assets/visual/swamp/';
 const TEXTURE_SIZE=128;
@@ -204,7 +204,7 @@ class SwampFauna {
         this.to=faunaStep(origin,Math.atan2(this.home.y-origin.y,this.home.x-origin.x),28,dry,p=>faunaDistance(p,this.home)<faunaDistance(origin,this.home))??this.from;
       }else for(let i=0;i<8;i++){
         const a=this.turn+i*Math.PI/4,x=origin.x+Math.cos(a)*28,y=origin.y+Math.sin(a)*23;
-        if(Math.hypot(x-this.home.x,y-this.home.y)>54||!dry(x,y))continue;
+        if(Math.hypot(x-this.home.x,y-this.home.y)>54||!faunaLineClear(origin,{x,y},dry))continue;
         this.to={x,y};break;
       }
       if(this.to===this.from){this.wait=this.fleeing?.18:2;return;}
@@ -225,13 +225,14 @@ class SwampFauna {
     const wetPlayer=this.layout.inWater(player.x,player.y),range=faunaDistance(this.from,player);
     if(wetPlayer&&range<SWAMP_FAUNA.caimanAlert&&faunaDistance(player,this.home)<SWAMP_FAUNA.caimanLeash)this.hunting=true;
     if(!wetPlayer||faunaDistance(player,this.home)>SWAMP_FAUNA.caimanLeash)this.hunting=false;
-    const near=this.hunting&&range<=SWAMP_FAUNA.caimanBite;
+    const swimPath=(x:number,y:number)=>this.layout.inWater(x,y)&&!this.layout.blocked(x,y);
+    const near=this.hunting&&range<=SWAMP_FAUNA.caimanBite&&faunaLineClear(this.from,player,swimPath);
     const bite=this.reaction.update(dt,near);
     if(bite)onBite?.();
     const p=this.hunting?player:{x:this.home.x+Math.cos(a)*62,y:this.home.y+Math.sin(a)*45};
     const dx=p.x-this.from.x,dy=p.y-this.from.y,distance=Math.hypot(dx,dy);
     const step=near?0:Math.min(distance,dt*(this.hunting?106:42));
-    const next=step>0?faunaStep(this.from,Math.atan2(dy,dx),step,(x,y)=>this.layout.inWater(x,y)&&!this.layout.blocked(x,y),point=>faunaDistance(point,p)<distance):undefined;
+    const next=step>0?faunaStep(this.from,Math.atan2(dy,dx),step,swimPath,point=>faunaDistance(point,p)<distance&&faunaDistance(point,this.home)<=SWAMP_FAUNA.caimanLeash):undefined;
     const {x,y}=next??this.from,open=!!next;
     if(open&&step>.02){
       const mx=x-this.from.x,my=y-this.from.y;
