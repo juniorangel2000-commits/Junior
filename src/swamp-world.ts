@@ -251,7 +251,6 @@ class SwampFauna {
     this.wake?.graphics.setDepth(-78);
     this.wake?.frontGraphics.setDepth(-76.9);
     showCaimanHead(this.sprite,row*4+phase,at.x,at.y+bob*.55,this.shadow);
-    if(this.reaction.warning)this.sprite.setTint(0xffc07d);else this.sprite.clearTint();
   }
 }
 

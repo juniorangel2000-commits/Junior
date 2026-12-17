@@ -2,7 +2,7 @@
 
 ## Pântano — prioridade funcional
 
-O código anterior de `SwampFauna` não recebia o jogador: sapos saltavam por temporizador, jacarés patrulhavam em elipse. A alteração em andamento faz o sapo procurar um salto em direção oposta ao jogador e o jacaré perseguir apenas na água, dentro de um território. O bote tem aviso, intervalo e custo provisório de 8 vigor. Não é alteração do save. Falta testar em jogo real, ajustar alcance/ritmo e substituir o aviso por arte de ataque própria.
+O código anterior de `SwampFauna` não recebia o jogador: sapos saltavam por temporizador, jacarés patrulhavam em elipse. A alteração em andamento faz o sapo procurar um salto em direção oposta ao jogador e o jacaré perseguir apenas na água, dentro de um território. O bote tem uma pausa de preparação, intervalo e custo provisório de 8 vigor. Não é alteração do save. Por solicitação de Junior, manter integralmente o visual original do jacaré (sprites, cores, sombras e efeito aquático); qualquer revisão futura do jacaré será somente de comportamento. Falta testar em jogo real e ajustar alcance/ritmo.
 
 ## Revisão de arte (atlas original conferido visualmente, não substituído)
 
