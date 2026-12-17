@@ -18,7 +18,11 @@ const assert = require('node:assert/strict');
   await page.waitForFunction(()=>{document.querySelector('[data-skip-intro]:not([hidden]):not([disabled])')?.click();return document.querySelector('#ui')?.dataset.area==='property';});
   await page.locator('#touch-controls').waitFor({state:'visible'});
   const pos=()=>page.evaluate(async()=>{const {game}=await import('/src/main.ts');const p=game.scene.getScene('Vale').player;return {x:p.x,y:p.y};});
+  await page.waitForTimeout(600);
   const before=await pos();
+  async function waitForMovement(){
+   for(let i=0;i<20;i++){await page.waitForTimeout(250);const now=await pos();if(Math.hypot(now.x-before.x,now.y-before.y)>8)return;}
+  }
   const stick=page.locator('.touch-stick');
   // Pointer events contain the same coordinates and capture behavior as multitouch.
   const box=await stick.boundingBox();
@@ -26,13 +30,13 @@ const assert = require('node:assert/strict');
    const cdp=await page.context().newCDPSession(page);
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:box.x+box.width*.85,y:box.y+box.height/2}]});
-   await page.waitForTimeout(800);
+   await waitForMovement();
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }else{
    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
    await page.mouse.down();
    await page.mouse.move(box.x+box.width*.85,box.y+box.height/2);
-   await page.waitForTimeout(800);
+   await waitForMovement();
    await page.mouse.up();
   }
   const after=await pos();
