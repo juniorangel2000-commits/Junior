@@ -35,6 +35,8 @@ import './garden-hud.css';
 import './cozy-hud.css';
 import './title-illustration.css';
 import './character-studio.css';
+import './mobile-controls.css';
+import { installMobileControls } from './mobile-controls';
 
 gameAudio.init();
 const scene = new ValleyScene();
@@ -85,6 +87,9 @@ export const game = new Phaser.Game({
   scene: [scene,new FarmInteriorScene(),new GreenhouseScene(),new OpenFieldsScene(),new TrailScene('swamp'),new TrailScene('ruins'),new TrailScene('railway'),new TrailScene('coast'),new TrailScene('orchard'), new ForestScene(),new VillageScene(),new CityForestScene(),new FishingLakeScene(),new SurvivorCampScene(),new HighlandScene(),new MineScene(),new MineScene('Mineracao'),new DungeonScene(),new MapEditorScene()],
   audio: { noAudio: true },
   banner: false,
+});
+installMobileControls(() => ui.isModalOpen(), () => {
+  if (game.isBooted) game.scale.resize(window.innerWidth, window.innerHeight);
 });
 installAchievementFx(game);
 installTravelLoading(game,{isTitle:()=>ui.onTitle});

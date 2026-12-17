@@ -11,6 +11,9 @@ on:
       - 'scripts/almanaque/**'
       - 'package*.json'
       - '.github/workflows/almanaque.yml'
+      - 'index.html'
+      - 'public/**'
+      - 'scripts/qa/iphone-web.cjs'
 permissions:
   contents: write
   pages: write
@@ -167,6 +170,10 @@ jobs:
           done
           echo "Publication failed after five attempts"
           exit 1
+      - name: Test phone controls in Chromium
+        run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/qa/iphone-web.cjs
+      - name: Build web game
+        run: npm run build
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Prepare minimal website
@@ -176,6 +183,8 @@ jobs:
           cp -r docs/wiki/sprites docs/wiki/itens _site/wiki/
           cp docs/cenarios/mapa-do-vale.jpg _site/cenarios/
           printf '%s\n' '<meta http-equiv="refresh" content="0;url=wiki/almanaque.html">' > _site/index.html
+          mkdir -p _site/jogo
+          cp -a dist/. _site/jogo/
           du -sh _site
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
@@ -207,4 +216,31 @@ jobs:
               time.sleep(10)
           else:
               raise SystemExit('Public wiki does not match generated HTML')
+          PY
+
+      - name: Verify public web game and its entry script
+        run: |
+          python3 - <<'PY'
+          import hashlib, re, time, urllib.request
+          from pathlib import Path
+          base = 'https://juniorangel2000-commits.github.io/Junior/jogo/'
+          root = Path('_site/jogo')
+          html = (root/'index.html').read_text()
+          entry = re.search(r'<script[^>]+src="([^"]+)"', html).group(1).removeprefix('./')
+          assets = ['index.html', entry]
+          for asset in assets:
+              expected = hashlib.sha256((root/asset).read_bytes()).hexdigest()
+              for attempt in range(12):
+                  try:
+                      req = urllib.request.Request(base+asset+'?verify='+str(time.time_ns()), headers={'Cache-Control':'no-cache'})
+                      with urllib.request.urlopen(req, timeout=30) as response:
+                          actual = hashlib.sha256(response.read()).hexdigest()
+                      if actual == expected:
+                          print('Public web game verified:', asset)
+                          break
+                  except Exception as error:
+                      print('Retry:', error)
+                  time.sleep(10)
+              else:
+                  raise SystemExit('Public game differs: '+asset)
           PY

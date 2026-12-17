@@ -1,0 +1,61 @@
+#touch-controls[hidden]{display:none!important}
+#touch-controls{position:fixed;inset:0;z-index:9;pointer-events:none;font-family:Arial,sans-serif;-webkit-user-select:none;user-select:none;--touch-bottom:calc(100px + env(safe-area-inset-bottom))}
+.touch-game #game canvas{touch-action:none}
+.touch-stick,.touch-actions{pointer-events:auto;touch-action:none;position:absolute;bottom:var(--touch-bottom)}
+.touch-stick{left:max(10px,env(safe-area-inset-left));width:124px;height:124px;border:2px solid #dab47f;border-radius:50%;background:#352b20ae;box-shadow:inset 0 0 0 5px #714d3570,0 2px 6px #0005;color:#fff0ce}
+.touch-stick span{position:absolute;pointer-events:none;font-size:17px;line-height:20px}
+.touch-up{top:7px;left:calc(50% - 8px)}.touch-down{bottom:7px;left:calc(50% - 8px)}.touch-left{left:7px;top:calc(50% - 10px)}.touch-right{right:7px;top:calc(50% - 10px)}
+.touch-stick .touch-knob{left:calc(50% - 23px);top:calc(50% - 23px);width:46px;height:46px;border:2px solid #f7ddaa;border-radius:50%;background:linear-gradient(#c39a61,#8b5d38);box-shadow:0 2px 6px #0008}
+.touch-actions{right:max(10px,env(safe-area-inset-right));display:grid;grid-template-columns:repeat(2,54px);gap:5px;align-items:center}
+.touch-actions button{min-height:44px;border:2px solid #c49b66;border-radius:8px;background:linear-gradient(#f9e9c8e8,#d9bb8be8);color:#4b321f;font-size:11px;font-weight:700;padding:3px;box-shadow:0 2px 4px #0006;touch-action:manipulation}
+.touch-actions button:active,.touch-actions button[aria-pressed=true]{background:#637747;color:#fff5d8;border-color:#ead6a6}
+.touch-actions .touch-interact{grid-column:span 2;height:55px;font-size:17px;background:linear-gradient(#e6c285,#b57d43);border-color:#f4d9a7}
+.touch-game #ui .ui-base .bottom-center{bottom:max(5px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}
+.touch-game #ui .ui-base .interaction-prompt kbd{display:none}
+.touch-game #ui .ui-base .journal-content{max-height:84px}
+.touch-game #ui .ui-base .toolbelt{grid-template-columns:repeat(9,min(39px,10vw));gap:2px;padding:3px}
+.touch-game #ui .ui-base .tool{width:100%;min-height:42px}
+@media(orientation:landscape) and (max-height:520px){
+ #touch-controls{--touch-bottom:calc(12px + env(safe-area-inset-bottom))}
+ .touch-actions{grid-template-columns:repeat(3,50px)}.touch-actions .touch-interact{grid-column:auto}
+ .touch-game #ui .ui-base .bottom-center{max-width:calc(100vw - 310px)}
+ .touch-game #ui .ui-base .toolbelt{grid-template-columns:repeat(9,min(37px,4.1vw))}
+ .touch-game #ui .ui-base .journal{max-height:108px}
+ .touch-game #ui .ui-base .journal-content{max-height:58px}
+}
+/* Keep the world, the hotbar and the main controls independently reachable. */
+.touch-game #ui .top-toolbar .toolbar-handle{opacity:1!important;transform:none!important;min-height:34px}
+.touch-game #ui .toolbar-reveal-zone{top:env(safe-area-inset-top);left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+.touch-game #ui .ui-base .journal-reopen{top:calc(42px + env(safe-area-inset-top))!important;left:max(8px,env(safe-area-inset-left))!important}
+.touch-game #ui .ui-base .journal{top:calc(42px + env(safe-area-inset-top))!important;left:max(8px,env(safe-area-inset-left))!important;max-height:220px!important}
+.touch-game #ui #journal-panel .journal-content{max-height:125px!important}
+.touch-game #ui .ui-base .hud-status{top:calc(42px + env(safe-area-inset-top))!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;width:166px!important;min-height:0!important}
+.touch-game #ui .ui-base .location-pill{top:calc(122px + env(safe-area-inset-top))!important;bottom:auto!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;transform:none!important;max-width:170px;font-size:10px;padding:3px 5px}
+.touch-game #ui .ui-base .companion-quick{display:none!important}
+.touch-game #ui .ui-base .vital-bars{right:max(8px,env(safe-area-inset-right));top:calc(150px + env(safe-area-inset-top));transform:none;flex-direction:row;gap:4px;border-width:5px;padding:3px}
+.touch-game #ui .ui-base .vital{width:23px;gap:1px}
+.touch-game #ui .ui-base .vital-track{height:44px;width:10px}
+.touch-game #ui .ui-base .vital-icon{width:14px;height:14px}
+.touch-game #ui .ui-base .vital-value{font-size:10px}
+.touch-game #ui .ui-base .bottom-center{width:max-content!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(5px + env(safe-area-inset-bottom))!important}
+.touch-game #ui .ui-base .toolbelt{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;width:min(371px,calc(100vw - 16px))!important;max-width:100%!important;gap:2px!important;border-width:5px!important;padding:2px!important}
+.touch-game #ui .ui-base .tool{width:100%!important;height:41px!important;min-height:41px!important;padding:9px 1px 1px!important}
+.touch-game #ui .ui-base .tool .icon{width:24px!important;height:24px!important}
+.touch-game #ui .ui-base:has(.hud.in-home) .toolbelt{display:none!important}
+.touch-game #ui .ui-base .tool-status{display:none}
+.touch-game #ui .ui-base .interaction-prompt{font-size:11px;max-width:calc(100vw - 22px)}
+.touch-game #touch-controls{--touch-bottom:calc(80px + env(safe-area-inset-bottom))}
+.touch-game .touch-actions{grid-template-columns:repeat(3,48px)}
+.touch-game .touch-actions button{font-size:10px;min-height:44px}
+.touch-game .touch-actions .touch-interact{grid-column:span 3;font-size:16px}
+@media(orientation:landscape) and (max-height:520px){
+ .touch-game #touch-controls{--touch-bottom:calc(8px + env(safe-area-inset-bottom))}
+ .touch-game #ui .ui-base .bottom-center{max-width:calc(100vw - 330px)!important}
+ .touch-game #ui .ui-base .toolbelt{width:min(360px,calc(100vw - 330px))!important}
+ .touch-game #ui .ui-base .vital-bars{top:calc(150px + env(safe-area-inset-top))}
+ .touch-game #ui .ui-base .journal{max-height:120px!important}
+ .touch-game #ui #journal-panel .journal-content{max-height:56px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .touch-game #ui .ui-base .vital-bars{top:calc(8px + env(safe-area-inset-top));left:calc(50% + 80px);right:auto}
+}

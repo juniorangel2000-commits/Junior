@@ -4,11 +4,18 @@
 
 - **Atualizado em:** 2026-12-17
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.58` — publicação autorizada; acompanhar workflow Windows e depois retomar a auditoria da fauna.
-- **Última versão com tag:** `v0.10.0-preview.57`, commit `7fc4cd7`.
-- **Base desta rodada:** `4d4ecfb`.
-- **Estado:** arte e ciclos de cabra, cervo e coelho revisados em quatro direções; reações do Pântano reforçadas; QA LAN pendente.
-- **Publicação:** Junior autorizou a preview.58. A release é condicionada ao workflow Windows (check, testes, build, atualização silenciosa da .57, saves e Almanaque). O workflow cria a tag anotada, publica a release e avança main sem force. Confirmar a execução antes de anunciar publicada.
+- **Continuar a partir de:** `release/v0.10.0-preview.59` — edição web para iPhone; após validar a publicação Pages, retomar QA da fauna em LAN.
+- **Última versão nativa com tag:** `v0.10.0-preview.58`, commit `03a10a5`.
+- **Base desta rodada:** `03a10a5`.
+- **Estado:** edição web do jogo com controles por toque, mantendo o executável Windows publicado. Não criar tag nativa sem autorização.
+- **Publicação:** URL planejada `https://juniorangel2000-commits.github.io/Junior/jogo/`. A Wiki continua em `/Junior/wiki/almanaque.html`. A execução de Pages confirma a publicação; não anunciar como disponível antes de verificar.
+
+## Edição web para iPhone
+
+- `src/mobile-controls.ts` e CSS: direcional em oito ângulos (movimento, não alteração de sprites), botões de ação, corrida, montar, espada, mapa, mochila, girar, soltar, pets e pausa; libera teclas ao cancelar, perder foco, abrir modal e mudar orientação. O teclado e mouse continuam disponíveis. A HUD móvel usa a barra rápida de nove slots, menu superior visível, missões recolhíveis e vida/vigor compactos. Em computador, sem mudança de controle salvo se ativado por toque ou `?touch=1`.
+- `scripts/qa/iphone-web.cjs` testa partida nova, toque, liberação de movimento, mochila, mapa e rotação em viewport de iPhone, com verificação de sobreposição da HUD. QA real em Chromium emulado, não Safari físico. O LAN depende do bridge Electron e não está disponível no navegador. Saves do navegador são locais ao dispositivo e separados dos saves Windows.
+- Suíte completa: 2.422 testes aprovados e 2 pulados, sem falhas. Check TypeScript aprovado. O workflow de Pages gera o build web, executa QA e mantém a Wiki no mesmo artefato. A edição web não exige reinstalar o launcher e não cria tag Windows.
+- **Próximo passo:** verificar a execução Pages e testar Safari real; avaliar controles de ações avançadas e consumo de memória. Não anunciar LAN ou funcionamento offline para a edição web.
 
 ## Preview.58 — fauna e quatro direções (release candidata)
 
