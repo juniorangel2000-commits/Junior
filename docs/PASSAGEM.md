@@ -4,20 +4,21 @@
 
 - **Atualizado em:** 2026-12-17
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.58` — auditoria da fauna, em andamento.
+- **Continuar a partir de:** `release/v0.10.0-preview.58` — publicação autorizada; acompanhar workflow Windows e depois retomar a auditoria da fauna.
 - **Última versão com tag:** `v0.10.0-preview.57`, commit `7fc4cd7`.
-- **Base desta rodada:** `7fc4cd7`.
+- **Base desta rodada:** `4d4ecfb`.
 - **Estado:** arte e ciclos de cabra, cervo e coelho revisados em quatro direções; reações do Pântano reforçadas; QA LAN pendente.
-- **Publicação:** não solicitada para preview.58. Não publicar antes dos testes completos.
+- **Publicação:** Junior autorizou a preview.58. A release é condicionada ao workflow Windows (check, testes, build, atualização silenciosa da .57, saves e Almanaque). O workflow cria a tag anotada, publica a release e avança main sem force. Confirmar a execução antes de anunciar publicada.
 
-## Preview.58 — fauna e quatro direções (WIP)
+## Preview.58 — fauna e quatro direções (release candidata)
 
 - Junior pediu expressamente quatro direções para cabra, cervo (veado) e coelho. Novas pranchas em `public/assets/animals/{goat,deer,rabbit}/source.png` com 20 quadros por espécie: frente, esquerda, direita, costas, com repouso e quatro poses de locomoção. O cervo tem pernas/rosto mais adultos, a cabra apoios alternados e o coelho antecipação, salto e aterrissagem. Os sprites antigos continuam no histórico Git.
 - `scripts/pack-fauna-four.cjs` recorta por separadores transparentes, preserva a escala de arte, pivô, altura relativa e recalcula âncoras da corda em cada quadro; `scripts/pack_animal_atlases.py goat deer rabbit` recompõe e verifica os pixels. Os atlas de distribuição são menores; os empacotadores legados foram ajustados para não sobrescrever as novas quatro direções. A movimentação em oito direções permanece; diagonais exibem a vista lateral correspondente. Sem alteração dos demais animais, colisões, saves ou produção.
 - `src/systems/swamp-fauna.ts`, `src/swamp-world.ts`: saltos menores de fuga quando a rota está apertada, verificação do caminho em saltos e botes, respeito ao território do jacaré e preparação separada do intervalo. Arte, cores, sombras e efeitos originais do jacaré preservados; o bote mantém o custo provisório de 8 vigor. Ainda falta validar o comportamento no cenário real e na rede.
 - Checkout integral, `npm ci`, check da base e suíte base: 2.417 aprovados, 2 pulados. Check final, 45 testes focados e suíte completa final: **2.421 aprovados, 2 pulados**, nenhuma falha. Logs locais: `/tmp/ar58-base-tests.log`, `/tmp/ar58-final-check.log`, `/tmp/ar58-focused.log`, `/tmp/ar58-final-tests.log`.
 - QA em Chromium com o jogo real: `scripts/capture-new-animals.cjs` abriu uma nova partida, renderizou 10 animais na propriedade e registrou 24 passos de animação (direita e diagonal correspondente), sem erros de JavaScript. Captura e tamanhos em `docs/planejamento/qa-fauna58/`; GIF local em `/tmp/ar58-visual/escala-andando.gif`.
-- **Próximo passo:** QA de movimentação/ataque no Pântano e sincronização compartilhada da fauna em LAN. Não anunciar a fauna de rede como implementada. Não publicar sem solicitação de Junior.
+- Revalidação para publicação: checkout do commit `4d4ecfb`, `npm ci`, check e suíte com **2.421 aprovados e 2 pulados**, sem falhas. O release workflow repete check, suíte, build e QA do instalador antes da tag.
+- **Próximo passo:** QA de movimentação/ataque no Pântano e sincronização compartilhada da fauna em LAN. Não anunciar a fauna de rede como implementada. Publicação da preview.58 autorizada; não confundir com autorização para versões posteriores.
 
 ## Preview.57 — launcher permanente
 
@@ -145,7 +146,7 @@
 
 ## Em andamento e próximo passo exato
 
-- A preview.55 é a versão atual do launcher. Quando houver pedido para publicar a preview.56, validar o pacote Windows e testar a chegada ao Lago nos dois PCs usando a mesma versão no Wi-Fi físico.
+- A preview.58 foi autorizada para publicação. Confirmar o workflow Windows e a Release pública; retomar depois o QA do Pântano e a fauna em LAN. Testar também a chegada ao Lago nos dois PCs usando a mesma versão no Wi-Fi físico.
 - Em futuras releases, preservar os nomes do instalador e de `SHA256SUMS.txt`. A versão precisa ser superior a todas as compilações já entregues para aparecer no launcher.
 - Servidores de QA usam Vite sem HMR/watch. `scripts/qa-lan.cjs` aceita `QA_URL`; `qa-launcher.cjs` e `qa-lan-room.cjs` precisam de `dist` compilado. Scripts lançam Electron real; não rodar vários pares simultâneos devido à memória.
 - Depois de mudar dados do jogo, rodar `npm run almanaque`; launcher não muda catálogo/dados e não exige regeneração.

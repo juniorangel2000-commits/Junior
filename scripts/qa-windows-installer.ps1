@@ -1,4 +1,4 @@
-# Instala a preview.53 e atualiza para o pacote novo em um runner descartável.
+# Instala uma versão anterior e atualiza para o pacote novo em um runner descartável.
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or -not $env:RUNNER_TEMP) {
   throw 'Este teste só pode ser executado em um runner descartável do GitHub Actions.'
@@ -16,7 +16,8 @@ function Install-AfterRain([string]$Installer) {
   if (-not (Test-Path $env:QA_INSTALLED_EXE)) { throw 'Executável instalado não encontrado.' }
 }
 
-gh release download v0.10.0-preview.53 --repo $env:GITHUB_REPOSITORY --dir $previous --pattern '*Setup-Windows-x64.exe' --pattern 'SHA256SUMS.txt'
+if (-not $env:QA_PREVIOUS_VERSION) { $env:QA_PREVIOUS_VERSION = '0.10.0-preview.53' }
+gh release download "v$env:QA_PREVIOUS_VERSION" --repo $env:GITHUB_REPOSITORY --dir $previous --pattern '*Setup-Windows-x64.exe' --pattern 'SHA256SUMS.txt'
 if ($LASTEXITCODE -ne 0) { throw 'Falha ao obter o instalador anterior.' }
 $old = Get-ChildItem $previous -Filter '*Setup-Windows-x64.exe' | Select-Object -First 1
 $expected = Get-Content (Join-Path $previous 'SHA256SUMS.txt') | Where-Object { $_.EndsWith("  $($old.Name)") }

@@ -32,7 +32,7 @@ tarde; o botão Jogar continua funcionando.
 
 ## Primeira instalação com launcher
 
-Execute o Setup da preview.57 uma única vez. Quem já tem o launcher pode atualizar pela opção **Procurar atualização**. [Instalador Windows x64 da preview.57](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.57/After-Rain-0.10.0-preview.57-Setup-Windows-x64.exe)
+Novas instalações: execute o Setup da preview.58 uma única vez. Quem já tem o launcher pode atualizar pela opção **Procurar atualização**. [Instalador Windows x64 da preview.58](https://github.com/juniorangel2000-commits/Junior/releases/download/v0.10.0-preview.58/After-Rain-0.10.0-preview.58-Setup-Windows-x64.exe)
 
 ## Manutenção
 

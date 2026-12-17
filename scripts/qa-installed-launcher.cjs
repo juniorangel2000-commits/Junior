@@ -13,11 +13,17 @@ const checks=[],errors=[],check=(name,condition)=>{assert.ok(condition,name);che
   const marker=path.join(userData,'lan','qa-preservar.json');
   const raw=fs.readFileSync(path.join(out,'save-anterior.json'),'utf8');
   if(mode==='before'){
+   const previous=process.env.QA_PREVIOUS_VERSION||'0.10.0-preview.53';
+   if(previous==='0.10.0-preview.57'){
+    await page.locator('#launcher-play').waitFor();
+    check('Launcher anterior instalado na versão correta',(await page.locator('#version').innerText()).includes(previous));
+    await page.locator('#launcher-play').click();
+   }
    await page.locator('#play-lan').waitFor();
    await page.evaluate(value=>{localStorage.setItem('depois-da-chuva-v1',value);localStorage.setItem('depois-da-chuva-v1-backup',value);localStorage.setItem('after-rain-active-save-slot','legacy');},raw);
    fs.mkdirSync(path.dirname(marker),{recursive:true});fs.writeFileSync(marker,'{"preservar":"dados da sala"}');
    await page.reload();await page.locator('#continue-game').waitFor();
-   check('Preview.53 instalada reconhece a partida de teste',await page.locator('#continue-game').isVisible());
+   check('Versão anterior instalada reconhece a partida de teste',await page.locator('#continue-game').isVisible());
   }else{
    await page.locator('#launcher-play').waitFor();
    const expected=require('../package.json').version;
@@ -59,7 +65,7 @@ const checks=[],errors=[],check=(name,condition)=>{assert.ok(condition,name);che
    const continued=await page.evaluate(()=>JSON.parse(localStorage.getItem('depois-da-chuva-v1')));
    check('Progresso anterior permanece após continuar',continued.profile.name==='Instalação QA'&&continued.inventory.wood===17&&continued.villageEconomy.coins===777&&continued.damiaoIntroduction===true);
    await page.screenshot({path:path.join(out,'partida-preservada.png')});
-   if(expected==='0.10.0-preview.57'){
+   if(['0.10.0-preview.57','0.10.0-preview.58'].includes(expected)){
     await page.locator('.toolbar-handle').click();
     await page.locator('[data-toolbar-action="wiki"]').click();
     const frame=page.frameLocator('.wiki-panel iframe');

@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: ['title-screen-0.5', 'release/v0.10.0-preview.57']
+    branches: ['title-screen-0.5', 'release/v0.10.0-preview.58']
     paths: ['package.json', '.gitattributes', '.github/workflows/windows-release.yml']
     tags:
       - 'v*'
@@ -52,14 +52,14 @@ jobs:
             throw "A tag $env:RELEASE_TAG não corresponde à versão $packageVersion do executável."
           }
 
-      - name: Conferir publicação única autorizada da preview.57
-        if: github.ref == 'refs/heads/release/v0.10.0-preview.57'
+      - name: Conferir publicação única autorizada da preview.58
+        if: github.ref == 'refs/heads/release/v0.10.0-preview.58'
         shell: pwsh
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ($version -ne '0.10.0-preview.57') { throw 'Esta publicação é exclusiva da preview.57.' }
+          if ($version -ne '0.10.0-preview.58') { throw 'Esta publicação é exclusiva da preview.58.' }
           $message = git log -1 --format=%s
-          if (-not $message.StartsWith('Release preview.57:')) { throw 'Commit de publicação não autorizado.' }
+          if (-not $message.StartsWith('Release preview.58:')) { throw 'Commit de publicação não autorizado.' }
 
       - name: Verificar TypeScript e sistemas
         run: |
@@ -114,26 +114,27 @@ jobs:
           retention-days: 30
 
       - name: Validar atualização silenciosa e Almanaque no Windows
-        if: github.ref == 'refs/heads/release/v0.10.0-preview.57'
+        if: github.ref == 'refs/heads/release/v0.10.0-preview.58'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QA_PREVIOUS_VERSION: '0.10.0-preview.57'
         shell: pwsh
         run: ./scripts/qa-windows-installer.ps1
 
       - name: Guardar evidências da validação Windows
-        if: always() && github.ref == 'refs/heads/release/v0.10.0-preview.57'
+        if: always() && github.ref == 'refs/heads/release/v0.10.0-preview.58'
         uses: actions/upload-artifact@v6
         with:
-          name: After-Rain-preview57-QA-Windows
+          name: After-Rain-preview58-QA-Windows
           path: ${{ runner.temp }}/after-rain-installer-qa/
           if-no-files-found: warn
           retention-days: 30
 
       - name: Criar a tag anotada após validação Windows
-        if: github.ref == 'refs/heads/release/v0.10.0-preview.57'
+        if: github.ref == 'refs/heads/release/v0.10.0-preview.58'
         shell: pwsh
         run: |
-          $tag = 'v0.10.0-preview.57'
+          $tag = 'v0.10.0-preview.58'
           git fetch origin --tags
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $existing = git tag --list $tag
@@ -143,14 +144,14 @@ jobs:
           } else {
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git tag -a $tag -m 'After Rain preview.57 — Almanaque e launcher atualizável'
+            git tag -a $tag -m 'After Rain preview.58 — fauna e quatro direções'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             git push origin "refs/tags/$tag"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
       - name: Publicar a versão validada
-        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/title-screen-0.5' || github.ref == 'refs/heads/release/v0.10.0-preview.57'
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/title-screen-0.5' || github.ref == 'refs/heads/release/v0.10.0-preview.58'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_COMMIT: ${{ github.sha }}
@@ -161,7 +162,7 @@ jobs:
           $tag = "v$version"
           $previewFlag = if ($version.Contains('-')) { '--prerelease' } else { '--prerelease=false' }
           $latestFlag = if ($version.Contains('-')) { '--latest=false' } else { '--latest' }
-          if ($env:GITHUB_REF -eq 'refs/heads/release/v0.10.0-preview.57') {
+          if ($env:GITHUB_REF -eq 'refs/heads/release/v0.10.0-preview.58') {
             $draft = gh release view $tag --repo $env:RELEASE_REPOSITORY --json isDraft --jq '.isDraft' 2>$null
             if ($LASTEXITCODE -eq 0 -and $draft -eq 'false') {
               Write-Host 'A release já está pública; não substituir seus arquivos.'
@@ -185,7 +186,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Atualizar main sem reescrever histórico
-        if: github.ref == 'refs/heads/release/v0.10.0-preview.57'
+        if: github.ref == 'refs/heads/release/v0.10.0-preview.58'
         shell: pwsh
         run: |
           git fetch origin main
