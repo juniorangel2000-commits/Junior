@@ -128,3 +128,8 @@ Todos os itens possuem origem documentada, comércio ou indicação de legado. R
 ## Revisão 4.4 — Identidade visual e entrada pelo jogo
 
 Moldura única para os 21 atalhos do menu (sprites de itens e arte da HUD), 18 categorias da capa, cabeçalhos dos 106 tópicos e 177 fichas. Tabelas estreitas são empilhadas em telas pequenas, mantendo rolagem nas tabelas largas. A auditoria visual automatizada usa desktop 1440×900, celular 390×844 e 375×667. O custo real do reparo de cerca (duas madeiras) é extraído do jogo e exibido também na HUD; não altera o gameplay. A barra superior recebe uma entrada Wiki que abre o site oficial no navegador, sem permitir navegação arbitrária na janela Electron. A compilação do jogo instalado continua em uma etapa separada; não há promessa de equivalência de cada estado de gameplay ou teste físico em iPhone.
+
+
+## Revisão 5.0 — Almanaque integrado (preview.57)
+
+O catálogo gerado é empacotado pelo Vite junto com os sprites, fichas e mapa do Vale, sem baixar a Wiki pública. A HUD do jogo usa a mesma interface em um frame local, com retorno, início, fechamento por Esc e navegação restrita aos documentos do pacote. Os guias externos têm cópias locais; a lista de releases representa o histórico das notas existentes, não uma consulta ao vivo. A Wiki pública continua 4.4 enquanto a versão do jogo não for publicada. A auditoria de integração inicia uma partida real em Chromium, bloqueia requisições externas, verifica funcionalidades e marcações persistentes, e confere desktop e viewport compacto. Windows físico ainda pendente.

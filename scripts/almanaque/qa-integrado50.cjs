@@ -25,14 +25,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const readState=()=>page.evaluate(async()=>{const game=(await import('/src/main.ts')).game;const scene=game.scene.getScene('Vale');return {time:scene.state.time,day:scene.state.day,inventory:JSON.stringify(scene.state.inventory),player:[scene.player.x,scene.player.y]};});
   const before=await readState();
   const snapshot=async name=>{if(process.env.WIKI_SCREENSHOTS){fs.mkdirSync(process.env.WIKI_SCREENSHOTS,{recursive:true});await page.waitForTimeout(200);await page.screenshot({path:path.join(process.env.WIKI_SCREENSHOTS,name+'.png')});}};
-  assert.equal(await g('.portal-grid a').count(),18);assert.equal(await g('#toc a>.icon-slot').count(),21);await snapshot('jogo-inicio');assert.equal(await g('main section[id]').count(),106);assert.equal(await page.locator('.ui-base').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+  assert.equal(await g('.portal-grid a').count(),18);assert.equal(await g('#toc a>.icon-slot').count(),21);await snapshot('jogo-inicio');assert.equal(await g('main section[id]').count(),106);assert.equal(await page.locator('.ui-base').evaluate(e=>getComputedStyle(e).visibility),'hidden');assert.equal(await page.locator('.toast-stack').evaluate(e=>getComputedStyle(e).visibility),'hidden');
   await g('#toc a[href="#atlas"]').click();await g('#atlas').waitFor({state:'visible'});
   assert.equal(await g('#atlas-pins a').count(),13);await g('#zoom-in').click();assert.equal(await g('#atlas-layer').evaluate(e=>e.style.width),'150%');
   assert(await g('#atlas-image').count()===0||await g('#atlas-image').evaluate(e=>e.naturalWidth>0));
   await snapshot('jogo-atlas');
   await g('#route-from').selectOption('property');await g('#route-to').selectOption('coast');await g('#route-plan').click();assert.equal(await g('#route-result a').count(),3);
   await page.locator('.wiki-home').click();await g('#portal').waitFor({state:'visible'});
-  await g('#busca').fill('madeira');assert(await g('#busca').inputValue()==='madeira');
+  await g('#busca').fill('madeira');await g('#results').waitFor({state:'visible'});assert(await g('#result-list .result-link').count()>0);
   await g('#busca').fill('');
   await g('.hud-brand').click();await g('#portal').waitFor({state:'visible'});
   await g('a[href="#calculadoras"]').first().click();await g('#calculadoras').waitFor({state:'visible'});

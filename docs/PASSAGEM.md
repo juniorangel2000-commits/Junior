@@ -4,11 +4,21 @@
 
 - **Atualizado em:** 2026-12-16
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.56`, com a correção do Lago e a sincronização dos moradores.
-- **Última versão publicada:** `v0.10.0-preview.55`, commit `3af05f1`. A `main` aponta para o mesmo commit da tag.
-- **Base desta rodada:** `2c7e60e`, conferido no remoto antes de criar o branch da preview.56.
-- **Estado:** correções de chegada ao Lago e movimento dos moradores em rede enviadas ao branch de trabalho. O launcher continua oferecendo a preview.55.
-- **Publicação:** a autorização anterior foi usada para publicar a preview.55. A correção da preview.56 aguarda pedido de publicação.
+- **Continuar a partir de:** `release/v0.10.0-preview.57` — Almanaque integrado 5.0.
+- **Última versão com tag:** `v0.10.0-preview.56`, commit `44efb5d`. A main também contém as melhorias documentais da Wiki 4.4.
+- **Base desta rodada:** `85d531d` (Wiki 4.4 pública e preview.56).
+- **Estado:** integração offline do Almanaque enviada à preview.57, commit de código `d702fb7`. Não altera save nem regras do jogo.
+- **Publicação:** não solicitada para esta rodada. Não criar tag ou publicar executável sem autorização do Junior.
+
+## Almanaque 5.0 — dentro do jogo
+
+- Menu superior: **Almanaque**, com moldura original, controles Voltar, Início e fechar (Esc). O painel contém a Wiki local no próprio renderer; não abre navegador, janela externa nem endereço remoto. A consulta usa a pausa padrão do jogo solo e respeita a autoridade existente em LAN (não pausa o mundo compartilhado para os outros jogadores).
+- `scripts/almanaque/empacotar.mjs` é chamado pelo Vite em desenvolvimento e build. Copia o catálogo gerado de `docs/wiki` (106 tópicos, 177 fichas, 281 imagens únicas verificadas, quatro calculadoras) e o mapa original. Inclui cópias locais de referências auxiliares e histórico de notas; não consulta releases em tempo real. A Wiki pública 4.4 mantém seus arquivos e links originais. Depois de novas alterações de dados, gerar `npm run almanaque` antes de criar o próximo pacote; reiniciar o servidor de desenvolvimento para ler a nova cópia.
+- `src/wiki-link.ts` centraliza painel, histórico de navegação e limpeza de eventos. As marcações pessoais continuam no armazenamento local, separado do save. A janela Electron volta a negar popups. Sem mudança nas permissões do renderer.
+- Comparação em Chromium real: entrou em uma partida, abriu a HUD, pesquisou, consultou atlas/rota/zoom, calculadoras, ficha Madeira, mapa completo, notas locais, checklist persistente, Esc e retorno à mesma posição/inventário. 1280×800 e 390×844 simulados. Todas as requisições externas foram bloqueadas; a captura inicial revelou sobreposição de HUD/toast, corrigida no CSS. QA `scripts/almanaque/qa-integrado50.cjs` incorporado ao workflow do almanaque.
+- `npm ci` e `npm run check` passaram. Suíte antes: 2.406 aprovados, 2 pulados, 1 falha de ambiente (`uv_interface_addresses`, LAN). Final: 2.408 aprovados, 2 pulados, mesma falha; testes novos de empacotamento, navegação e isolamento passaram. Os testes de atalho externo obsoleto foram substituídos pelos do painel local; o teste do reparo continua. `npm run build` concluiu e empacotou Wiki, mapa e fichas; compressão preservou pixels e nomes. Logs locais `/tmp/wiki50-*.log`.
+- **Próximo passo:** testar o pacote Electron no Windows físico e, somente a pedido de Junior, publicar a preview.57. Não há novo instalador/tag nesta rodada. A consulta ao vivo de releases depende de conexão no launcher, como antes.
+
 
 ## Wiki 3.6 — Atlas de interiores e viagens
 - Seis tópicos novos, 21 plantas interativas de interiores fixos, atlas conectado às fichas, guia de viagem e montaria. 82 tópicos e 177 fichas.
