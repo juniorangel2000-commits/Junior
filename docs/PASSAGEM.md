@@ -4,11 +4,18 @@
 
 - **Atualizado em:** 2026-12-16
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.57` — Almanaque integrado 5.0 e launcher atualizável.
-- **Última versão com tag:** `v0.10.0-preview.56`, commit `44efb5d`. A main também contém as melhorias documentais da Wiki 4.4.
-- **Base desta rodada:** `85d531d` (Wiki 4.4 pública e preview.56).
-- **Estado:** integração offline do Almanaque enviada à preview.57, commit de código `d702fb7`. Não altera save nem regras do jogo.
-- **Publicação:** autorizada por Junior para preview.57. O workflow da branch de lançamento exige testes e validação de instalação antes de criar tag e publicar.
+- **Continuar a partir de:** `release/v0.10.0-preview.58` — auditoria da fauna, em andamento.
+- **Última versão com tag:** `v0.10.0-preview.57`, commit `7fc4cd7`.
+- **Base desta rodada:** `7fc4cd7`.
+- **Estado:** alterações WIP nas reações de jacaré e sapo; atlas de cabra, cervo e coelho conferidos, ainda sem substituição visual.
+- **Publicação:** não solicitada para preview.58. Não publicar antes dos testes completos.
+
+## Preview.58 — fauna do Pântano (WIP)
+
+- `src/systems/swamp-fauna.ts`, `src/swamp-world.ts` e `src/scenes/TrailScene.ts`: sapo foge com saltos, jacaré reage ao jogador na água, persegue dentro de território, dá aviso e bote com perda provisória de 8 vigor. Sem alterações no formato do save. Precisa de QA visual e LAN.
+- `docs/planejamento/AUDITORIA-FAUNA.md`: revisão inicial das espécies, incluindo atlas de cabra, cervo e coelho. Não houve troca de sprites; corrida/pastagem e novas sequências ficam pendentes.
+- `npm ci` executado. Checkout parcial sem todos os assets: check e suíte padrão bloqueados desde a base. Check antes/depois apresentou a mesma lista de erros de assets ausentes; Vitest isolado passou 3 testes novos + 7 de animação, outro arquivo de animais bloqueado por JSON ausente. Não declarar suíte aprovada.
+- **Próximo passo:** checkout integral, check e suíte completa, validar fuga e perseguição em jogo real, verificar custos/limites e sincronização em LAN, criar e aprovar os atlas corrigidos. Depois revisar as demais espécies.
 
 ## Preview.57 — launcher permanente
 

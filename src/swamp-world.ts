@@ -14,6 +14,7 @@ import { addWaterMotion } from './water-motion';
 import { drawExitSign } from './exit-signs';
 import frames from '../public/assets/visual/swamp/animals.json';
 import {drawValleySeams} from './valley-seams';
+import {CaimanReaction,SWAMP_FAUNA,faunaDistance,faunaStep,frogEscape} from './systems/swamp-fauna';
 
 const ROOT='assets/visual/swamp/';
 const TEXTURE_SIZE=128;
@@ -168,6 +169,9 @@ class SwampFauna {
   private to:{x:number;y:number};
   private turn=0;
   private frog:boolean;
+  private fleeing=false;
+  private hunting=false;
+  private readonly reaction=new CaimanReaction();
   private direction:CharacterDirection='right';
   private readonly wake?:WaterEffects;
   constructor(
@@ -182,20 +186,28 @@ class SwampFauna {
     if(!this.frog)this.wake=new WaterEffects(sprite.scene);
     this.turn=index*.75;
   }
-  update(dt:number):void {
-    if(this.frog)this.hop(dt);
-    else this.swim(dt);
+  update(dt:number,player:{x:number;y:number},onBite?:()=>void):void {
+    if(this.frog)this.hop(dt,player);
+    else this.swim(dt,player,onBite);
   }
-  private hop(dt:number):void {
+  private hop(dt:number,player:{x:number;y:number}):void {
+    const range=faunaDistance(this.from,player);
+    if(range<SWAMP_FAUNA.frogAlert&&!this.fleeing){this.fleeing=true;this.wait=0;}
+    if(range>SWAMP_FAUNA.frogSafe)this.fleeing=false;
     if(this.wait>0){this.wait-=dt;return;}
     if(this.elapsed===0){
       const origin=this.from;
-      for(let i=0;i<8;i++){
+      this.to=this.from;
+      const dry=(x:number,y:number)=>!this.layout.inWater(x,y)&&!this.layout.blocked(x,y);
+      if(this.fleeing){this.to=frogEscape(origin,player,dry)??this.from;}
+      else if(faunaDistance(origin,this.home)>54){
+        this.to=faunaStep(origin,Math.atan2(this.home.y-origin.y,this.home.x-origin.x),28,dry,p=>faunaDistance(p,this.home)<faunaDistance(origin,this.home))??this.from;
+      }else for(let i=0;i<8;i++){
         const a=this.turn+i*Math.PI/4,x=origin.x+Math.cos(a)*28,y=origin.y+Math.sin(a)*23;
-        if(Math.hypot(x-this.home.x,y-this.home.y)>54||this.layout.inWater(x,y)||this.layout.blocked(x,y))continue;
+        if(Math.hypot(x-this.home.x,y-this.home.y)>54||!dry(x,y))continue;
         this.to={x,y};break;
       }
-      if(this.to===this.from){this.wait=4;return;}
+      if(this.to===this.from){this.wait=this.fleeing?.18:2;return;}
       this.sprite.setFlipX(this.to.x<this.from.x);
     }
     this.elapsed+=dt;
@@ -203,23 +215,30 @@ class SwampFauna {
     const x=Phaser.Math.Linear(this.from.x,this.to.x,motion),y=Phaser.Math.Linear(this.from.y,this.to.y,motion);
     this.sprite.setFrame(this.elapsed<.11?1:motion<1?2:3).setPosition(x,y-Math.sin(motion*Math.PI)*13).setDepth(y);
     if(this.elapsed>=.56){
-      this.from=this.to;this.elapsed=0;this.wait=3.4+(this.turn%3);this.turn+=2.2;
+      this.from=this.to;this.elapsed=0;this.wait=this.fleeing?.12:3.4+(this.turn%3);this.turn+=2.2;
       this.sprite.setFrame(0);
     }
   }
-  private swim(dt:number):void {
+  private swim(dt:number,player:{x:number;y:number},onBite?:()=>void):void {
     this.elapsed+=dt;
     const a=this.turn+this.elapsed*.31;
-    const p={x:this.home.x+Math.cos(a)*62,y:this.home.y+Math.sin(a)*45};
+    const wetPlayer=this.layout.inWater(player.x,player.y),range=faunaDistance(this.from,player);
+    if(wetPlayer&&range<SWAMP_FAUNA.caimanAlert&&faunaDistance(player,this.home)<SWAMP_FAUNA.caimanLeash)this.hunting=true;
+    if(!wetPlayer||faunaDistance(player,this.home)>SWAMP_FAUNA.caimanLeash)this.hunting=false;
+    const near=this.hunting&&range<=SWAMP_FAUNA.caimanBite;
+    const bite=this.reaction.update(dt,near);
+    if(bite)onBite?.();
+    const p=this.hunting?player:{x:this.home.x+Math.cos(a)*62,y:this.home.y+Math.sin(a)*45};
     const dx=p.x-this.from.x,dy=p.y-this.from.y,distance=Math.hypot(dx,dy);
-    const step=Math.min(distance,dt*32);
-    const x=distance?this.from.x+dx/distance*step:this.from.x;
-    const y=distance?this.from.y+dy/distance*step:this.from.y;
-    const open=this.layout.inWater(x,y)&&!this.layout.blocked(x,y);
+    const step=near?0:Math.min(distance,dt*(this.hunting?106:42));
+    const next=step>0?faunaStep(this.from,Math.atan2(dy,dx),step,(x,y)=>this.layout.inWater(x,y)&&!this.layout.blocked(x,y),point=>faunaDistance(point,p)<distance):undefined;
+    const {x,y}=next??this.from,open=!!next;
     if(open&&step>.02){
+      const mx=x-this.from.x,my=y-this.from.y;
       this.from={x,y};
-      const horizontal=Math.abs(dx)>Math.abs(dy);
-      this.direction=horizontal?(dx>0?'right':'left'):(dy>0?'down':'up');
+      this.direction=Math.abs(mx)>Math.abs(my)?(mx>0?'right':'left'):(my>0?'down':'up');
+    }else if(near&&distance>0){
+      this.direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
     }
     const moving=open&&step>.02,at=this.from;
     const wet=this.layout.inWater(at.x,at.y);
@@ -232,6 +251,7 @@ class SwampFauna {
     this.wake?.graphics.setDepth(-78);
     this.wake?.frontGraphics.setDepth(-76.9);
     showCaimanHead(this.sprite,row*4+phase,at.x,at.y+bob*.55,this.shadow);
+    if(this.reaction.warning)this.sprite.setTint(0xffc07d);else this.sprite.clearTint();
   }
 }
 
@@ -291,8 +311,8 @@ export class SwampWorld {
     }
     drawExitSign(scene,swampExit(edits),swampEntry(edits));
   }
-  update(delta:number,player:{x:number;y:number}):void {
-    this.fauna.forEach(a=>a.update(delta));
+  update(delta:number,player:{x:number;y:number},onBite?:()=>void):void {
+    this.fauna.forEach(a=>a.update(delta,player,onBite));
     for(const tree of this.trees){
       const behind=player.y<tree.y&&player.y>tree.y-tree.displayHeight*.82&&Math.abs(player.x-tree.x)<tree.displayWidth*.4;
       tree.setAlpha(behind?.44:1);

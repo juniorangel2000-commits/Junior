@@ -1,4 +1,5 @@
-import {blockExhausted} from '../systems/food-effects';
+import {blockExhausted,spendVigor} from '../systems/food-effects';
+import {SWAMP_FAUNA} from '../systems/swamp-fauna';
 import {atTrainStop,drawTrainSign,offerTrain,trainRunning} from '../train-travel';
 import Phaser from 'phaser';
 import type { SaveData, Tool, ItemId } from '../types';
@@ -518,7 +519,11 @@ export class TrailScene extends Phaser.Scene {
     const dt=Math.min(.1,ms/1000),previous={x:this.player.x,y:this.player.y};
     this.player.applyVigor(this.state);this.player.keepDry=!!this.state.animalEscort;
     this.player.update(dt,this.tileBlocked,this.movementBlockedPoint,true,this.swimmingPoint,this.allowStep);
-    if(!(this.world instanceof RuinsCellarWorld))this.world.update(dt,this.player);
+    if(this.world instanceof SwampWorld)this.world.update(dt,this.player,()=>{
+      spendVigor(this.state,SWAMP_FAUNA.caimanVigorLoss);
+      this.ui.toast('Cuidado! O jacaré atacou. Você perdeu vigor.');
+    });
+    else if(!(this.world instanceof RuinsCellarWorld))this.world.update(dt,this.player);
     this.wildlife?.update(dt,this.player);
     const edits=this.state[this.trail.map];
     const exit=this.inHome?this.interiorExit:this.trail.exit(edits),entry=this.inHome?this.interiorEntry:this.trail.entry(edits);
