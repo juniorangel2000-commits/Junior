@@ -2,7 +2,7 @@
 
 Base do jogo: 0.10.0-preview.56. O levantamento classifica cada módulo de src/systems e os domínios complementares por tópicos existentes. Associação não equivale a teste de todos os caminhos; funcionalidades de desenvolvimento, renderização e edição não são tratadas como conteúdo jogável.
 
-- 121 módulos de sistemas classificados; 98 tópicos publicados, 18 categorias e 177 fichas.
+- 122 módulos de sistemas classificados; 98 tópicos publicados, 18 categorias e 177 fichas.
 - Todos os tópicos da 3.8 preservados; seis novos guias.
 - Verificação automática do inventário de módulos, âncoras, sprites, links e funções de navegação.
 
@@ -22,7 +22,7 @@ Módulos: `farming.ts`, `greenhouse.ts`, `item-quality.ts`, `machines.ts`, `craf
 
 ### Produção animal e montaria
 Guia(s): animais, ciclos-animais, viagens-montaria, fauna.
-Módulos: `animal-production.ts`, `animals.ts`, `beekeeping.ts`, `animal-animation.ts`, `cow-rest.ts`, `horse-idle.ts`, `horse-riding.ts`, `horse-taming.ts`, `wild-spawns.ts`, `forest-ducks.ts`.
+Módulos: `animal-production.ts`, `animals.ts`, `beekeeping.ts`, `animal-animation.ts`, `cow-rest.ts`, `horse-idle.ts`, `horse-riding.ts`, `horse-taming.ts`, `wild-spawns.ts`, `forest-ducks.ts`, `swamp-fauna.ts`.
 
 ### Recursos, coleta e ecologia
 Guia(s): recursos-detalhados, ecologia, coleta.
