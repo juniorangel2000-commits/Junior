@@ -16,7 +16,7 @@ export function installMobileControls(isBlocked: () => boolean, resize: () => vo
   root.id = 'touch-controls';
   root.hidden = true;
   root.setAttribute('aria-label', 'Controles por toque');
-  root.innerHTML = `<div class="touch-stick" aria-label="Direcional" role="group"><span class="touch-up">▲︎</span><span class="touch-left">◀︎</span><span class="touch-right">▶︎</span><span class="touch-down">▼︎</span><span class="touch-knob"></span></div>
+  root.innerHTML = `<div class="touch-stick" aria-label="Direcional" role="group"><span class="touch-up">↑</span><span class="touch-left">←</span><span class="touch-right">→</span><span class="touch-down">↓</span><span class="touch-knob"></span></div>
     <div class="touch-actions"><button data-key="i">Mochila</button><button data-key="m">Mapa</button><button data-key="q">Espada</button><button data-key="v">Montar</button><button data-key="r">Girar</button><button data-key="g">Soltar</button><button data-key="Shift" aria-pressed="false">Correr</button><button data-key="k">Pets</button><button data-key="Escape" aria-label="Pausar">Pausa</button><button class="touch-interact" data-key="e">Ação</button></div>`;
   document.body.append(root);
   const pad = root.querySelector<HTMLElement>('.touch-stick')!;
