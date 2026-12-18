@@ -1,3 +1,5 @@
+import {toolbarIcon} from './toolbar-icons';
+import {installMobileDisplay} from './mobile-display';
 /** Touch controls reuse the game's keyboard bindings, including the dungeon. */
 export function touchDirections(x: number, y: number): string[] {
   if (Math.hypot(x, y) < 0.22) return [];
@@ -19,13 +21,17 @@ export function isTouchWeb(): boolean { return !window.afterRainLan && hasTouchC
 export function installMobileControls(isBlocked: () => boolean, resize: () => void): void {
   if (!hasTouchControls()) return;
   document.documentElement.classList.add('touch-game');
+  installMobileDisplay();
   const root = document.createElement('div');
   root.id = 'touch-controls';
   root.hidden = true;
   root.setAttribute('aria-label', 'Controles por toque');
   root.innerHTML = `<div class="touch-stick" aria-label="Direcional" role="group"><span class="touch-up">↑</span><span class="touch-left">←</span><span class="touch-right">→</span><span class="touch-down">↓</span><span class="touch-knob"></span></div>
-    <div class="touch-actions"><button data-key="i">Mochila</button><button data-key="m">Mapa</button><button data-key="q">Espada</button><button data-key="v">Montar</button><button data-key="r">Girar</button><button data-key="g">Soltar</button><button data-key="Shift" aria-pressed="false">Correr</button><button data-key="k">Pets</button><button data-key="Escape" aria-label="Pausar">Pausa</button><button class="touch-interact" data-key="e">Ação</button></div>`;
+    <div class="touch-actions"><button data-key="i" aria-label="Mochila">${toolbarIcon('inventory')}<span>Mochila</span></button><button data-key="m" aria-label="Mapa">${toolbarIcon('map')}<span>Mapa</span></button><button data-key="Shift" aria-label="Correr" aria-pressed="false"><span class="touch-symbol" aria-hidden="true">»</span><span>Correr</span></button><button class="touch-more" aria-label="Mais ações" aria-expanded="false"><span class="touch-symbol" aria-hidden="true">•••</span><span>Mais</span></button><button class="touch-interact" data-key="e" aria-label="Ação"><span class="touch-symbol" aria-hidden="true">✦</span><span>Ação</span></button></div>
+    <div class="touch-extra" hidden><button data-key="q">Espada</button><button data-key="v">Montar</button><button data-key="r">Girar</button><button data-key="g">Soltar</button><button data-key="k">${toolbarIcon('pets')}Pets</button><button data-key="Escape" aria-label="Pausar">Pausa</button></div>`;
   document.body.append(root);
+  const more=root.querySelector<HTMLButtonElement>('.touch-more')!,extra=root.querySelector<HTMLElement>('.touch-extra')!;
+  more.onclick=()=>{extra.hidden=!extra.hidden;more.setAttribute('aria-expanded',String(!extra.hidden));};
   const pad = root.querySelector<HTMLElement>('.touch-stick')!;
   const knob = root.querySelector<HTMLElement>('.touch-knob')!;
   const run = root.querySelector<HTMLButtonElement>('[data-key=Shift]')!;
@@ -54,7 +60,7 @@ export function installMobileControls(isBlocked: () => boolean, resize: () => vo
     down.clear(); pointer = null; knob.style.transform = '';
   }
   function reset(): void {
-    stop();
+    stop();extra.hidden=true;more.setAttribute('aria-expanded','false');
     if (run.getAttribute('aria-pressed') === 'true') { emit('Shift', false); run.setAttribute('aria-pressed', 'false'); }
   }
   pad.addEventListener('pointerdown', event => {

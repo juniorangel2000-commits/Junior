@@ -41,10 +41,24 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('after-rain-loading-stage')),null);
   if(process.env.QA_SCREENSHOT)await page.screenshot({path:process.env.QA_SCREENSHOT});
   console.log('Propriedade carregada em Canvas 2D com quatro atlas móveis.');
+  for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+   await page.setViewportSize(viewport);await page.waitForTimeout(300);
+   for(const selector of ['.touch-stick','.touch-actions','.mobile-display']){
+    const b=await page.locator(selector).boundingBox();assert(b&&b.x>=0&&b.y>=0&&b.x+b.width<=viewport.width+1&&b.y+b.height<=viewport.height+1,selector+' fora da tela');
+   }
+  }
+  await page.setViewportSize({width:390,height:844});
+  const pwa=await page.evaluate(async()=>{const link=document.querySelector('link[rel=manifest]');return (await fetch(link.href)).json();});
+  assert.equal(pwa.display,'standalone');
+  assert.equal(await page.locator('.touch-more').getAttribute('aria-expanded'),'false');
+  await page.locator('.touch-more').tap();await page.locator('[data-key=q]').waitFor({state:'visible'});
+  await page.locator('.touch-more').tap();await page.locator('[data-key=q]').waitFor({state:'hidden'});
+
   await page.locator('[data-key=i]').tap();
   await page.locator('.backpack-panel').waitFor({state:'visible'});
   await page.locator('.backpack-panel .icon-button').first().tap();
   console.log('Mochila verificada.');
+  await page.locator('.touch-more').tap();
   await page.locator('[data-key=k]').tap();
   await page.locator('[data-pet-collection]').tap();
   await page.locator('.pet-collection-card img').last().waitFor();

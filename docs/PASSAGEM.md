@@ -2,13 +2,20 @@
 
 <!-- Reescreva este arquivo inteiro ao fim de cada rodada, mantendo as seções. -->
 
-- **Atualizado em:** 2026-12-17
+- **Atualizado em:** 2026-12-18
 - **Por:** Codex
 - **Continuar a partir de:** `release/v0.10.0-preview.59` — edição web para iPhone; validar a correção de carregamento no Safari físico e retomar QA da fauna em LAN.
 - **Última versão nativa com tag:** `v0.10.0-preview.58`, commit `03a10a5`.
 - **Base desta rodada:** `f5cf9cc`.
 - **Estado:** edição web do jogo com controles por toque, mantendo o executável Windows publicado. Não criar tag nativa sem autorização.
 - **Publicação:** URL pública `https://juniorangel2000-commits.github.io/Junior/jogo/`. A Wiki continua em `/Junior/wiki/almanaque.html`. A execução de Pages confirma a publicação; não anunciar como disponível antes de verificar.
+
+## iPhone — controles compactos e abertura pela Tela de Início
+
+- Controles principais com ícones do jogo e rótulos: Mochila, Mapa, Correr e Ação. Espada, Montar, Girar, Soltar, Pets e Pausa ficam em Mais; o painel fecha ao perder foco, abrir modal ou girar a tela. Alvos de toque de pelo menos 44px; layout para retrato/paisagem e áreas seguras, usando altura dinâmica da janela.
+- Manifesto standalone e ícones PNG 180/192/512 derivados do favicon original. Botão Tela cheia solicita a API quando disponível e oferece instruções de Adicionar à Tela de Início no Safari quando indisponível. Nenhum service worker ou promessa de offline. A instalação depende de ação do usuário no dispositivo; o comportamento e armazenamento do Safari físico continuam pendentes de validação.
+- Build web e check aprovados. QA no pacote real com prefixo /Junior/jogo/ cobre limites da tela em 390×844 e 844×390, expansão/recolhimento de Mais, manifesto, nova partida, mochila, coleção de pets e retomada. Corrigidos ícones inicialmente invisíveis durante inspeção da captura.
+- Trabalho enviado no branch release/v0.10.0-preview.59; esta rodada não atualiza main nem cria tag. Publicar após pedido explícito do Junior, conforme AGENTS.md. Próximo passo: publicação web e validação da abertura pela Tela de Início no iPhone físico.
 
 ## Web iPhone — proteção contra recarregamento durante a preparação
 
