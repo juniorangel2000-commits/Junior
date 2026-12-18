@@ -4,11 +4,18 @@
 
 - **Atualizado em:** 2026-12-17
 - **Por:** Codex
-- **Continuar a partir de:** `release/v0.10.0-preview.59` — edição web para iPhone; após validar a publicação Pages, retomar QA da fauna em LAN.
+- **Continuar a partir de:** `release/v0.10.0-preview.59` — edição web para iPhone; validar a correção de carregamento no Safari físico e retomar QA da fauna em LAN.
 - **Última versão nativa com tag:** `v0.10.0-preview.58`, commit `03a10a5`.
-- **Base desta rodada:** `03a10a5`.
+- **Base desta rodada:** `f5cf9cc`.
 - **Estado:** edição web do jogo com controles por toque, mantendo o executável Windows publicado. Não criar tag nativa sem autorização.
-- **Publicação:** URL planejada `https://juniorangel2000-commits.github.io/Junior/jogo/`. A Wiki continua em `/Junior/wiki/almanaque.html`. A execução de Pages confirma a publicação; não anunciar como disponível antes de verificar.
+- **Publicação:** URL pública `https://juniorangel2000-commits.github.io/Junior/jogo/`. A Wiki continua em `/Junior/wiki/almanaque.html`. A execução de Pages confirma a publicação; não anunciar como disponível antes de verificar.
+
+## Correção de inicialização no Safari (iPhone)
+
+- Junior enviou captura do iPhone físico com erro de preparação após a introdução. O arquivo publicado era WebP com nome e Content-Type PNG; isso foi verificado diretamente pela assinatura RIFF e cabeçalho HTTP. A QA com o prefixo real /Junior/jogo/ reproduziu a rejeição: cinco arquivos de `preloadPetShelter` usavam /assets/ absolutos e retornavam HTTP 404 fora da pasta do jogo. Corrigidos para URLs relativas, com teste de regressão. A incompatibilidade PNG/WebP também foi eliminada.
+- `npm run build:web` preserva PNGs originais e aplica a mesma poda de referências. O build desktop continua com a compressão anterior. Em navegador com toque, o Phaser carrega imagens diretamente e limita a quatro transferências simultâneas. A introdução mantém o vídeo, mas só prepara o mundo depois de liberar o vídeo; Pular fica disponível imediatamente. Erros incluem a mensagem diagnóstica e o carregamento mostra percentual.
+- Baseline: check e 2.422 testes aprovados, 2 pulados. Build web aprovado. O workflow inclui QA do pacote final no caminho /Junior/jogo/ em Chromium e WebKit, incluindo partida nova, mochila e retomada. A validação em iPhone físico continua necessária; sem tag ou alteração do launcher Windows.
+- WebKit não pôde ser instalado no ambiente local devido ao bloqueio do CDN; o CI tenta a instalação na infraestrutura GitHub. Não confundir WebKit emulado com Safari físico.
 
 ## Edição web para iPhone
 

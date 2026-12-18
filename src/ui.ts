@@ -44,6 +44,7 @@ import {DEVELOPMENT_TOOLS} from './development-tools';
 import { createCharacterEditor } from './character-creator';
 import { createTitleScreen } from './title-screen';
 import { CinematicPlayer } from './cinematic-player';
+import { isTouchWeb } from './mobile-controls';
 import { NEW_GAME_OPENING } from './new-game-opening';
 import './cinematic-player.css';
 import { TopToolbar } from './top-toolbar';
@@ -443,6 +444,8 @@ export class GameUI {
   }
   setWorldLoadingProgress(value:number):void {
     if(this.base.querySelector('.world-loading'))this.worldLoading?.setProgress(value);
+    const opening=this.base.querySelector<HTMLElement>('[data-preparing-world]');
+    if(opening)opening.textContent=`Preparando sua história… ${Math.round(value*100)}%`;
   }
 
   showNewGameOpening(resources: Promise<unknown>, prepare: () => void, complete: () => void): void {
@@ -465,6 +468,7 @@ export class GameUI {
       label: 'A fuga da cidade e a chegada à propriedade',
       loading: 'Preparando sua história…', description: 'Um novo começo',
       onStarted: prepare,
+      deferPreparation: isTouchWeb(),
       attachAudio: video => gameAudio.attachCinematic(video, NEW_GAME_OPENING.music, NEW_GAME_OPENING.effects),
     }, resources, complete, () => this.callbacks.onMainMenu());
     this.cleanupOpening = () => player.destroy();

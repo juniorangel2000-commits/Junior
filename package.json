@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build && node scripts/prune-distribution.cjs && node scripts/compress-distribution.cjs",
+    "build:web": "tsc --noEmit && vite build && node scripts/prune-distribution.cjs",
     "preview": "vite preview --host 0.0.0.0",
     "check": "tsc --noEmit",
     "test": "vitest run --maxWorkers=2 --testTimeout=30000",

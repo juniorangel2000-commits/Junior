@@ -338,7 +338,8 @@ export class ValleyScene extends Phaser.Scene {
     };
     if (!hasNewGameOpening(profile)) {
       this.ui.showWorldLoading('Preparando sua história…',{character:profile.characterId,area:'property',time:8*60});
-      void prepare().then(finish).catch(()=>{
+      void prepare().then(finish).catch((error:unknown)=>{
+        console.error("Falha ao preparar a partida",error);
         if(token===this.openingToken){this.ui.showTitle(hasSave());this.ui.toast('Não foi possível preparar a partida. Tente novamente.');}
       });
       return;

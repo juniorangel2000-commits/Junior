@@ -14,6 +14,7 @@ on:
       - 'index.html'
       - 'public/**'
       - 'scripts/qa/iphone-web.cjs'
+      - 'scripts/qa/iphone-built.cjs'
 permissions:
   contents: write
   pages: write
@@ -73,7 +74,7 @@ jobs:
       - name: Install browser for wiki smoke tests
         run: |
           npm install --prefix /tmp/wiki-browser playwright
-          /tmp/wiki-browser/node_modules/.bin/playwright install --with-deps chromium
+          /tmp/wiki-browser/node_modules/.bin/playwright install --with-deps chromium webkit
       - name: Test wiki interactions on desktop and mobile
         run: |
           node <<'JS'
@@ -172,8 +173,12 @@ jobs:
           exit 1
       - name: Test phone controls in Chromium
         run: PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/qa/iphone-web.cjs
-      - name: Build web game
-        run: npm run build
+      - name: Build web game (standard PNG for Safari)
+        run: npm run build:web
+      - name: Test built game at the public Pages path in Chromium and WebKit
+        run: |
+          PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/qa/iphone-built.cjs
+          WEBKIT=1 PLAYWRIGHT_MODULE=/tmp/wiki-browser/node_modules/playwright node scripts/qa/iphone-built.cjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Prepare minimal website

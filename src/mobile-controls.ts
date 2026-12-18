@@ -8,9 +8,16 @@ export function touchDirections(x: number, y: number): string[] {
   ][(octant + 8) % 8];
 }
 
-export function installMobileControls(isBlocked: () => boolean, resize: () => void): void {
+export function hasTouchControls(): boolean {
   const forced = new URLSearchParams(location.search).get('touch') === '1';
-  if (!forced && !matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints === 0) return;
+  return forced || matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+}
+
+/** Browser-only adjustments; the native launcher keeps its existing loader. */
+export function isTouchWeb(): boolean { return !window.afterRainLan && hasTouchControls(); }
+
+export function installMobileControls(isBlocked: () => boolean, resize: () => void): void {
+  if (!hasTouchControls()) return;
   document.documentElement.classList.add('touch-game');
   const root = document.createElement('div');
   root.id = 'touch-controls';
