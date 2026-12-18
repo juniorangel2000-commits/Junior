@@ -1,3 +1,4 @@
+import {mobileMemoryMode} from "../mobile-memory";
 import golden from '../../public/assets/visual/dungeons/pet-golden-retriever.json';
 import collie from '../../public/assets/visual/dungeons/pet-border-collie.json';
 import { PET_SPECIES, isDogPet } from './config';
@@ -12,19 +13,22 @@ export { petDirection, type PetDirection } from "./pet-directions";
 export type PetAction =
   "idle" | "walk" | "run" | "attack" | "bark" | "sit" | "stand" | "rest";
 export const PET_ART = { cat, dog, 'golden-retriever': golden, 'border-collie': collie };
+export const petDivisor=()=>mobileMemoryMode()&&import.meta.env.MODE==="web"?2:1;
+const scaledRect=(r:{x:number;y:number;width:number;height:number})=>{const d=petDivisor();return {x:r.x/d,y:r.y/d,width:r.width/d,height:r.height/d};};
 export function preloadPetArt(scene: Phaser.Scene): void {
   for (const species of PET_SPECIES)
     if (
       !scene.textures.exists(`dungeon-pet-${species}`) &&
       !scene.textures.exists(`dungeon-pet-${species}-source`)
     )
-      scene.load.image(`dungeon-pet-${species}-source`, PET_ART[species].file);
+      scene.load.image(`dungeon-pet-${species}-source`, petDivisor()===2?PET_ART[species].file.replace(/\.png$/,"-mobile.png"):PET_ART[species].file);
 }
 export function setupPetArt(scene: Phaser.Scene): void {
   for (const species of PET_SPECIES) {
     const key = `dungeon-pet-${species}`;
     if (!scene.textures.exists(key) && scene.textures.exists(key + "-source")) {
-      setupVillagePropAtlas(scene, key, key + "-source", PET_ART[species]);
+      const atlas=PET_ART[species];
+      setupVillagePropAtlas(scene, key, key + "-source", {...atlas,frames:Object.fromEntries(Object.entries(atlas.frames).map(([id,r])=>[id,scaledRect(r)]))});
       scene.textures.remove(key + "-source");
     }
     const variantKey = petTextureKey(species, true);
@@ -43,7 +47,7 @@ export function setupPetArt(scene: Phaser.Scene): void {
       const texture = scene.textures.addCanvas(variantKey, canvas)!;
       texture.setFilter(0);
       for (const [id, frame] of Object.entries(PET_ART[species].frames))
-        texture.add(id, 0, frame.x, frame.y, frame.width, frame.height);
+        {const r=scaledRect(frame);texture.add(id,0,r.x,r.y,r.width,r.height);}
     }
   }
 }
@@ -98,7 +102,7 @@ export function petSpritePose(
   return {
     texture: petTextureKey(species, rare),
     frame,
-    scale: atlas.animation.bodyHeight * (isDogPet(species) ? 1.15 : 1) / atlas.animation.referenceHeight,
+    scale: petDivisor() * atlas.animation.bodyHeight * (isDogPet(species) ? 1.15 : 1) / atlas.animation.referenceHeight,
     originX: pivot.x / rect.width,
     originY: pivot.y / rect.height,
   };
@@ -138,19 +142,20 @@ export function petPortrait(
       { x: number; y: number; width: number; height: number }
     >
   )[pose.frame];
+  const r=scaledRect(frame);
   const scale = pose.scale * 2.4;
   context.drawImage(
     scene.textures.get(pose.texture).getSourceImage() as HTMLCanvasElement,
-    frame.x,
-    frame.y,
-    frame.width,
-    frame.height,
-    48 - pose.originX * frame.width * scale,
-    90 - pose.originY * frame.height * scale,
-    frame.width * scale,
-    frame.height * scale,
+    r.x,
+    r.y,
+    r.width,
+    r.height,
+    48 - pose.originX * r.width * scale,
+    90 - pose.originY * r.height * scale,
+    r.width * scale,
+    r.height * scale,
   );
-  return canvas.toDataURL();
+  const url=canvas.toDataURL();canvas.width=canvas.height=1;return url;
 }
 
 export const petAttackHitAt = (species: PetSpecies): number => PET_ART[species].animation.attackHitFrame / petFrameRate('attack');

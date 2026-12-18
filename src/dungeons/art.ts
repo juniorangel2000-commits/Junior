@@ -1,3 +1,4 @@
+import {preloadPetArt,petDivisor} from "./pet-sprites";
 import type Phaser from "phaser";
 import benches from "../../public/assets/visual/dungeons/benches.json";
 import urban from "../../public/assets/visual/dungeons/urban.json";
@@ -20,12 +21,15 @@ export const DUNGEON_ART = {
   "boss-devourer": devourer,
 };
 export function preloadDungeonArt(scene: Phaser.Scene): void {
+  if(petDivisor()===2)preloadPetArt(scene);
   for (const [id, m] of Object.entries(DUNGEON_ART))
+    if (petDivisor()!==2||!id.startsWith("pet-"))
     if (!scene.textures.exists("dungeon-" + id) && !scene.textures.exists("dungeon-" + id + "-source"))
       scene.load.image("dungeon-" + id + "-source", m.file);
 }
 export function setupDungeonArt(scene: Phaser.Scene): void {
   for (const [id, m] of Object.entries(DUNGEON_ART)) {
+    if(petDivisor()===2&&id.startsWith("pet-"))continue;
     setupVillagePropAtlas(
       scene,
       "dungeon-" + id,

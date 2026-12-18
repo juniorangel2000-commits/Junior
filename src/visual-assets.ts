@@ -169,12 +169,13 @@ function fitSource(scene: Phaser.Scene, source: string, key: string, width: numb
     if(threshold===160)data[alpha]=255;
     minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
   }
-  if (maxX < minX) return;
+  if (maxX < minX) {scan.width=scan.height=1;return;}
   context.putImageData(new ImageData(data,scan.width,scan.height),0,0);
   const sw = maxX - minX + 1, sh = maxY - minY + 1;
   const scale = Math.min((width - 2) / sw, (height - bottom - 2) / sh);
   const dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
   canvasTexture(scene, key, width, height, c => c.drawImage(scan, minX, minY, sw, sh, Math.floor((width - dw) / 2), height - bottom - dh, dw, dh));
+  scan.width=scan.height=1;
 }
 
 /** Assemble a facade from the approved cream/terracotta modules at the existing house footprint. */

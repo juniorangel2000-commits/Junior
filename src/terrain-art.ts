@@ -55,8 +55,8 @@ function makeGrassPalettes(): string[][][] {
  * sampling joins texture edges; world-space masks keep transitions independent
  * of the logical tile grid. No new terrain sprites are rendered each frame.
  */
-function paintSpriteGround(ctx: CanvasRenderingContext2D, tiles: readonly GroundTile[], sprites: TerrainSprites): void {
-  const image = ctx.createImageData(WIDTH, HEIGHT), target = image.data;
+function paintSpriteGround(ctx: CanvasRenderingContext2D, tiles: readonly GroundTile[], sprites: TerrainSprites, divisor:1|2): void {
+  const image = ctx.createImageData(WIDTH/divisor, HEIGHT/divisor), target = image.data;
   const size = sprites.grass.size, period = size * 2;
   const grass = sprites.grass.pixels, forest = sprites.forest.pixels, meadow = sprites.meadow.pixels;
   const dry = sprites['path-dry'].pixels, wet = sprites['path-wet'].pixels;
@@ -81,10 +81,10 @@ function paintSpriteGround(ctx: CanvasRenderingContext2D, tiles: readonly Ground
       const light = (noise(x, y, 146, 71) - 0.5) * 13 + (noise(x, y, 38, 14) - 0.5) * 5;
       // Share only the mask calculation across 2×2 pixels, never the sprite
       // sample. Reading every pixel avoids aliasing away the small grass blades.
-      for (let py = 0; py < 2; py++) for (let px = 0; px < 2; px++) {
+      for (let py = 0; py < 2; py+=divisor) for (let px = 0; px < 2; px+=divisor) {
         const sample = ((sampleY + (sy < size ? py : -py)) * size + sampleX + (sx < size ? px : -px)) * 4;
         const waterSample = waterHere ? (((y + py + size) % size) * size + (x + px + size) % size) * 4 : 0;
-        const dest = ((y + py) * WIDTH + x + px) * 4;
+        const dest = (((y + py)/divisor) * (WIDTH/divisor) + (x + px)/divisor) * 4;
         for (let channel = 0; channel < 3; channel++) {
           const index = sample + channel;
           let value: number;
@@ -112,7 +112,8 @@ function paintSpriteGround(ctx: CanvasRenderingContext2D, tiles: readonly Ground
  * A static, pixel-aligned ground layer. Detail is concentrated at paths and banks;
  * clear grass remains readable for resources and player-built structures.
  */
-export function paintTerrain(ctx: CanvasRenderingContext2D, sprites?: TerrainSprites, _decoration?: TerrainDecoration, farmAt = isFarmTile): void {
+export function paintTerrain(ctx: CanvasRenderingContext2D, sprites?: TerrainSprites, _decoration?: TerrainDecoration, farmAt = isFarmTile, divisor:1|2=1): void {
+  if(divisor!==1)ctx.setTransform(1/divisor,0,0,1/divisor,0,0);
   ctx.imageSmoothingEnabled = false;
   const rect = (fill: string, x: number, y: number, w: number, h: number): void => {
     ctx.fillStyle = fill;
@@ -130,7 +131,7 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, sprites?: TerrainSpr
     tiles.push({ farm: farmAt(tx, ty) });
   }
 
-  if (sprites) paintSpriteGround(ctx, tiles, sprites);
+  if (sprites) paintSpriteGround(ctx, tiles, sprites, divisor);
   // Keep the previous procedural layer as a fallback if an atlas is unavailable.
   else for (let y = 0; y < HEIGHT; y += 4) for (let x = 0; x < WIDTH; x += 4) {
     const tile = tiles[Math.floor(y / TILE) * WORLD_WIDTH + Math.floor(x / TILE)];

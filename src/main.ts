@@ -37,6 +37,7 @@ import './title-illustration.css';
 import './character-studio.css';
 import './mobile-controls.css';
 import { installMobileControls, isTouchWeb } from './mobile-controls';
+import { mobileMemoryMode } from './mobile-memory';
 
 gameAudio.init();
 const scene = new ValleyScene();
@@ -77,7 +78,7 @@ installCampfires(()=>{const c=activeForest()??scene;return c instanceof DungeonS
 installFullscreenShortcut(() => ui.toast('Não foi possível ativar tela cheia neste navegador.'));
 
 export const game = new Phaser.Game({
-  type: Phaser.AUTO,
+  type: mobileMemoryMode() ? Phaser.CANVAS : Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#6b8053',
   pixelArt: true,
@@ -85,7 +86,7 @@ export const game = new Phaser.Game({
   render: { antialias: false, powerPreference: 'high-performance' },
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
   scene: [scene,new FarmInteriorScene(),new GreenhouseScene(),new OpenFieldsScene(),new TrailScene('swamp'),new TrailScene('ruins'),new TrailScene('railway'),new TrailScene('coast'),new TrailScene('orchard'), new ForestScene(),new VillageScene(),new CityForestScene(),new FishingLakeScene(),new SurvivorCampScene(),new HighlandScene(),new MineScene(),new MineScene('Mineracao'),new DungeonScene(),new MapEditorScene()],
-  loader: isTouchWeb() ? { maxParallelDownloads: 4, imageLoadType: 'HTMLImageElement' } : undefined,
+  loader: isTouchWeb() ? { maxParallelDownloads: 2, imageLoadType: 'HTMLImageElement' } : undefined,
   audio: { noAudio: true },
   banner: false,
 });

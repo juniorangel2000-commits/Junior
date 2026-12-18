@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { sceneryDivisor } from './mobile-memory';
 import type { BuildingData, ResourceNode } from './types';
 import { isBridgeTile, isFarmTile, isPathTile, isWaterTile, TILE, WORLD_WIDTH, WORLD_HEIGHT } from './data/regions';
 import { isWaterPoint, roadDistanceAt } from './data/terrain-shape';
@@ -33,10 +34,12 @@ function noise(x: number, y: number, salt = 0): number {
 export function decorateProperty(scene: Phaser.Scene, context: PropertyArtContext): void {
   const TEXTURE=context.textureKey??'property-ground-details';
   const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  const divisor=sceneryDivisor();
+  canvas.width = WIDTH/divisor;
+  canvas.height = HEIGHT/divisor;
   const c = canvas.getContext('2d')!;
   c.imageSmoothingEnabled = false;
+  if(divisor!==1)c.scale(1/divisor,1/divisor);
 
   const occupied = new Set<string>();
   for (const building of context.buildings ?? []) {
@@ -176,5 +179,5 @@ export function decorateProperty(scene: Phaser.Scene, context: PropertyArtContex
 
   if (scene.textures.exists(TEXTURE)) scene.textures.remove(TEXTURE);
   scene.textures.addCanvas(TEXTURE, canvas)?.setFilter(0);
-  scene.add.image(LEFT, TOP, TEXTURE).setOrigin(0, 0).setDepth(-70);
+  scene.add.image(LEFT, TOP, TEXTURE).setOrigin(0, 0).setScale(divisor).setDepth(-70);
 }

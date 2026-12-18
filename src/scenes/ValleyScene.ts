@@ -79,6 +79,7 @@ import { gameAudio } from '../audio';
 import Phaser from 'phaser';
 import { Player,PLAYER_SPEED } from '../player';
 import { createArt } from '../art';
+import {markMobileLoading,clearMobileLoading,interruptedMobileLoading} from '../mobile-memory';
 import { directionFromVector, directionVector, workDirection } from '../character-directions';
 import { preloadVisualAssets } from '../visual-assets';
 import { isPathTile, isBridgeTile, locationAt, getRegionAt } from '../data/regions';
@@ -241,9 +242,10 @@ export class ValleyScene extends Phaser.Scene {
   private petShelterView?: {refresh():void};
   private prepareWorld(): Promise<void> {
     return prepareSceneAssets(this,()=>{
+      markMobileLoading('recursos');
       this.load.on('progress',this.loadingProgress,this);
       preloadPetShelter(this);preloadVisualAssets(this);preloadPetArt(this);preloadBentoTravel(this);preloadMineRescue(this);
-    },()=>{createArt(this);createHomeArt(this);}).finally(()=>this.load.off('progress',this.loadingProgress,this));
+    },()=>{markMobileLoading('sprites');createArt(this);createHomeArt(this);}).finally(()=>this.load.off('progress',this.loadingProgress,this));
   }
   private loadingProgress(value:number):void{this.ui.setWorldLoadingProgress(value);}
 
@@ -264,6 +266,8 @@ export class ValleyScene extends Phaser.Scene {
       },
     });
     this.ui.showTitle(hasSave());
+    const interrupted=interruptedMobileLoading();
+    if(interrupted){clearMobileLoading();this.ui.toast('O navegador interrompeu a etapa de '+interrupted+'. Sua partida foi preservada; tente Continuar.');}
     window.addEventListener('keydown', this.handleKey);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('pagehide', this.handlePageHide);
@@ -322,12 +326,13 @@ export class ValleyScene extends Phaser.Scene {
     if(!created.ok){this.ui.toast(created.message);return;}
     const token = ++this.openingToken;
     const begin = (): void => {
+      markMobileLoading('mapa');
       this.loadState(draft); this.running = true; this.paused = true; this.persist();
     };
     const finish = (): void => {
       if (token !== this.openingToken) return;
       gameAudio.setScene('game'); this.running = true; this.paused = false;
-      this.input.keyboard?.resetKeys(); this.ui.showHUD();
+      this.input.keyboard?.resetKeys(); this.ui.showHUD();clearMobileLoading();
       this.ui.toast('Recolha galhos, pedras e fibras perto da casa. Abra a fabricação com C.');
       this.persist(); this.updateHUD();
     };
@@ -339,7 +344,7 @@ export class ValleyScene extends Phaser.Scene {
     if (!hasNewGameOpening(profile)) {
       this.ui.showWorldLoading('Preparando sua história…',{character:profile.characterId,area:'property',time:8*60});
       void prepare().then(finish).catch((error:unknown)=>{
-        console.error("Falha ao preparar a partida",error);
+        clearMobileLoading();console.error("Falha ao preparar a partida",error);
         if(token===this.openingToken){this.ui.showTitle(hasSave());this.ui.toast('Não foi possível preparar a partida. Tente novamente.');}
       });
       return;
@@ -378,10 +383,11 @@ export class ValleyScene extends Phaser.Scene {
     if(token!==this.openingToken)return;
     gameAudio.setScene('game');
     this.adminMenu?.close();
+    markMobileLoading('mapa');
     this.loadState(saved);
     this.running = true;
     this.paused = false;
-    this.ui.showHUD();
+    this.ui.showHUD();clearMobileLoading();
     if(saved.activeArea==='openFields'||saved.activeArea==='coast'){this.enterFields(saved);return;}
     if(saved.activeArea==='fishingLake'||saved.activeArea==='highland'){this.enterLake(saved);return;}
     if (saved.activeArea === 'forest'||saved.activeArea==='survivorCamp'||saved.activeArea==='swamp') { this.enterForest(saved); return; }

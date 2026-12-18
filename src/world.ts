@@ -31,6 +31,7 @@ import { paintTerrain } from './terrain-art';
 import { readTerrainSprites } from './terrain-sprites';
 import { readTerrainDecoration } from './decor-sprites';
 import { decorateProperty } from './property-art';
+import { sceneryDivisor } from './mobile-memory';
 import { placeLooseResources } from './data/resource-layout';
 import { isWaterPoint,roadDistanceAt } from './data/terrain-shape';
 import { drawMapTerrainEdits } from './map-editor-terrain';
@@ -140,14 +141,15 @@ export function createWorld(scene: Phaser.Scene, depletedResources: string[], bu
   // Static obstacles are separate from water: precise movement can follow the
   // rounded water edge while tile navigation/building remains conservative.
   // The ground is independent of saves. Reuse its GPU texture on new/continue.
+  const groundDivisor=sceneryDivisor();
   if (!scene.textures.exists('world-ground-organic-water-v4')) {
     const terrain = document.createElement('canvas');
-    terrain.width = WORLD_WIDTH * TILE;
-    terrain.height = WORLD_HEIGHT * TILE;
-    paintTerrain(terrain.getContext('2d')!, readTerrainSprites(scene), readTerrainDecoration(scene), () => false);
+    terrain.width = WORLD_WIDTH * TILE / groundDivisor;
+    terrain.height = WORLD_HEIGHT * TILE / groundDivisor;
+    paintTerrain(terrain.getContext('2d')!, readTerrainSprites(scene), readTerrainDecoration(scene), () => false, groundDivisor);
     scene.textures.addCanvas('world-ground-organic-water-v4', terrain)?.setFilter(Phaser.Textures.FilterMode.NEAREST);
   }
-  scene.add.image(0, 0, 'world-ground-organic-water-v4').setOrigin(0).setDepth(-100);
+  scene.add.image(0, 0, 'world-ground-organic-water-v4').setOrigin(0).setScale(groundDivisor).setDepth(-100);
   drawValleySeams(scene,'property',isWaterPoint);
   if(seamLayout)drawMapSeamGround(scene,'property');
   if (mapEdits) drawMapTerrainEdits(scene,mapEdits.terrain,`${textureNamespace}-map-edits`,undefined,'property',seamLayout);

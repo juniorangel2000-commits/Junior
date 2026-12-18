@@ -51,6 +51,7 @@ export function createCharacterFrames(scene: Phaser.Scene, profile: CharacterPro
     drawCharacter(frameCanvas, profile, direction, phase,gait);
     ctx.drawImage(frameCanvas, phase * CHARACTER_FRAME_WIDTH, row * CHARACTER_FRAME_HEIGHT);
   }
+  frameCanvas.width=frameCanvas.height=1;
   const texture = scene.textures.addCanvas(key, atlas);
   texture?.setFilter(Phaser.Textures.FilterMode.NEAREST);
   for (const [row, direction] of CHARACTER_DIRECTIONS.entries()) for (let phase = 0; phase < columns; phase++) {

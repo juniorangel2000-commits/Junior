@@ -10,6 +10,14 @@
 - **Estado:** edição web do jogo com controles por toque, mantendo o executável Windows publicado. Não criar tag nativa sem autorização.
 - **Publicação:** URL pública `https://juniorangel2000-commits.github.io/Junior/jogo/`. A Wiki continua em `/Junior/wiki/almanaque.html`. A execução de Pages confirma a publicação; não anunciar como disponível antes de verificar.
 
+## Web iPhone — proteção contra recarregamento durante a preparação
+
+- O iPhone físico continuou voltando ao menu durante a carga mesmo depois de corrigir URLs e PNGs. Não há reload explícito nesse fluxo; a hipótese é pressão de memória, ainda não comprovada no dispositivo físico.
+- Em navegador com toque, Canvas 2D substitui WebGL; limita transferências concorrentes a duas. Terreno e detalhes da propriedade têm metade da resolução em cada eixo (75% menos pixels por superfície), mantendo posições e colisões no mundo. O efeito de corrente/máscara da água fica desativado neste perfil. O ciclo de iluminação usa o fallback Canvas já existente.
+- Quadros de personagens reaproveitam a prévia e descartam texturas-fonte duplicadas, mantendo a mesma escala lógica; os atlas de quatro pets e variantes usam PNGs móveis derivados de metade das dimensões e coordenadas compensadas. As fontes e a qualidade do desktop permanecem intactas. O build web gera as variantes separadas e valida divisibilidade dos quadros.
+- Um marcador temporário em sessionStorage identifica a etapa interrompida (recursos, sprites ou mapa); não altera nem limpa partidas. QA local no pacote público em Chromium, perfil iPhone 13, confirmou nova partida, imagem do mapa, mochila e retomada; PNGs e quatro atlas móveis confirmados. A QA do CI inclui WebKit e a coleção de pets. O resultado físico ainda deve ser conferido pelo Junior.
+- Próximo passo: acompanhar Pages, abrir com URL versionada no Safari físico, retestar a retomada e, se ainda houver interrupção, solicitar a etapa exibida no menu. Sem tag ou mudança no launcher Windows.
+
 ## Correção de inicialização no Safari (iPhone)
 
 - Junior enviou captura do iPhone físico com erro de preparação após a introdução. O arquivo publicado era WebP com nome e Content-Type PNG; isso foi verificado diretamente pela assinatura RIFF e cabeçalho HTTP. A QA com o prefixo real /Junior/jogo/ reproduziu a rejeição: cinco arquivos de `preloadPetShelter` usavam /assets/ absolutos e retornavam HTTP 404 fora da pasta do jogo. Corrigidos para URLs relativas, com teste de regressão. A incompatibilidade PNG/WebP também foi eliminada.
