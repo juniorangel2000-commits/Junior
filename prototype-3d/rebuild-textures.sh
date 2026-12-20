@@ -19,3 +19,8 @@ convert "$cottage" -crop 35x32+435+710 +repage -filter point -resize 32x32! "$ou
 convert "$trees" -crop 120x120+160+175 +repage -filter point -resize 64x64 "$out/leaves.png"
 convert "$trees" -crop 120x120+160+841 +repage -filter point -resize 64x64 "$out/pine.png"
 convert "$icons" -crop 418x418+0+0 +repage -trim +repage -filter point -resize 64x64 "$out/bag-icon.png"
+authored="$root/public/assets/visual/architecture/authored-cottage.png"
+convert "$authored" -crop 37x25+63+61 +repage -filter point -resize 64x48! "$out/straw.png"
+convert "$authored" -crop 12x43+118+148 +repage -filter point -resize 24x64! "$out/cottage-door.png"
+convert "$authored" -crop 35x18+56+177 +repage -filter point -resize 64x32! -gamma 1.8 "$out/cottage-stone.png"
+convert "$authored" -crop 28x24+168+25 +repage -filter point -resize 48x48! "$out/chimney.png"

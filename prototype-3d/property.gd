@@ -243,93 +243,136 @@ func terrain() -> void:
 				if j%2==0:
 					box(self,Vector3(p.x+j*0.07,h*0.9,p.y),Vector3(0.09,0.16,0.08),Color("#87603d"))
 
-func roof(parent: Node3D, width: float, depth: float) -> void:
-	var angle := atan2(1.6,depth/2)
-	var slope := sqrt(pow(depth/2,2)+pow(1.6,2))
-	for sign_value in [-1,1]:
-		var sign_f := float(sign_value)
-		var roof_panel := pivot(parent,Vector3(0,3.05+0.8,sign_f*depth/4))
-		roof_panel.rotation.x = sign_f*angle
-		textured_box(roof_panel,Vector3.ZERO,Vector3(width+0.6,0.18,slope+0.4),"roof",Color("#f4e2cc"),Vector3(9.0,4.5,1))
-		# A continuous clay lip and dark fascia ground the textured roof plane.
-		box(roof_panel,Vector3(0,-0.055,sign_f*(slope/2+0.18)),Vector3(width+0.62,0.13,0.13),Color("#75452d"))
-	for i in range(13):
-		var cap := cylinder(parent,Vector3(-width/2+i*width/12,4.72,0),0.19,0.19,0.49,Color("#b8683b"),10)
-		cap.rotation.z=PI/2
+func cottage_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness: float, color := Color("#825030")) -> void:
+	var length_ := start.distance_to(finish)
+	var beam := box(parent,(start+finish)*0.5,Vector3(thickness,length_,thickness*0.86),color)
+	beam.basis = Basis(Quaternion(Vector3.UP,(finish-start).normalized()))
+
+func cottage_roof(parent: Node3D) -> void:
+	# Current authored-cottage.png: ridge goes from front to rear; a timber gable faces the path.
+	var peak := 5.35
+	var half := 3.28
+	var fall := 2.30
+	var angle := atan2(fall,half)
+	var length_ := sqrt(half*half+fall*fall)
+	var depth := 5.45
 	for side in [-1,1]:
+		# Four overlapping thatch courses with a volumetric underside.
+		for row in range(4):
+			var fraction := (float(row)+0.5)/4.0
+			var center := Vector3(float(side)*half*fraction,peak-fall*fraction,0)
+			var pitch := Vector3(0,0,-float(side)*angle)
+			var n := textured_box(parent,center,Vector3(length_/4+0.17,0.25,depth),"straw",Color("#fff1bd").darkened(float(row)*0.035),Vector3(2.0,3.0,1),pitch)
+			n.name = "ThatchCourse_%s_%s" % [side,row]
+			# Tiny irregular straw ends along the visible rakes, not a flat roof decal.
+			for i in range(6):
+				var along := (float(row)+(float(i)+0.5)/6.0)/4.0
+				var x := float(side)*half*along
+				var y := peak-fall*along-0.01
+				box(parent,Vector3(x,y,depth*0.5+0.02),Vector3(0.08,0.10,0.12),Color("#d9a24e").lightened(float(i%3)*0.04),pitch)
+		for row in range(1,4):
+			var edge := float(row)/4.0
+			var course := textured_box(parent,Vector3(float(side)*half*edge,peak-fall*edge+0.105,0),Vector3(0.13,0.09,depth+0.025),"straw",Color("#dfb26b"),Vector3(1,4,1),Vector3(0,0,-float(side)*angle))
+			course.name = "ThatchEdge_%s_%s" % [side,row]
+		# Thick dark underside and timber rake under the straw.
+		for z in [-depth*0.5+0.11,depth*0.5-0.11]:
+			cottage_beam(parent,Vector3(0,peak-0.17,z),Vector3(float(side)*half,peak-fall-0.18,z),0.17,Color("#694226"))
+		var lip := cylinder(parent,Vector3(float(side)*half,peak-fall-0.005,0),0.12,0.12,depth+0.04,Color("#c08b3e"),9)
+		lip.rotation.x=PI/2
+	# Round ridge pole with a broad round face at the front as on the sprite.
+	var log_ := cylinder(parent,Vector3(0,peak+0.065,0),0.18,0.20,depth+0.23,Color("#9e612f"),12)
+	log_.rotation.x=PI/2
+	var end_ := cylinder(parent,Vector3(0,peak+0.065,depth*0.5+0.13),0.14,0.14,0.06,Color("#b37e42"),12)
+	end_.rotation.x=PI/2
+	# Close the gable walls, with wood framing at the front and rear.
+	for side in [-1,1]:
+		var z := float(side)*2.34
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for v in [Vector3(side*width/2,3.0,-depth/2),Vector3(side*width/2,4.6,0),Vector3(side*width/2,3.0,depth/2)]:
-			st.add_vertex(v)
+		var vertices := [Vector3(-2.78,2.97,z),Vector3(2.78,2.97,z),Vector3(0,peak-0.23,z)]
+		for i in range(3):
+			st.set_uv([Vector2(0,1),Vector2(2,1),Vector2(1,0)][i])
+			st.add_vertex(vertices[i])
 		st.generate_normals()
-		var g := mesh_node(parent,st.commit(),Color("#927355"),Vector3.ZERO)
-		var gm := material(Color("#927355")).duplicate() as StandardMaterial3D
+		var g := mesh_node(parent,st.commit(),Color.WHITE,Vector3.ZERO)
+		var gm := texture_material("cottage-stone",Color.WHITE).duplicate() as StandardMaterial3D
 		gm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		g.material_override = gm
+		var front_z := z + float(side)*0.09
+		cottage_beam(parent,Vector3(-2.58,2.99,front_z),Vector3(2.58,2.99,front_z),0.21)
+		cottage_beam(parent,Vector3(0,3.0,front_z),Vector3(0,peak-0.25,front_z),0.25)
+		for x in [-1,1]:
+			cottage_beam(parent,Vector3(float(x)*0.20,3.13,front_z),Vector3(float(x)*1.27,4.05,front_z),0.20)
+
+func cottage_window(parent: Node3D, x: float) -> void:
+	var z := 2.40
+	var y := 1.79
+	# Recessed dark glass, four panes and hefty brown wood ledges.
+	box(parent,Vector3(x,y,z),Vector3(1.18,1.31,0.12),Color("#4e3b2d"))
+	box(parent,Vector3(x,y,z+0.077),Vector3(0.91,1.02,0.05),Color("#293b42"))
+	for side in [-1,1]:
+		textured_box(parent,Vector3(x+side*0.53,y,z+0.14),Vector3(0.14,1.18,0.18),"cottage-door",Color("#c69c66"))
+	for h in [-0.59,0.59]:
+		textured_box(parent,Vector3(x,y+h,z+0.15),Vector3(1.30,0.17,0.25),"cottage-door",Color("#d3a16b"))
+	box(parent,Vector3(x,y,z+0.15),Vector3(0.09,1.06,0.12),Color("#956036"))
+	box(parent,Vector3(x,y,z+0.17),Vector3(0.92,0.09,0.12),Color("#a06c3d"))
 
 func homestead() -> void:
 	var home := pivot(self,HOUSE)
-	box(home,Vector3(0,0.17,0),Vector3(6.1,0.35,5.0),Color("#77776b"))
-	textured_box(home,Vector3(0,1.66,0),Vector3(5.7,2.85,4.65),"plaster",Color("#f5e4c4"),Vector3(5.0,3.0,1))
-	# Worn pale plaster, olive shutters and terracotta recall the original facade.
-	for i in range(42):
-		var x := rng.randf_range(-2.65,2.65)
-		var y := rng.randf_range(0.42,2.91)
-		box(home,Vector3(x,y,2.337),Vector3(rng.randf_range(0.07,0.25),0.055,0.015),Color("#bca784").lightened(rng.randf_range(0.0,0.12)))
-	for y in [0.38,2.99]:
-		box(home,Vector3(0,y,2.38),Vector3(5.8,0.14,0.14),Color("#76583d"))
-	for x in [-2.83,2.83]:
-		for z in [-2.3,2.3]:
-			box(home,Vector3(x,1.7,z),Vector3(0.21,2.9,0.21),Color("#694b35"))
-	box(home,Vector3(0,1.16,2.4),Vector3(1.18,2.15,0.17),Color("#57402d"))
-	for x in range(5):
-		textured_box(home,Vector3(-0.46+x*0.23,1.16,2.51),Vector3(0.20,1.98,0.05),"wood",Color("#dfbc93"),Vector3(1,2,1))
-	ellipsoid(home,Vector3(0.38,1.1,2.57),Vector3(0.1,0.1,0.1),Color("#e1c37b"))
-	for x in [-1.86,1.86]:
-		box(home,Vector3(x,1.75,2.42),Vector3(1.3,1.22,0.15),Color("#664b37"))
-		box(home,Vector3(x,1.75,2.53),Vector3(1.06,0.98,0.06),Color("#78949a"))
-		box(home,Vector3(x,1.75,2.58),Vector3(0.07,1.04,0.06),Color("#dec59b"))
-		box(home,Vector3(x,1.75,2.59),Vector3(1.1,0.07,0.06),Color("#dec59b"))
-		for s in [-1,1]:
-			box(home,Vector3(x+s*0.81,1.75,2.45),Vector3(0.40,1.15,0.16),Color("#39766b"),Vector3(0,s*0.14,0))
-		box(home,Vector3(x,1.07,2.65),Vector3(1.45,0.25,0.48),Color("#866044"))
-		for j in range(5):
-			ellipsoid(home,Vector3(x-0.54+j*0.26,1.26,2.69),Vector3(0.34,0.26,0.26),Color("#68894c"),7)
-			ellipsoid(home,Vector3(x-0.54+j*0.26,1.39,2.71),Vector3(0.13,0.13,0.13),Color("#e8d7b9") if j%2 else Color("#e5aeaa"),7)
-	box(home,Vector3(0,0.18,2.88),Vector3(2,0.25,0.85),Color("#8c8069"))
-	box(home,Vector3(0,0.07,3.37),Vector3(2.15,0.14,0.38),Color("#8c8069"))
-	roof(home,5.9,4.8)
-	box(home,Vector3(1.85,4.35,-0.85),Vector3(0.65,1.8,0.72),Color("#7b756d"))
-	box(home,Vector3(1.85,5.25,-0.85),Vector3(0.85,0.2,0.86),Color("#5c5c53"))
-	# Original cottage details: beams, ivy, lantern and small tiled entrance canopy.
-	for x in [-2.64,-1.32,0.0,1.32,2.64]:
-		box(home,Vector3(x,2.87,2.49),Vector3(0.15,0.28,0.37),Color("#765033"))
-	for x in [-1.85,1.85]:
-		for side in [-1,1]:
-			for slat in range(4):
-				box(home,Vector3(x+side*0.81+(slat-1.5)*0.087,1.75,2.55),Vector3(0.026,1.00,0.045),Color("#275a55"))
-	textured_box(home,Vector3(0,2.48,2.77),Vector3(1.68,0.16,0.94),"roof",Color.WHITE,Vector3(1,1,1),Vector3(0.29,0,0))
-	for x in [-0.72,0.72]:
-		box(home,Vector3(x,2.18,2.65),Vector3(0.13,0.52,0.14),Color("#64462d"))
-	box(home,Vector3(-0.90,1.75,2.55),Vector3(0.13,0.23,0.15),Color("#f5c969"))
-	box(home,Vector3(-0.90,1.92,2.55),Vector3(0.17,0.08,0.19),Color("#5a4937"))
-	box(home,Vector3(-0.90,1.59,2.55),Vector3(0.17,0.08,0.19),Color("#5a4937"))
-	for i in range(16):
-		var x := 2.71+sin(i*0.6)*0.13
-		var y := 0.18+i*0.17
-		ellipsoid(home,Vector3(x,y,2.47),Vector3(0.27,0.21,0.13),Color("#4a793d").lightened(0.09*(i%3)),7)
-	# Dormer has an independent triangular roof and real inset window.
-	var dormer := pivot(home,Vector3(0,3.42,1.05))
-	box(dormer,Vector3(0,0.40,0),Vector3(1.30,0.88,1.02),Color("#d9bf94"))
-	box(dormer,Vector3(0,0.46,0.56),Vector3(0.80,0.64,0.08),Color("#353e3c"))
-	box(dormer,Vector3(0,0.46,0.62),Vector3(0.06,0.66,0.08),Color("#a68450"))
-	box(dormer,Vector3(0,0.46,0.63),Vector3(0.82,0.06,0.08),Color("#a68450"))
+	home.name = "AuthoredCottage"
+	box(home,Vector3(0,0.17,0),Vector3(6.1,0.35,5.0),Color("#777063"))
+	textured_box(home,Vector3(0,1.66,0),Vector3(5.56,2.85,4.65),"cottage-stone",Color.WHITE,Vector3(6.0,3.0,1))
+	# Stone facade and corner posts retain the current sprite's shape, not the old plaster house.
+	for x in [-2.77,2.77]:
+		for z in [-2.29,2.29]:
+			textured_box(home,Vector3(x,1.64,z),Vector3(0.23,2.70,0.24),"cottage-door",Color("#b18255"),Vector3(1,2,1))
 	for side in [-1,1]:
-		box(dormer,Vector3(side*0.53,0.44,0.58),Vector3(0.24,0.70,0.11),Color("#39766b"))
-		textured_box(dormer,Vector3(side*0.36,1.02,0),Vector3(0.91,0.14,1.22),"roof",Color.WHITE,Vector3(1,1,1),Vector3(0,0,-side*0.48))
-	# Segmented foundation stones, like the source sprite.
-	for x in range(12):
-		box(home,Vector3(-2.72+x*0.49,0.20,2.48),Vector3(0.46,0.34,0.14),Color("#a19b87").darkened(float(x%4)*0.045))
+		for row in range(5):
+			for i in range(3):
+				var px := float(side)*(2.60-i*0.37)
+				box(home,Vector3(px,0.39+row*0.46,2.335),Vector3(0.34,0.24,0.055),Color("#c1b8a1").darkened(float((row+i)%3)*0.08))
+	box(home,Vector3(0,1.28,2.36),Vector3(1.67,2.38,0.16),Color("#513b2a"))
+	for i in range(7):
+		var x := -0.65+i*0.218
+		textured_box(home,Vector3(x,1.26,2.475),Vector3(0.205,2.18,0.07),"cottage-door",Color("#d4a575"))
+	for x in [-0.82,0.82]:
+		textured_box(home,Vector3(x,1.30,2.49),Vector3(0.16,2.48,0.19),"cottage-door",Color("#bd8753"),Vector3(1,2,1))
+	textured_box(home,Vector3(0,2.53,2.50),Vector3(1.88,0.25,0.26),"cottage-door",Color("#d8aa73"))
+	var handle := TorusMesh.new()
+	handle.inner_radius=0.065
+	handle.outer_radius=0.13
+	handle.rings=10
+	handle.ring_segments=6
+	var ring := mesh_node(home,handle,Color("#60584b"),Vector3(0.48,1.13,2.58))
+	ring.rotation.x=PI/2
+	for x in [-1.85,1.85]:
+		cottage_window(home,x)
+	# Two broad stone treads at the doorway and a segmented foundation.
+	for i in range(2):
+		textured_box(home,Vector3(0,0.18-i*0.09,2.77+i*0.38),Vector3(1.74+i*0.15,0.20,0.51),"cottage-stone",Color("#ddd3b9"))
+	for i in range(12):
+		if i>=4 and i<=7: continue
+		box(home,Vector3(-2.63+i*0.48,0.24,2.42),Vector3(0.46,0.30,0.17),Color("#9e9882").darkened(float(i%3)*0.06))
+	cottage_roof(home)
+	# Masonry chimney emerging from the right pitch. Four courses plus a dark flue.
+	var chimney := pivot(home,Vector3(1.85,3.65,-0.95))
+	textured_box(chimney,Vector3(0,0.92,0),Vector3(0.72,1.84,0.76),"chimney",Color("#eddfc4"),Vector3(1.0,2.0,1))
+	for row in range(4):
+		box(chimney,Vector3(0,0.43+row*0.42,0),Vector3(0.78,0.055,0.80),Color("#66594c"))
+	for x in [-0.32,0.32]:
+		box(chimney,Vector3(x,1.88,0),Vector3(0.18,0.22,0.91),Color("#c1b49d"))
+	for z in [-0.34,0.34]:
+		box(chimney,Vector3(0,1.88,z),Vector3(0.83,0.22,0.18),Color("#b8aa92"))
+	box(chimney,Vector3(0,1.83,0),Vector3(0.47,0.08,0.49),Color("#302b25"))
+	# Low vines and stones at either corner, as on the uploaded facade.
+	for side in [-1,1]:
+		for i in range(13):
+			var x := float(side)*(2.67+sin(i*0.72)*0.20)
+			var y := 0.10+i*0.105
+			ellipsoid(home,Vector3(x,y,2.43+0.11*cos(i)),Vector3(0.27,0.22,0.17),Color("#4e7134").lightened(float(i%3)*0.08),7)
+		ellipsoid(home,Vector3(float(side)*2.79,0.18,2.73),Vector3(0.63,0.42,0.56),Color("#a59b83"),7)
+		for i in range(5):
+			ellipsoid(home,Vector3(float(side)*(2.75-i*0.19),0.11,2.72+0.11*cos(i)),Vector3(0.26,0.20,0.25),Color("#668345").lightened(float(i%3)*0.04),7)
 	obstacle(Rect2(HOUSE.x-3,HOUSE.z-2.5,6,5))
 	# Original garden bounds, 30 starter beds and the south-facing gate.
 	for z in range(10,17):
@@ -543,40 +586,12 @@ func make_player() -> void:
 	avatar = pivot(player,Vector3.ZERO)
 	avatar_look = avatar
 	avatar.name = "Farmer"
-	var denim := Color("#3d6073")
-	var shirt := Color("#efe2c7")
-	var skin := Color("#dca477")
-	var hair := Color("#684128")
-	var pants := Color("#3a5669")
-	# Same outfit and silhouette as the original female farmer sprite.
-	ellipsoid(avatar,Vector3(0,0.98,0),Vector3(0.55,0.66,0.36),shirt)
-	ellipsoid(avatar,Vector3(0,0.78,-0.02),Vector3(0.55,0.48,0.37),denim)
-	box(avatar,Vector3(0,1.00,-0.18),Vector3(0.30,0.38,0.10),denim)
-	box(avatar,Vector3(0,1.03,-0.24),Vector3(0.17,0.15,0.04),Color("#587b91"))
-	for side in [-1,1]:
-		box(avatar,Vector3(side*0.14,1.16,-0.18),Vector3(0.085,0.30,0.06),denim)
-		box(avatar,Vector3(side*0.14,1.10,-0.22),Vector3(0.055,0.065,0.025),Color("#d9ae58"))
-	ellipsoid(avatar,Vector3(0,1.52,-0.035),Vector3(0.58,0.60,0.51),skin,12)
-	ellipsoid(avatar,Vector3(0,1.70,0.04),Vector3(0.62,0.42,0.53),hair,12)
-	ellipsoid(avatar,Vector3(0,1.48,0.15),Vector3(0.60,0.52,0.37),hair,12)
-	ellipsoid(avatar,Vector3(0.25,1.42,0.17),Vector3(0.28,0.30,0.29),hair,9)
-	# Sculpted fringe and rectangular eyes are deliberately stylized, not realistic.
-	var fringe := ellipsoid(avatar,Vector3(-0.15,1.66,-0.235),Vector3(0.39,0.19,0.10),hair,10)
-	fringe.rotation.z=0.45
-	for side in [-1,1]:
-		box(avatar,Vector3(side*0.115,1.52,-0.274),Vector3(0.068,0.09,0.018),Color("#372b26"))
-		box(avatar,Vector3(side*0.115+0.012,1.55,-0.286),Vector3(0.022,0.022,0.009),Color("#fff3d9"))
-	box(avatar,Vector3(0,1.40,-0.263),Vector3(0.058,0.023,0.018),Color("#a66849"))
-	for side in [-1,1]:
-		var leg := pivot(avatar,Vector3(side*0.145,0.66,0))
-		box(leg,Vector3(0,-0.22,0),Vector3(0.23,0.44,0.25),pants)
-		box(leg,Vector3(0,-0.44,0),Vector3(0.235,0.10,0.26),Color("#63849a"))
-		box(leg,Vector3(0,-0.55,-0.05),Vector3(0.25,0.19,0.35),Color("#754828"))
-		limbs.append(leg)
-		var arm := pivot(avatar,Vector3(side*0.31,1.17,0))
-		ellipsoid(arm,Vector3(0,-0.13,0),Vector3(0.20,0.30,0.22),shirt)
-		ellipsoid(arm,Vector3(0,-0.33,0),Vector3(0.17,0.22,0.17),skin)
-		limbs.append(arm)
+	# Authored 3D mesh based on the original female farmer sprite.
+	var farmer := preload("res://character/farmer.glb").instantiate() as Node3D
+	avatar.add_child(farmer)
+	farmer.rotation.y = PI
+	for part in ["Leg_L","Arm_L","Leg_R","Arm_R"]:
+		limbs.append(farmer.find_child(part,true,false) as Node3D)
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -732,7 +747,7 @@ func make_hud() -> void:
 	title.add_theme_font_size_override("font_size",27)
 	lines.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text="Propriedade  ·  Protótipo 3D 0.2"
+	subtitle.text="Propriedade  ·  Protótipo 3D 0.3"
 	lines.add_child(subtitle)
 	clock=Label.new()
 	lines.add_child(clock)
@@ -810,9 +825,11 @@ func smoke_test() -> void:
 	await get_tree().physics_frame
 	var failures:=0
 	var checks:=[
+		["casa atual com telhado de palha",is_instance_valid(find_child("AuthoredCottage",true,false)) and is_instance_valid(find_child("ThatchCourse_-1_0",true,false))],
 		["materiais originais do terreno",terrain_mesh.mesh.get_surface_count() >= 4],
 		["textura de água",water_material.get_shader_parameter("water_pixels") is Texture2D],
-		["membros articulados",limbs.size()==4],
+		["membros articulados",limbs.size()==4 and limbs.all(func(n): return is_instance_valid(n))],
+		["modelo 3D com joelhos e cotovelos",is_instance_valid(avatar.find_child("Knee_L",true,false)) and is_instance_valid(avatar.find_child("Elbow_R",true,false))],
 		["30 canteiros",beds.size()==30],
 		["nascimento livre",can_walk(SPAWN)],
 		["casa bloqueada",not can_walk(HOUSE)],

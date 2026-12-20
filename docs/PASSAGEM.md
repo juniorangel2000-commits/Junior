@@ -1,3 +1,14 @@
+# Passagem de trabalho — experimento 3D 0.3
+
+- **Atualizado em:** 2026-12-19
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, `prototype-3d/` 0.3.
+- **Correção solicitada por Junior:** a casa da 0.2 usava uma arte antiga. A casa ativa em `src/house-sprites.ts` usa `authored-cottage.png`; reconstruída com palha dourada, madeira escura, porta central, duas janelas, degraus e chaminé de pedra. Texturas recortadas da sprite ativa. Laterais/traseira interpretadas em 3D.
+- **Personagem:** malha original 3D construída com script Blender, exportada em GLB e integrada ao protótipo. Macacão, botas, camisa creme, olhos estilizados, franja e coque. Pivôs articulados para braços e pernas, joelhos e cotovelos preparados; caminhada provisória. Etapas visuais em `prototype-3d/character/etapas.jpg`.
+- **Validação:** Godot 4.8 importação, 14/14 smoke tests, exportação GLTF aprovada. Prévias são renders offline, não captura de gameplay. Sem teste físico iPhone/janela nem suíte npm 2D (checkout parcial). Main e arquivos existentes do 2D intactos; nenhuma release pública.
+- **Próximo passo:** solicitar aprovação visual de casa e personagem, com atenção às proporções e leitura na câmera; animar personagem, depois modelar outros objetos com as sprites em uso. Validar Web e desempenho móvel.
+
+---
+
 # Passagem de trabalho — experimento 3D 0.2
 
 - **Atualizado em:** 2026-12-19

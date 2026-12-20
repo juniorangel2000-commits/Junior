@@ -1,14 +1,20 @@
-# After Rain 3D — Protótipo 0.2
+# After Rain 3D — Protótipo 0.3
 
 Experimento independente, preservando a linha 2D e a identidade visual original.
 Não é uma conversão completa nem uma versão publicada para iPhone.
 
-![Prévia da propriedade 0.2](previa-geometria.jpg)
+![Prévia da propriedade 0.3](previa-geometria.jpg)
 
 A imagem é uma **renderização offline da geometria e texturas exportadas pelo
 próprio projeto Godot**, em enquadramento de inspeção. A iluminação offline
 não equivale ao shader e à HUD em execução. A versão 0.1 continua recuperável
 pelo commit `4fab9bda33fba3ca6fd53fe626b4494408d2102f`.
+
+## Comparação da casa
+
+À esquerda a sprite ativa do jogo 2D, à direita o modelo experimental corrigido.
+
+![Comparação 2D e 3D](comparacao-casa.jpg)
 
 ## Abrir
 
@@ -26,28 +32,34 @@ pelo commit `4fab9bda33fba3ca6fd53fe626b4494408d2102f`.
 
 Também há direcionais e botões de ação na HUD provisória.
 
-## Direção artística 0.2
+## Direção artística 0.3
 
 - Sem fotorrealismo: malhas estilizadas, câmera superior ortográfica e
   amostragem de textura pixelada com mipmaps para limitar cintilação.
 - Texturas locais derivadas dos **atlas originais do After Rain**:
   `public/assets/visual/terrain/ground-materials.png`,
-  `public/assets/visual/architecture/starter-cottage.png`,
+  `public/assets/visual/architecture/authored-cottage.png` (casa atual),
+  `public/assets/visual/architecture/starter-cottage.png` (materiais auxiliares),
   `public/assets/visual/nature/reference-trees.png` e
   `public/assets/ui/toolbar-icons.png`. O script `rebuild-textures.sh`
   permite refazer os recortes a partir da árvore original (ImageMagick).
   O mapa usa materiais de 96px/3 tiles, como o jogo 2D.
-- Casa aproximada da sprite starter-cottage: reboco, telhas terracota, tábua
-  da porta, venezianas verdes, floreiras, dormer, trepadeira, lanterna e
-  fundação de pedra. A geometria 3D é nova, não uma projeção da fachada 2D.
+- Casa baseada em `authored-cottage.png`, usada em `src/house-sprites.ts`:
+  telhado dourado de palha em duas águas, estrutura de madeira, duas janelas
+  de quatro folhas, porta central, degraus e chaminé de pedra. As fachadas
+  laterais/traseira são interpretações tridimensionais.
 - Troncos ramificados, raízes e copas assimétricas com amostras da própria
   vegetação original; a malha das árvores é agrupada por material.
 - Solo arado, margem orgânica com superfície alinhada à colisão, água
   animada com a textura original e pequenos grupos de flores.
 - Personagem feminino 3D baseado na sprite
   `public/assets/visual/characters/farmer-female/Idle/rotations/south.png`:
-  macacão jeans, camiseta creme, botas e cabelo castanho. Quatro membros
-  articulados, locomoção do protótipo anterior; ainda não é a rig final.
+  macacão jeans, camiseta creme, botas, franja e coque castanhos. Modelo GLB
+  construído pelo script Blender `character/build_farmer.py`. Pivôs de
+  quadris, ombros, joelhos e cotovelos; caminhada animada por rotação de
+  quadris e ombros. Animações completas ainda pendentes.
+  
+  ![Estudo de modelagem do personagem](character/etapas.jpg)
 - HUD com a paleta verde/madeira e o ícone original da mochila; é uma
   adaptação experimental, não a migração do inventário e Almanaque 2D.
 
@@ -72,7 +84,7 @@ godot --headless --path prototype-3d --editor --import --quit
 godot --headless --path prototype-3d -- --smoke-test
 ```
 
-12 testes smoke aprovados: materiais originais, textura de água, membros,
+14 testes smoke aprovados: casa atual, materiais originais, textura de água, membros, pivôs,
 30 canteiros, spawn, casa, lago, porta fechada, abertura, coleta, ciclo
 plantar/regar/colher, movimento. Exportação GLTF aprovada. Comparação visual
 offline com 0.1 e arte 2D. Sem captura interativa ou teste físico de iPhone
