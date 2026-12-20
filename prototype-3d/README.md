@@ -1,4 +1,4 @@
-# After Rain 3D — Protótipo 0.5
+# After Rain 3D — Protótipo 0.6
 
 Primeira propriedade jogável do projeto de reconstrução do After Rain em 3D.
 O objetivo é migrar os mapas e sistemas da edição 2D mantendo a identidade visual original.
@@ -62,6 +62,31 @@ Os modelos vêm da edição Standard do **Stylized Nature MegaKit**, da
 Quaternius, sob **CC0 1.0**. As texturas compartilhadas foram redimensionadas
 para até 512 pixels por lado. [Biblioteca original](https://quaternius.com/packs/stylizednaturemegakit.html) · [Licença CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 
+## Cercado, objetos e animações 0.6
+
+- O **Medieval Village MegaKit** fornece a nova cerca do canteiro e os
+  módulos do abrigo do cercado a leste da casa. O portão do canteiro
+  conserva a interação original. A entrada sul do cercado de animais é
+  aberta. [Biblioteca original](https://quaternius.com/packs/medievalvillagemegakit.html)
+- O **Fantasy Props MegaKit** fornece banco, barril, balde, caixa de cultivo,
+  lanterna e cenouras visíveis no canteiro maduro. A lanterna ilumina o abrigo
+  ao anoitecer. [Biblioteca original](https://quaternius.com/packs/fantasypropsmegakit.html)
+- Vaca e cavalo da Quaternius ficam no novo cercado. Eles alternam entre
+  caminhar, pastar e repousar. Pressione E ou o botão de ação estando ao lado
+  de um animal para acariciá-lo. Os modelos com os clipes originais foram
+  obtidos no Poly Pizza após falha no link direto da biblioteca.
+  [Ultimate Animated Animal Pack](https://quaternius.com/packs/ultimateanimatedanimals.html) ·
+  [Vaca](https://poly.pizza/m/26zM1outCr) · [Cavalo](https://poly.pizza/m/qvTrSG9pZF)
+- O **KayKit Adventurers 2.0 Free**, de Kay Lousberg, fornece a base dos
+  movimentos de repouso, caminhada e corrida adaptados aos braços, cotovelos,
+  pernas e joelhos da fazendeira original. `character/adapt_kaykit_motion.py`
+  gera as curvas a partir da pasta `Animations/gltf/Rig_Medium` do pacote.
+  [Biblioteca original](https://kaylousberg.itch.io/kaykit-adventurers)
+
+Todos os assets de terceiros usados nesta etapa são CC0. A seleção inclui
+malhas glTF texturizadas, atlas de até 512 pixels por lado para arquitetura e
+objetos, cercas agrupadas por malha e três clipes ativos por animal.
+
 ### Reproduzir os materiais e a casa
 
 ```sh
@@ -95,11 +120,12 @@ godot --headless --path prototype-3d --editor --import --quit
 godot --headless --path prototype-3d -- --smoke-test
 ```
 
-19 testes smoke aprovados na Godot 4.7.2, incluindo a vegetação instanciada,
-a casa com telhado de palha, colisões, a coleta de pedras, o cultivo e os
-controles. A exportação glTF contém a vegetação. A validação de desempenho
-no iPhone físico está pendente. O check e os testes npm da edição 2D
-dependem dos arquivos fora do checkout parcial.
+25 testes smoke aprovados na Godot 4.4.1 e na 4.7.2, incluindo a casa, colisões, coleta,
+cultivo, abertura da porteira, entrada do cercado, passeio e carinho dos
+animais e animação dos pivôs originais da fazendeira. A exportação glTF
+permite inspecionar a geometria offline. A validação de desempenho em
+iPhone físico está pendente. O check e os testes npm da edição 2D dependem
+dos arquivos fora do checkout parcial.
 
 ## Migração dos sistemas
 

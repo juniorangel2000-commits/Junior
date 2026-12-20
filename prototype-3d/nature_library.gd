@@ -41,9 +41,13 @@ func placement(mesh: Mesh, position: Vector3, height: float, angle: float) -> Tr
 
 
 func add_static(model: PackedScene, position: Vector3, height: float, angle: float) -> void:
+	add_static_transform(model, placement(mesh_for(model), position, height, angle))
+
+
+func add_static_transform(model: PackedScene, pose: Transform3D) -> void:
 	if not batches.has(model):
 		batches[model] = [] as Array[Transform3D]
-	batches[model].append(placement(mesh_for(model), position, height, angle))
+	batches[model].append(pose)
 
 
 func add_resource(parent: Node3D, model: PackedScene, height: float, angle: float) -> void:

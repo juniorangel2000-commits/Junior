@@ -5,6 +5,20 @@ const SPAWN := Vector3(24.5, 0.0, 20.0)
 const HOUSE := Vector3(24.5, 0, 13.2)
 const POND := Vector2(36.5, 30.5)
 const NatureLibrary := preload("res://nature_library.gd")
+const FarmerMotion := preload("res://farmer_motion.gd")
+const PaddockAnimal := preload("res://paddock_animal.gd")
+const PADDOCK := Rect2(31, 9.5, 8, 7)
+const PADDOCK_DOOR_X := 35
+const FENCE := preload("res://packs/medieval/Prop_WoodenFence_Single.gltf")
+const SHELTER_WALL := preload("res://packs/medieval/Wall_Plaster_Straight.gltf")
+const SHELTER_ROOF := preload("res://packs/medieval/Roof_RoundTiles_4x4.gltf")
+const BENCH := preload("res://packs/fantasy/Bench.gltf")
+const CRATE := preload("res://packs/fantasy/FarmCrate_Carrot.gltf")
+const CARROT := preload("res://packs/fantasy/Carrot.gltf")
+const BUCKET := preload("res://packs/fantasy/Bucket_Wooden_1.gltf")
+const BARREL := preload("res://packs/fantasy/Barrel.gltf")
+const LANTERN := preload("res://packs/fantasy/Lantern_Wall.gltf")
+
 var rng := RandomNumberGenerator.new()
 var materials := {}
 var colliders: Array[Rect2] = []
@@ -15,7 +29,9 @@ var gate_open := false
 var gate_rect := Rect2(16, 16.32, 1, 0.30)
 var player: CharacterBody3D
 var avatar: Node3D
-var limbs: Array[Node3D] = []
+var farmer_motion: AnimationPlayer
+var paddock_animals: Array[Node3D] = []
+var shed_light: OmniLight3D
 var camera: Camera3D
 var sun: DirectionalLight3D
 var atmosphere: Environment
@@ -28,7 +44,6 @@ var wood := 0
 var stone := 0
 var harvest := 0
 var minutes := 8.0 * 60
-var elapsed := 0.0
 var message := ""
 var message_time := 0.0
 var zoom := 17.5
@@ -46,6 +61,7 @@ func _ready() -> void:
 	lighting()
 	terrain()
 	homestead()
+	build_paddock()
 	nature()
 	imported_nature = Node3D.new()
 	imported_nature.name = "ImportedNature"
@@ -289,16 +305,88 @@ func homestead() -> void:
 		box(well,Vector3(x,1.1,0),Vector3(0.13,2.2,0.13),Color("#73533c"))
 	box(well,Vector3(0,2.14,0),Vector3(1.8,0.16,0.16),Color("#73533c"))
 	box(well,Vector3(0,1.45,0),Vector3(0.035,1.3,0.035),Color("#c2aa7a"))
-	cylinder(well,Vector3(0,0.84,0),0.18,0.14,0.30,Color("#765138"))
+	place_well_props(well)
 	obstacle(Rect2(28.0,17.2,1.6,1.6))
 
+func asset_pose(asset: PackedScene, pos: Vector3, dims: Vector3, yaw: float) -> Transform3D:
+	var bounds := nature_library.mesh_for(asset).get_aabb()
+	var basis := Basis(Vector3.UP, yaw) * Basis.from_scale(dims / bounds.size)
+	var anchor := bounds.get_center()
+	anchor.y = bounds.position.y
+	return Transform3D(basis, pos - basis * anchor)
+
+func static_prop(asset: PackedScene, pos: Vector3, dims: Vector3, yaw := 0.0) -> void:
+	nature_library.add_static_transform(asset, asset_pose(asset, pos, dims, yaw))
+
+func prop_node(parent: Node3D, asset: PackedScene, pos: Vector3, dims: Vector3, yaw := 0.0) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = asset.resource_path.get_file().get_basename()
+	instance.mesh = nature_library.mesh_for(asset)
+	instance.transform = asset_pose(asset, pos, dims, yaw)
+	parent.add_child(instance)
+	return instance
+
+func place_well_props(well: Node3D) -> void:
+	prop_node(well, BUCKET, Vector3(0, 0.73, 0), Vector3(0.44, 0.31, 0.39))
+	static_prop(BENCH, Vector3(30.1, 0, 14.9), Vector3(1.5, 0.53, 0.43), -0.30)
+	obstacle(Rect2(29.38, 14.55, 1.44, 0.70))
+	static_prop(CRATE, Vector3(18.0, 0, 17.2), Vector3(0.70, 0.40, 0.54), 0.18)
+	obstacle(Rect2(17.64, 16.91, 0.72, 0.58))
+
 func fence_segment(parent: Node3D, position_: Vector3, vertical: bool) -> void:
-	var n := pivot(parent,position_)
-	if vertical: n.rotation.y = PI/2
-	for x in [-0.46,0.46]:
-		box(n,Vector3(x,0.57,0),Vector3(0.13,1.14,0.13),Color("#6c4c34"))
-	for y in [0.35,0.77]:
-		textured_box(n,Vector3(0,y,0),Vector3(0.95,0.12,0.09),"wood",Color("#d3b084"),Vector3(1,1,1))
+	const DIMS := Vector3(1.02, 1.13, 0.14)
+	var angle := PI / 2 if vertical else 0.0
+	if parent == self:
+		static_prop(FENCE, position_, DIMS, angle)
+	else:
+		prop_node(parent, FENCE, position_, DIMS, angle)
+
+func build_paddock() -> void:
+	var shelter := pivot(self, Vector3(34.0, 0, 10.9))
+	shelter.name = "PaddockShelter"
+	prop_node(shelter, SHELTER_WALL, Vector3(0, 0, -0.93), Vector3(3.05, 1.85, 0.21))
+	var side_dims := Vector3(1.85, 1.85, 0.21)
+	prop_node(shelter, SHELTER_WALL, Vector3(-1.46, 0, 0), side_dims, PI / 2)
+	prop_node(shelter, SHELTER_WALL, Vector3(1.46, 0, 0), side_dims, -PI / 2)
+	prop_node(shelter, SHELTER_ROOF, Vector3(0, 1.68, 0), Vector3(3.58, 1.32, 2.43))
+	prop_node(shelter, BARREL, Vector3(1.10, 0, 0.55), Vector3(0.59, 0.73, 0.59))
+	prop_node(shelter, LANTERN, Vector3(1.44, 1.23, 0.90), Vector3(0.31, 0.47, 0.31))
+	shed_light = OmniLight3D.new()
+	shed_light.position = Vector3(1.44, 1.48, 1.08)
+	shed_light.light_color = Color("#ffb472")
+	shed_light.omni_range = 3.7
+	shed_light.light_energy = 0
+	shelter.add_child(shed_light)
+	obstacle(Rect2(32.45, 9.95, 3.1, 1.88))
+
+	for x in range(int(PADDOCK.position.x), int(PADDOCK.end.x)):
+		var center := x + 0.5
+		var back_z := PADDOCK.position.y
+		var front_z := PADDOCK.end.y
+		fence_segment(self, Vector3(center, 0, back_z), false)
+		obstacle(Rect2(x, back_z - 0.08, 1.0, 0.16))
+		if x != PADDOCK_DOOR_X:
+			fence_segment(self, Vector3(center, 0, front_z), false)
+			obstacle(Rect2(x, front_z - 0.08, 1.0, 0.16))
+	for i in range(int(PADDOCK.size.y)):
+		var z := PADDOCK.position.y + i + 0.5
+		for x in [PADDOCK.position.x, PADDOCK.end.x]:
+			fence_segment(self, Vector3(x, 0, z), true)
+			obstacle(Rect2(x - 0.08, z - 0.5, 0.16, 1.0))
+
+	add_paddock_animal("Vaca", preload("res://packs/animals/Cow.glb"), [
+		Vector3(33.0, 0, 13.3), Vector3(33.2, 0, 15.0), Vector3(34.4, 0, 14.1)
+	], 0.29)
+	add_paddock_animal("Cavalo", preload("res://packs/animals/Horse.glb"), [
+		Vector3(37.3, 0, 13.0), Vector3(37.2, 0, 14.8), Vector3(36.8, 0, 14.0)
+	], 0.34)
+
+func add_paddock_animal(label: String, asset: PackedScene, route: PackedVector3Array, scale_factor: float) -> void:
+	var animal := PaddockAnimal.new()
+	add_child(animal)
+	animal.name = label
+	animal.setup(label, asset, route, scale_factor)
+	paddock_animals.append(animal)
 
 func tree(p: Vector3, pine: bool, size_: float) -> void:
 	var variants := NatureLibrary.PINES if pine else NatureLibrary.OAKS
@@ -335,7 +423,7 @@ func nature() -> void:
 		var p := Vector3(o.x+0.5,0,o.y+0.5)
 		var kind: String = o.kind
 		if p.x>11 and p.x<29 and p.z>9 and p.z<19: continue
-		if pond_distance(Vector2(p.x,p.z))<0.12: continue
+		if pond_distance(Vector2(p.x,p.z))<0.12 or PADDOCK.grow(0.6).has_point(Vector2(p.x,p.z)): continue
 		if kind.begins_with("oak") or kind.begins_with("pine"):
 			tree(p,kind.begins_with("pine"),rng.randf_range(0.8,1.12))
 		elif kind.begins_with("lakeRock"):
@@ -344,7 +432,7 @@ func nature() -> void:
 	for i in range(52):
 		var p := Vector3(rng.randf_range(8,43),0,rng.randf_range(6,37))
 		if not (p.z<8.5 or p.x<10.2 or p.x>42 or p.z>35): continue
-		if pond_distance(Vector2(p.x,p.z))<0.16 or not can_walk(p): continue
+		if pond_distance(Vector2(p.x,p.z))<0.16 or not can_walk(p) or PADDOCK.grow(0.6).has_point(Vector2(p.x,p.z)): continue
 		tree(p,i%3!=0,rng.randf_range(0.72,1.08))
 	var blades := SurfaceTool.new()
 	blades.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -408,8 +496,9 @@ func make_player() -> void:
 	var farmer := preload("res://character/farmer.glb").instantiate() as Node3D
 	avatar.add_child(farmer)
 	farmer.rotation.y = PI
-	for part in ["Leg_L","Arm_L","Leg_R","Arm_R"]:
-		limbs.append(farmer.find_child(part,true,false) as Node3D)
+	farmer_motion = FarmerMotion.new()
+	farmer.add_child(farmer_motion)
+	farmer_motion.setup(farmer)
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -425,7 +514,9 @@ func movement() -> Vector2:
 	return (d+touch_dir).limit_length(1)
 
 func move_player(d: Vector2, delta: float) -> void:
-	var speed := 4.8 if Input.is_physical_key_pressed(KEY_SHIFT) else 3.3
+	var running := Input.is_physical_key_pressed(KEY_SHIFT)
+	var speed := 4.8 if running else 3.3
+	var start := player.position
 	var step := Vector3(d.x,0,d.y)*speed*delta
 	var candidate := player.position+Vector3(step.x,0,0)
 	if can_walk(candidate): player.position=candidate
@@ -433,13 +524,10 @@ func move_player(d: Vector2, delta: float) -> void:
 	if can_walk(candidate): player.position=candidate
 	if d.length()>0.05:
 		avatar.rotation.y = atan2(-d.x,-d.y)
-	var swing := sin(elapsed*10)*0.58*d.length()
-	for i in range(limbs.size()):
-		limbs[i].rotation.x = swing * (1 if i==0 or i==3 else -1)
+	farmer_motion.locomotion(player.position.distance_squared_to(start) > 0.000001, running)
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player): return
-	elapsed += delta
 	minutes = fposmod(minutes+delta*4,1440)
 	move_player(movement(),delta)
 	camera.position = camera.position.lerp(player.position+Vector3(0,17,14),minf(delta*5,1))
@@ -448,6 +536,7 @@ func _physics_process(delta: float) -> void:
 	sun.light_energy = 0.13+daylight*1.1
 	sun.light_color = Color("#adc9ef").lerp(Color("#fff0cc"),daylight)
 	atmosphere.ambient_light_energy = 0.38+daylight*0.55
+	shed_light.light_energy = (1.0 - smoothstep(0.0, 0.45, daylight)) * 1.3
 	message_time=maxf(0,message_time-delta)
 	update_hud()
 
@@ -469,6 +558,13 @@ func nearest_action() -> Dictionary:
 		if d<best and gate_dist>0.85:
 			best=d
 			found={"kind":"bed","record":b,"label":["Plantar","Regar e amadurecer","Colher"][b.state]}
+	if not PADDOCK.has_point(Vector2(player.position.x, player.position.z)):
+		return found
+	for animal in paddock_animals:
+		var d := player.position.distance_to(animal.position)
+		if d < best:
+			best = d
+			found = {"kind": "animal", "record": animal, "label": "Acariciar " + animal.label.to_lower()}
 	return found
 
 func interact() -> void:
@@ -488,6 +584,10 @@ func interact() -> void:
 			if r.kind=="wood": wood+=1
 			else: stone+=1
 			notify_player("+1 Madeira" if r.kind=="wood" else "+1 Pedra")
+		"animal":
+			var animal: Node3D = target.record
+			animal.pause(&"Idle", 3.0)
+			notify_player(animal.label + " se acalmou com o carinho.")
 		"bed":
 			var b: Dictionary = target.record
 			match b.state:
@@ -498,8 +598,10 @@ func interact() -> void:
 					b.state=1
 					notify_player("Semente plantada")
 				1:
-					b.plant.scale=Vector3.ONE*1.45
-					ellipsoid(b.plant,Vector3(0,0.10,0),Vector3(0.32,0.26,0.32),Color("#d5a96d"))
+					for seedling in b.plant.get_children():
+						seedling.queue_free()
+					for row in [-1, 0, 1]:
+						prop_node(b.plant, CARROT, Vector3(row * 0.24, -0.14, row * 0.12), Vector3(0.19, 0.48, 0.22), row * 0.7)
 					b.state=2
 					notify_player("Cultivo regado · crescimento acelerado")
 				2:
@@ -565,7 +667,7 @@ func make_hud() -> void:
 	title.add_theme_font_size_override("font_size",27)
 	lines.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text="Propriedade  ·  Protótipo 3D 0.5"
+	subtitle.text="Propriedade  ·  Protótipo 3D 0.6"
 	lines.add_child(subtitle)
 	clock=Label.new()
 	lines.add_child(clock)
@@ -651,9 +753,15 @@ func smoke_test() -> void:
 		["grama em malha",is_instance_valid(find_child("MeadowBlades",true,false))],
 		["casa em grupos de materiais",find_child("SculptedCottage",true,false).get_child_count()>=20],
 		["textura de água",water_material.get_shader_parameter("water_pixels") is Texture2D],
-		["membros articulados",limbs.size()==4 and limbs.all(func(n): return is_instance_valid(n))],
+		["três clipes com oito pivôs", farmer_motion.get_animation_list().size() == 3
+			and farmer_motion.get_animation("walk").get_track_count() == 8],
 		["modelo 3D com joelhos e cotovelos",is_instance_valid(avatar.find_child("Knee_L",true,false)) and is_instance_valid(avatar.find_child("Elbow_R",true,false))],
 		["30 canteiros",beds.size()==30],
+		["cercado modular e entrada livre",is_instance_valid(find_child("PaddockShelter",true,false))
+			and not can_walk(Vector3(32.5,0,PADDOCK.end.y)) and can_walk(Vector3(35.5,0,PADDOCK.end.y))],
+		["dois animais com clipes", paddock_animals.size() == 2 and paddock_animals.all(
+			func(animal): return animal.animation.has_animation("Walk") and animal.animation.has_animation("Eating")
+		)],
 		["nascimento livre",can_walk(SPAWN)],
 		["casa bloqueada",not can_walk(HOUSE)],
 		["lago bloqueado",not can_walk(Vector3(POND.x,0,POND.y))],
@@ -672,11 +780,29 @@ func smoke_test() -> void:
 	player.position=beds[0].node.position
 	interact()
 	interact()
+	checks.append(["cultivo maduro usa cenouras 3D", beds[0].state == 2
+		and beds[0].plant.get_children().filter(func(n): return n.mesh == nature_library.mesh_for(CARROT)).size() == 3])
 	interact()
 	checks.append(["ciclo cultivo",harvest==1 and beds[0].state==0])
-	player.position=SPAWN
-	move_player(Vector2.RIGHT,0.1)
-	checks.append(["movimento",player.position.x>SPAWN.x])
+	var cow := paddock_animals[0]
+	var original_position := cow.position
+	cow.wait_time = 0.0
+	cow._physics_process(0.25)
+	checks.append(["vaca caminha dentro do cercado", cow.position.distance_to(original_position) > 0.1
+		and PADDOCK.has_point(Vector2(cow.position.x, cow.position.z)) and cow.animation.current_animation == &"Walk"])
+	player.position = cow.position + Vector3(0, 0, 0.1)
+	interact()
+	checks.append(["carinho faz a vaca parar", cow.wait_time > 0.0 and cow.animation.current_animation == &"Idle"])
+	player.position = SPAWN
+	move_player(Vector2.RIGHT, 0.1)
+	checks.append(["movimento",player.position.x>SPAWN.x and farmer_motion.current_animation == &"walk"])
+	var knee := avatar.find_child("Knee_L", true, false) as Node3D
+	farmer_motion.stop()
+	farmer_motion.play("walk")
+	farmer_motion.seek(0.17, true)
+	var angle_a := knee.rotation.x
+	farmer_motion.seek(0.40, true)
+	checks.append(["caminhada anima o joelho original", absf(knee.rotation.x - angle_a) > 0.05])
 	for check in checks:
 		print(("PASS " if check[1] else "FAIL ")+check[0])
 		if not check[1]: failures+=1

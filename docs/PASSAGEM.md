@@ -1,3 +1,13 @@
+# Passagem de trabalho — After Rain 3D 0.6
+
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto em `prototype-3d/`.
+- **Pedido do Junior:** incorporar os cinco pacotes 3D avaliados ou usar equivalentes melhores para elevar a qualidade do After Rain.
+- **Entrega:** Stylized Nature permanece na vegetação e pedras. Medieval Village dá forma à cerca e ao abrigo do novo cercado. Fantasy Props entra no poço, cenário e canteiros maduros. Vaca e cavalo animados da Quaternius, obtidos via Poly Pizza, caminham e pastam no cercado. É possível acariciá-los. Três movimentos do KayKit Adventurers 2.0 Free foram adaptados aos oito pivôs da fazendeira original. A casa original foi mantida.
+- **Validação:** 19 verificações na base com Godot 4.7.2 e 25 na 0.6 com Godot 4.4.1 e 4.7.2. Os testes cobrem regressões da casa, coleta, plantio, a cerca e sua entrada, locomoção, afago e o movimento do joelho da personagem. Exportação glTF aprovada. O check e os testes npm da versão 2D foram tentados, mas o checkout parcial não contém os arquivos necessários. Sem medição em iPhone físico.
+- **Próxima etapa:** migrar inventário, vigor, calendário e produção com testes de equivalência à versão 2D. Ligar o cercado a alimentação e produção quando o estado dos animais for persistente, antes de estender os kits aos demais mapas.
+
+---
+
 # Passagem de trabalho — After Rain 3D 0.5
 
 - **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto em `prototype-3d/`.
