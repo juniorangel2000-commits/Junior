@@ -125,6 +125,20 @@ O teste de procedência confere todas as malhas do cenário em execução.
 Ele cobre as superfícies do terreno e da água separadamente e trata a
 fazendeira e os animais como atores. O mercado é um ponto do cenário.
 
+### Animais e chão na Vila 0.8.1
+
+A vaca e o cavalo têm malhas arredondadas, pelagem fosca pintada e os clipes
+de caminhar, pastar e repousar da Quaternius. Cada animal usa uma malha com um
+material. A vaca tem manchas castanhas e o cavalo tem uma estrela clara.
+O script `art/refine_animals.py` regenera as versões `CowRounded.glb` e
+`HorseRounded.glb` a partir dos GLB CC0 de origem do mesmo pacote.
+
+O pasto tem elevações suaves e o banco da margem desce em direção à água.
+As fundações, o cercado e os canteiros têm platôs. A personagem acompanha a
+altura do terreno e os animais continuam seguindo seus trajetos dentro da
+cerca. As texturas do Handpainted Farm Starter Kit são usadas para compor a
+grama e as trilhas com terra compactada, cascalho e bordas irregulares.
+
 ### Montagem local na Godot
 
 A Fab Standard License permite trabalhar com os modelos-fonte em um projeto

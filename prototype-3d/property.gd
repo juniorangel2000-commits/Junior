@@ -143,7 +143,7 @@ func cylinder(parent: Node3D, pos: Vector3, top: float, bottom: float, height: f
 func pivot(parent: Node3D, pos: Vector3) -> Node3D:
 	var n := Node3D.new()
 	parent.add_child(n)
-	n.position = pos
+	n.position = rooted(pos) if parent == self else pos
 	return n
 
 func obstacle(rect: Rect2) -> void:
@@ -194,20 +194,58 @@ func ground_kind(p: Vector2) -> String:
 		"path": return "path"
 		_: return "grass"
 
-func mirrored_uv(p: Vector2, cell: Vector2) -> Vector2:
-	var uv := p / 3.0 - cell
-	if posmod(int(cell.x),2) == 1: uv.x = 1.0-uv.x
-	if posmod(int(cell.y),2) == 1: uv.y = 1.0-uv.y
-	return uv
+func ground_height(p: Vector2) -> float:
+	var shore := pond_distance(p)
+	if not village_active:
+		return -0.32 if shore < 0.0 else -0.035
+	var rolling := 0.15*sin(p.x*0.46+p.y*0.17) + 0.13*cos(p.y*0.52-p.x*0.18)
+	var meadow_rise := exp(-Vector2((p.x-13.0)/6.2,(p.y-27.0)/4.7).length_squared()) * 0.52
+	var wooded_rise := exp(-Vector2((p.x-35.0)/8.0,(p.y-5.8)/2.3).length_squared()) * 0.36
+	var relief := (rolling + meadow_rise + wooded_rise) * smoothstep(0.72, 2.1, trail_distance(p))
+	for level_lot: Rect2 in [
+		Rect2(11.7, 9.5, 8.4, 8.4), Rect2(21.0, 10.0, 6.85, 6.0),
+		Rect2(30.7, 9.25, 8.55, 7.5), VillageScenery.MARKET_AREA,
+		Rect2(28.0, 17.0, 2.0, 2.0),
+	]:
+		var closest := p.clamp(level_lot.position, level_lot.end)
+		relief *= smoothstep(0.0, 1.5, p.distance_to(closest))
+	var bank := smoothstep(-0.125, 0.13, shore)
+	return lerpf(-0.36, -0.035 + relief * smoothstep(0.03, 0.36, shore), bank)
+
+func foot_height(p: Vector3) -> float:
+	return ground_height(Vector2(p.x, p.z)) + 0.035 if village_active else 0.0
+
+func rooted(p: Vector3) -> Vector3:
+	return p + Vector3.UP * foot_height(p)
 
 func terrain() -> void:
-	# New painted 256px original materials cover three world tiles.
-	# A single mesh has one surface for each material, not one node per tile.
+	# Grade compartilhada entre materiais, para manter as normais contínuas.
+	const STEP := 0.25
+	const WIDTH := 165
+	const DEPTH := 149
+	const ORIGIN := Vector2(5, 3)
+	var heights := PackedFloat32Array()
+	heights.resize(WIDTH * DEPTH)
+	for z in DEPTH:
+		for x in WIDTH:
+			heights[z * WIDTH + x] = ground_height(ORIGIN + Vector2(x, z) * STEP)
+
+	var normals := PackedVector3Array()
+	normals.resize(WIDTH * DEPTH)
+	for z in DEPTH:
+		for x in WIDTH:
+			var west := maxi(x-1, 0)
+			var east := mini(x+1, WIDTH-1)
+			var north := maxi(z-1, 0)
+			var south := mini(z+1, DEPTH-1)
+			var dx := (heights[z*WIDTH+east] - heights[z*WIDTH+west]) / ((east-west)*STEP)
+			var dz := (heights[south*WIDTH+x] - heights[north*WIDTH+x]) / ((south-north)*STEP)
+			normals[z*WIDTH+x] = Vector3(-dx, 1, -dz).normalized() if village_active else Vector3.UP
+
 	var surfaces := {}
-	var step := 0.25
-	for z in range(12,160):
-		for x in range(20,184):
-			var p := Vector2(x*step,z*step)
+	for z in DEPTH-1:
+		for x in WIDTH-1:
+			var p := ORIGIN + Vector2(x,z)*STEP
 			var mid := p + Vector2(0.125,0.125)
 			var kind := ground_kind(mid)
 			if not surfaces.has(kind):
@@ -215,14 +253,15 @@ func terrain() -> void:
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				surfaces[kind] = st
 			var surface: SurfaceTool = surfaces[kind]
-			var shade := 0.90 + 0.10*sin(mid.x*0.28+cos(mid.y*0.26))
-			var corners := [p,p+Vector2(step,0),p+Vector2(0,step),p+Vector2(step,step)]
-			for idx in [0,1,2,1,3,2]:
-				var v: Vector2 = corners[idx]
-				surface.set_uv(Vector2((v.x-5.0)/41.0,(v.y-3.0)/37.0))
+			for offset: Vector2i in [Vector2i(0,0), Vector2i(1,0), Vector2i(0,1),
+					Vector2i(1,0), Vector2i(1,1), Vector2i(0,1)]:
+				var index := (z + offset.y) * WIDTH + x + offset.x
+				var v := p + Vector2(offset)*STEP
+				var shade := 0.94 + 0.06*sin(v.x*0.28+cos(v.y*0.26))
+				surface.set_uv((v-ORIGIN) / Vector2(41,37))
 				surface.set_color(Color(shade,shade,shade))
-				surface.set_normal(Vector3.UP)
-				surface.add_vertex(Vector3(v.x,-0.32 if pond_distance(v)<0 else -0.035,v.y))
+				surface.set_normal(normals[index])
+				surface.add_vertex(Vector3(v.x,heights[index],v.y))
 	var ground := ArrayMesh.new()
 	for kind in surfaces:
 		var surface: SurfaceTool = surfaces[kind]
@@ -233,6 +272,7 @@ func terrain() -> void:
 		m.vertex_color_use_as_albedo = true
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		surface.set_material(m)
+		surface.index()
 		surface.commit(ground)
 	terrain_mesh = MeshInstance3D.new()
 	terrain_mesh.name = "VillageGround" if village_active else "OriginalGroundMaterials"
@@ -338,7 +378,7 @@ func asset_pose(asset: PackedScene, pos: Vector3, dims: Vector3, yaw: float) -> 
 	return Transform3D(basis, pos - basis * anchor)
 
 func static_prop(asset: PackedScene, pos: Vector3, dims: Vector3, yaw := 0.0) -> void:
-	nature_library.add_static_transform(asset, asset_pose(asset, pos, dims, yaw))
+	nature_library.add_static_transform(asset, asset_pose(asset, rooted(pos), dims, yaw))
 
 func prop_node(parent: Node3D, asset: PackedScene, pos: Vector3, dims: Vector3, yaw := 0.0) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
@@ -408,10 +448,10 @@ func build_paddock() -> void:
 			fence_segment(self, Vector3(x, 0, z), true)
 			obstacle(Rect2(x - 0.08, z - 0.5, 0.16, 1.0))
 
-	add_paddock_animal("Vaca", preload("res://packs/animals/Cow.glb"), [
+	add_paddock_animal("Vaca", preload("res://packs/animals/CowRounded.glb"), [
 		Vector3(33.0, 0, 13.3), Vector3(33.2, 0, 15.0), Vector3(34.4, 0, 14.1)
 	], 0.29)
-	add_paddock_animal("Cavalo", preload("res://packs/animals/Horse.glb"), [
+	add_paddock_animal("Cavalo", preload("res://packs/animals/HorseRounded.glb"), [
 		Vector3(37.3, 0, 13.0), Vector3(37.2, 0, 14.8), Vector3(36.8, 0, 14.0)
 	], 0.34)
 
@@ -419,7 +459,7 @@ func add_paddock_animal(label: String, asset: PackedScene, route: PackedVector3A
 	var animal := PaddockAnimal.new()
 	add_child(animal)
 	animal.name = label
-	animal.setup(label, asset, route, scale_factor)
+	animal.setup(label, asset, route, scale_factor, foot_height)
 	paddock_animals.append(animal)
 
 func tree(p: Vector3, pine: bool, size_: float) -> void:
@@ -429,7 +469,7 @@ func tree(p: Vector3, pine: bool, size_: float) -> void:
 	else:
 		var variants := NatureLibrary.PINES if pine else NatureLibrary.OAKS
 		model = variants[posmod(roundi(p.x * 13 + p.z * 19), variants.size())]
-	nature_library.add_static(model, p, (5.1 if pine else 4.4) * size_, p.x + p.z * 2.0)
+	nature_library.add_static(model, rooted(p), (5.1 if pine else 4.4) * size_, p.x + p.z * 2.0)
 	obstacle(Rect2(p.x-0.36,p.z-0.36,0.72,0.72))
 
 func rock(p: Vector3) -> void:
@@ -538,7 +578,7 @@ func can_walk(p: Vector3) -> bool:
 func make_player() -> void:
 	player = CharacterBody3D.new()
 	add_child(player)
-	player.position = SPAWN
+	player.position = rooted(SPAWN)
 	avatar = pivot(player,Vector3.ZERO)
 	avatar_look = avatar
 	avatar.name = "Farmer"
@@ -572,9 +612,11 @@ func move_player(d: Vector2, delta: float) -> void:
 	if can_walk(candidate): player.position=candidate
 	candidate=player.position+Vector3(0,0,step.z)
 	if can_walk(candidate): player.position=candidate
+	player.position.y = foot_height(player.position)
 	if d.length()>0.05:
 		avatar.rotation.y = atan2(-d.x,-d.y)
-	farmer_motion.locomotion(player.position.distance_squared_to(start) > 0.000001, running)
+	var moved := Vector2(player.position.x-start.x, player.position.z-start.z).length_squared()
+	farmer_motion.locomotion(moved > 0.000001, running)
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player): return
@@ -728,7 +770,7 @@ func make_hud() -> void:
 	title.add_theme_font_size_override("font_size",27)
 	lines.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text="Propriedade  ·  Vila 3D 0.8" if village_active else "Propriedade  ·  Protótipo 3D 0.7"
+	subtitle.text="Propriedade  ·  Vila 3D 0.8.1" if village_active else "Propriedade  ·  Protótipo 3D 0.7"
 	lines.add_child(subtitle)
 	clock=Label.new()
 	lines.add_child(clock)
@@ -802,6 +844,13 @@ func update_hud() -> void:
 	var a:=nearest_action()
 	prompt.text=message if message_time>0 else (a.label+" · E" if not a.is_empty() else "WASD / setas para explorar")
 
+func animal_has_painted_coat(animal: Node3D) -> bool:
+	var skins: Array[Node] = animal.model.find_children("*", "MeshInstance3D", true, false)
+	if skins.size() != 1:
+		return false
+	var coat := skins[0] as MeshInstance3D
+	return coat.skin != null and coat.mesh.get_surface_count() == 1 and not coat.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR].is_empty()
+
 func smoke_test() -> void:
 	await get_tree().physics_frame
 	var failures:=0
@@ -826,6 +875,7 @@ func smoke_test() -> void:
 		["dois animais com clipes", paddock_animals.size() == 2 and paddock_animals.all(
 			func(animal): return animal.animation.has_animation("Walk") and animal.animation.has_animation("Eating")
 		)],
+		["pelagem pintada acompanha o esqueleto", paddock_animals.all(animal_has_painted_coat)],
 		["nascimento livre",can_walk(SPAWN)],
 		["casa bloqueada",not can_walk(HOUSE)],
 		["lago bloqueado",not can_walk(Vector3(POND.x,0,POND.y))],
@@ -837,6 +887,11 @@ func smoke_test() -> void:
 		checks.append(["cenário usa exclusivamente os dois novos pacotes", village_provenance_ok()])
 		checks.append(["trilha dá acesso ao mercado da vila", can_walk(Vector3(35.75,0,20.55))
 			and not can_walk(Vector3(34.9,0,23.1))])
+		checks.append(["pasto com relevo e fundação nivelada", ground_height(Vector2(13,27)) > 0.25
+			and absf(ground_height(Vector2(HOUSE.x,HOUSE.z)) + 0.035) < 0.01])
+		player.position = Vector3(13,0,27)
+		move_player(Vector2.ZERO, 0.1)
+		checks.append(["personagem acompanha a altura do chão", is_equal_approx(player.position.y, foot_height(player.position))])
 	player.position=Vector3(16.5,0,17.4)
 	interact()
 	checks.append(["porteira abre",gate_open and can_walk(Vector3(16.5,0,16.5))])
@@ -867,7 +922,8 @@ func smoke_test() -> void:
 	cow.wait_time = 0.0
 	cow._physics_process(0.25)
 	checks.append(["vaca caminha dentro do cercado", cow.position.distance_to(original_position) > 0.1
-		and PADDOCK.has_point(Vector2(cow.position.x, cow.position.z)) and cow.animation.current_animation == &"Walk"])
+		and PADDOCK.has_point(Vector2(cow.position.x, cow.position.z)) and cow.animation.current_animation == &"Walk"
+		and is_equal_approx(cow.position.y, foot_height(cow.position))])
 	player.position = cow.position + Vector3(0, 0, 0.1)
 	interact()
 	checks.append(["carinho faz a vaca parar", cow.wait_time > 0.0 and cow.animation.current_animation == &"Idle"])

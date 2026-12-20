@@ -106,7 +106,7 @@ func lake_edge(world: Node3D, center: Vector2) -> void:
 		if i % 4 == 0:
 			world.static_prop(asset("stone"), p, Vector3(0.67, 0.28, 0.53), angle)
 		else:
-			world.nature_library.add_static(asset("leaves" if i % 5 == 0 else "grass"), p, 0.26 + 0.035 * (i % 6), angle)
+			world.nature_library.add_static(asset("leaves" if i % 5 == 0 else "grass"), world.rooted(p), 0.26 + 0.035 * (i % 6), angle)
 	world.static_prop(asset("dock"), Vector3(33.32, -0.13, 27.65), Vector3(1.13, 0.23, 1.28), -0.70)
 
 
@@ -147,8 +147,8 @@ func vegetation(world: Node3D) -> void:
 			continue
 		var p := Vector3(point.x, -0.025, point.y)
 		if i % 9 == 0:
-			world.nature_library.add_static(asset("leaves"), p, rng.randf_range(0.16,0.32), rng.randf()*TAU)
+			world.nature_library.add_static(asset("leaves"), world.rooted(p), rng.randf_range(0.16,0.32), rng.randf()*TAU)
 		else:
-			world.nature_library.add_static(asset("grass"), p, rng.randf_range(0.12,0.31), rng.randf()*TAU)
+			world.nature_library.add_static(asset("grass"), world.rooted(p), rng.randf_range(0.12,0.31), rng.randf()*TAU)
 	for i in range(3):
 		world.static_prop(asset("pebble"), Vector3(24.5+sin(i*0.6)*0.15,0,16.15+i*0.57), Vector3(0.61,0.08,0.43), i*0.25)

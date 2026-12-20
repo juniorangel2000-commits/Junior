@@ -1,3 +1,14 @@
+# Passagem de trabalho — After Rain 3D, animais e chão 0.8.1
+
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto público em `prototype-3d/`. Cópia local da vila atualizada em `/workspace/After-Rain-Vila-3D/project.godot`.
+- **Pedido do Junior:** melhorar os animais e o chão da edição Vila.
+- **Entrega:** vaca e cavalo da Quaternius com silhuetas arredondadas e pelagem pintada por vértice, com os clipes do esqueleto original. O pasto ganhou relevo com platôs nos lotes e margens em declive. Pernas e pés acompanham o terreno. Trilhas ganham marcas de roda, cascalho e uma transição mais suave com a grama.
+- **Distribuição:** as malhas CC0 remodeladas entram no repositório. O cenário licenciado pela Fab permanece na cópia local. Regere o chão a partir das texturas do Handpainted Farm Starter Kit com `art/paint_village_ground.py`.
+- **Validação:** 32 verificações passaram na edição Vila com Godot 4.4.1 e 4.7.2. A base pública passou em 27. Os testes cobrem pelagem e skin, clipes, relevo, fundações niveladas e o contato com o chão. O checkout parcial continua sem os arquivos necessários para o check e os testes npm. Desempenho em iPhone físico pendente.
+- **Próxima etapa:** implementar o ciclo de um dia jogável com mochila, vigor, calendário e salvamento, usando a propriedade já montada.
+
+---
+
 # Passagem de trabalho — After Rain 3D, edição Vila 0.8
 
 - **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto público em `prototype-3d/`. Cópia local jogável com os modelos licenciados em `/workspace/After-Rain-Vila-3D/project.godot`.
