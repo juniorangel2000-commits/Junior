@@ -9,12 +9,19 @@ const FarmerMotion := preload("res://farmer_motion.gd")
 const PaddockAnimal := preload("res://paddock_animal.gd")
 const PADDOCK := Rect2(31, 9.5, 8, 7)
 const PADDOCK_DOOR_X := 35
-const FENCE := preload("res://packs/medieval/Prop_WoodenFence_Single.gltf")
-const SHELTER_WALL := preload("res://packs/medieval/Wall_Plaster_Straight.gltf")
-const SHELTER_ROOF := preload("res://packs/medieval/Roof_RoundTiles_4x4.gltf")
+const FENCE := preload("res://packs/handpainted/Fence_Long.glb")
+const SHELTER := preload("res://art/paddock-shelter.glb")
+const DRY_SOIL := preload("res://packs/handpainted/PlantingSpot_2.glb")
+const WET_SOIL := preload("res://packs/handpainted/PlantingSpot_2_Wet.glb")
+const SPROUT := preload("res://packs/handpainted/Carrot_Growing1.glb")
+const PUMPKIN := preload("res://packs/handpainted/Pumpkin_small_leafy.glb")
+const CART := preload("res://packs/handpainted/Handcart.glb")
+const WATERING_CAN := preload("res://packs/handpainted/WateringCan.glb")
+const BASKET := preload("res://packs/handpainted/Basket_full.glb")
+const POT := preload("res://packs/handpainted/Pot1.glb")
 const BENCH := preload("res://packs/fantasy/Bench.gltf")
 const CRATE := preload("res://packs/fantasy/FarmCrate_Carrot.gltf")
-const CARROT := preload("res://packs/fantasy/Carrot.gltf")
+const CARROT := preload("res://packs/handpainted/Carrot_Crop1.glb")
 const BUCKET := preload("res://packs/fantasy/Bucket_Wooden_1.gltf")
 const BARREL := preload("res://packs/fantasy/Barrel.gltf")
 const LANTERN := preload("res://packs/fantasy/Lantern_Wall.gltf")
@@ -95,11 +102,6 @@ func texture_material(id: String, tint := Color.WHITE, repeat := Vector3.ONE) ->
 		m.uv1_scale = repeat
 		textured[key] = m
 	return textured[key]
-
-func textured_box(parent: Node3D, pos: Vector3, dims: Vector3, id: String, tint := Color.WHITE, repeat := Vector3.ONE, rot := Vector3.ZERO) -> MeshInstance3D:
-	var n := box(parent,pos,dims,Color.WHITE,rot)
-	n.material_override = texture_material(id,tint,repeat)
-	return n
 
 func mesh_node(parent: Node3D, mesh: Mesh, color: Color, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
@@ -284,10 +286,10 @@ func homestead() -> void:
 					obstacle(Rect2(x+0.25,z+0.05,0.5,0.90) if vertical else Rect2(x+0.05,z+0.33,0.9,0.34))
 			else:
 				var b := pivot(self,Vector3(x+0.5,0,z+0.5))
-				textured_box(b,Vector3(0,0.045,0),Vector3(0.91,0.12,0.94),"soil",Color("#e2d6c6"))
-				for row in [-1,0,1]:
-					textured_box(b,Vector3(row*0.27,0.108,0),Vector3(0.15,0.055,0.80),"soil",Color("#ead2b2"),Vector3(1,1,1))
-				beds.append({"node":b,"state":0,"plant":null})
+				var furrows: Array[MeshInstance3D] = []
+				for row in [-1, 0, 1]:
+					furrows.append(prop_node(b, DRY_SOIL, Vector3(row*0.27,-0.025,0), Vector3(0.95,0.115,0.35), PI/2))
+				beds.append({"node": b, "state": 0, "plant": null, "furrows": furrows, "pumpkin": x >= 17})
 	# A small stone well and water bucket for the visual comparison.
 	var well := pivot(self,Vector3(28.8,0,18.0))
 	for row in range(2):
@@ -330,11 +332,16 @@ func place_well_props(well: Node3D) -> void:
 	prop_node(well, BUCKET, Vector3(0, 0.73, 0), Vector3(0.44, 0.31, 0.39))
 	static_prop(BENCH, Vector3(30.1, 0, 14.9), Vector3(1.5, 0.53, 0.43), -0.30)
 	obstacle(Rect2(29.38, 14.55, 1.44, 0.70))
-	static_prop(CRATE, Vector3(18.0, 0, 17.2), Vector3(0.70, 0.40, 0.54), 0.18)
-	obstacle(Rect2(17.64, 16.91, 0.72, 0.58))
+	static_prop(CRATE, Vector3(19.7, 0, 15.1), Vector3(0.70, 0.40, 0.54), 0.18)
+	obstacle(Rect2(19.34, 14.81, 0.72, 0.58))
+	static_prop(CART, Vector3(18.75, 0, 17.45), Vector3(0.83, 0.68, 1.38), -0.35)
+	obstacle(Rect2(18.18, 16.84, 1.14, 1.18))
+	static_prop(WATERING_CAN, Vector3(17.38, 0, 16.86), Vector3(0.45, 0.32, 0.25), 0.76)
+	static_prop(POT, Vector3(28.21, 0, 17.22), Vector3(0.37, 0.38, 0.37), -0.41)
+	static_prop(BASKET, Vector3(29.68, 0, 15.49), Vector3(0.39, 0.48, 0.39), 0.2)
 
 func fence_segment(parent: Node3D, position_: Vector3, vertical: bool) -> void:
-	const DIMS := Vector3(1.02, 1.13, 0.14)
+	const DIMS := Vector3(1.04, 0.93, 0.19)
 	var angle := PI / 2 if vertical else 0.0
 	if parent == self:
 		static_prop(FENCE, position_, DIMS, angle)
@@ -344,15 +351,13 @@ func fence_segment(parent: Node3D, position_: Vector3, vertical: bool) -> void:
 func build_paddock() -> void:
 	var shelter := pivot(self, Vector3(34.0, 0, 10.9))
 	shelter.name = "PaddockShelter"
-	prop_node(shelter, SHELTER_WALL, Vector3(0, 0, -0.93), Vector3(3.05, 1.85, 0.21))
-	var side_dims := Vector3(1.85, 1.85, 0.21)
-	prop_node(shelter, SHELTER_WALL, Vector3(-1.46, 0, 0), side_dims, PI / 2)
-	prop_node(shelter, SHELTER_WALL, Vector3(1.46, 0, 0), side_dims, -PI / 2)
-	prop_node(shelter, SHELTER_ROOF, Vector3(0, 1.68, 0), Vector3(3.58, 1.32, 2.43))
+	var sculpted := SHELTER.instantiate() as Node3D
+	sculpted.name = "CurvedThatchShelter"
+	shelter.add_child(sculpted)
 	prop_node(shelter, BARREL, Vector3(1.10, 0, 0.55), Vector3(0.59, 0.73, 0.59))
-	prop_node(shelter, LANTERN, Vector3(1.44, 1.23, 0.90), Vector3(0.31, 0.47, 0.31))
+	prop_node(shelter, LANTERN, Vector3(1.42, 1.29, 0.98), Vector3(0.31, 0.47, 0.31))
 	shed_light = OmniLight3D.new()
-	shed_light.position = Vector3(1.44, 1.48, 1.08)
+	shed_light.position = Vector3(1.42, 1.54, 1.13)
 	shed_light.light_color = Color("#ffb472")
 	shed_light.omni_range = 3.7
 	shed_light.light_energy = 0
@@ -590,27 +595,38 @@ func interact() -> void:
 			notify_player(animal.label + " se acalmou com o carinho.")
 		"bed":
 			var b: Dictionary = target.record
+			b.state = (b.state + 1) % 3
+			refresh_bed_visual(b)
 			match b.state:
-				0:
-					b.plant=pivot(b.node,Vector3(0,0.15,0))
-					for i in range(4):
-						ellipsoid(b.plant,Vector3(cos(i*PI/2)*0.12,0.25,sin(i*PI/2)*0.12),Vector3(0.23,0.45,0.17),Color("#60893f"))
-					b.state=1
-					notify_player("Semente plantada")
 				1:
-					for seedling in b.plant.get_children():
-						seedling.queue_free()
-					for row in [-1, 0, 1]:
-						prop_node(b.plant, CARROT, Vector3(row * 0.24, -0.14, row * 0.12), Vector3(0.19, 0.48, 0.22), row * 0.7)
-					b.state=2
-					notify_player("Cultivo regado · crescimento acelerado")
+					notify_player("Semente plantada")
 				2:
-					b.plant.queue_free()
-					b.plant=null
-					b.state=0
-					harvest+=1
+					notify_player("Cultivo regado · crescimento acelerado")
+				0:
+					harvest += 1
 					notify_player("+1 Colheita")
 	update_hud()
+
+func refresh_bed_visual(b: Dictionary) -> void:
+	var wet: bool = b.state == 2
+	var soil := nature_library.mesh_for(WET_SOIL if wet else DRY_SOIL)
+	for furrow: MeshInstance3D in b.furrows:
+		furrow.mesh = soil
+	if is_instance_valid(b.plant):
+		b.plant.queue_free()
+	b.plant = null
+	if b.state == 0:
+		return
+
+	b.plant = pivot(b.node, Vector3(0, 0.055, 0))
+	if wet and b.pumpkin:
+		prop_node(b.plant, PUMPKIN, Vector3(-0.19,0,-0.12), Vector3(0.52,0.31,0.43), 0.21)
+		prop_node(b.plant, PUMPKIN, Vector3(0.19,0,0.18), Vector3(0.40,0.26,0.35), -0.55)
+	else:
+		var plant_model := CARROT if wet else SPROUT
+		var dims := Vector3(0.25,0.37,0.25) if wet else Vector3(0.17,0.16,0.16)
+		for row in [-1, 0, 1]:
+			prop_node(b.plant, plant_model, Vector3(row*0.25,-0.02,row*0.12), dims, row*0.7)
 
 func notify_player(s: String) -> void:
 	message=s
@@ -667,7 +683,7 @@ func make_hud() -> void:
 	title.add_theme_font_size_override("font_size",27)
 	lines.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text="Propriedade  ·  Protótipo 3D 0.6"
+	subtitle.text="Propriedade  ·  Protótipo 3D 0.7"
 	lines.add_child(subtitle)
 	clock=Label.new()
 	lines.add_child(clock)
@@ -757,7 +773,7 @@ func smoke_test() -> void:
 			and farmer_motion.get_animation("walk").get_track_count() == 8],
 		["modelo 3D com joelhos e cotovelos",is_instance_valid(avatar.find_child("Knee_L",true,false)) and is_instance_valid(avatar.find_child("Elbow_R",true,false))],
 		["30 canteiros",beds.size()==30],
-		["cercado modular e entrada livre",is_instance_valid(find_child("PaddockShelter",true,false))
+		["cercado modular e entrada livre",is_instance_valid(find_child("CurvedThatchShelter",true,false))
 			and not can_walk(Vector3(32.5,0,PADDOCK.end.y)) and can_walk(Vector3(35.5,0,PADDOCK.end.y))],
 		["dois animais com clipes", paddock_animals.size() == 2 and paddock_animals.all(
 			func(animal): return animal.animation.has_animation("Walk") and animal.animation.has_animation("Eating")
@@ -783,7 +799,15 @@ func smoke_test() -> void:
 	checks.append(["cultivo maduro usa cenouras 3D", beds[0].state == 2
 		and beds[0].plant.get_children().filter(func(n): return n.mesh == nature_library.mesh_for(CARROT)).size() == 3])
 	interact()
-	checks.append(["ciclo cultivo",harvest==1 and beds[0].state==0])
+	checks.append(["ciclo cultivo",harvest==1 and beds[0].state==0
+		and beds[0].furrows[0].mesh == nature_library.mesh_for(DRY_SOIL)])
+	var pumpkin_bed: Dictionary = beds[4]
+	player.position = pumpkin_bed.node.position
+	interact()
+	interact()
+	checks.append(["abóboras decoram o canteiro regado", pumpkin_bed.state == 2
+		and pumpkin_bed.furrows[0].mesh == nature_library.mesh_for(WET_SOIL)
+		and pumpkin_bed.plant.get_child(0).mesh == nature_library.mesh_for(PUMPKIN)])
 	var cow := paddock_animals[0]
 	var original_position := cow.position
 	cow.wait_time = 0.0
@@ -810,6 +834,11 @@ func smoke_test() -> void:
 
 func export_scene() -> void:
 	# Offline geometry inspection; the game itself uses the live Godot renderer.
+	if "--preview-crops" in OS.get_cmdline_user_args():
+		for i in beds.size():
+			var bed: Dictionary = beds[i]
+			bed.state = 2 if i % 7 != 3 else 1
+			refresh_bed_visual(bed)
 	var preview_water := texture_material("water",Color("#b5d7c4"),Vector3(3,2,1))
 	preview_water.cull_mode = BaseMaterial3D.CULL_DISABLED
 	pond_mesh.material_override = preview_water

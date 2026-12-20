@@ -1,3 +1,14 @@
+# Passagem de trabalho — After Rain 3D 0.7
+
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto em `prototype-3d/`.
+- **Pedido do Junior:** aplicar modelos menos quadrados e buscar o download oficial do FANTASTIC Village.
+- **Entrega pública:** 10 modelos do Handpainted 3D Farm Starter Kit, de SerensonLu, para cerca, horta e objetos. Canteiros de terra seca e úmida, cenouras e abóboras, e abrigo original curvo de madeira e palha. Modelo da casa, posições das interações, portões e animais preservados.
+- **FANTASTIC Village:** obtido no download oficial da Fab com aceite autorizado. A licença Standard restringe a redistribuição dos arquivos-fonte em repositório público. Arquivo .blend e ensaio separados da árvore Git; a versão pública carrega com seus próprios modelos.
+- **Validação:** 25 testes na base e 26 na 0.7 na Godot 4.4.1 e 4.7.2. Exportação glTF e render offline verificados. Check e testes npm da linha 2D continuam bloqueados porque faltam seus arquivos no checkout parcial. Sem medição em iPhone físico.
+- **Próxima etapa:** escolher a composição da vila a partir do ensaio e continuar a migração de inventário, vigor, calendário e produção.
+
+---
+
 # Passagem de trabalho — After Rain 3D 0.6
 
 - **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto em `prototype-3d/`.

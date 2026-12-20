@@ -1,4 +1,4 @@
-# After Rain 3D — Protótipo 0.6
+# After Rain 3D — Protótipo 0.7
 
 Primeira propriedade jogável do projeto de reconstrução do After Rain em 3D.
 O objetivo é migrar os mapas e sistemas da edição 2D mantendo a identidade visual original.
@@ -83,9 +83,33 @@ para até 512 pixels por lado. [Biblioteca original](https://quaternius.com/pack
   gera as curvas a partir da pasta `Animations/gltf/Rig_Medium` do pacote.
   [Biblioteca original](https://kaylousberg.itch.io/kaykit-adventurers)
 
-Todos os assets de terceiros usados nesta etapa são CC0. A seleção inclui
+Todos os assets de terceiros usados na 0.6 são CC0. A seleção inclui
 malhas glTF texturizadas, atlas de até 512 pixels por lado para arquitetura e
 objetos, cercas agrupadas por malha e três clipes ativos por animal.
+
+## Horta pintada à mão e abrigo de palha 0.7
+
+- As cercas de madeira da horta e do cercado, os sulcos de terra, os
+  cultivos e os objetos de jardinagem vêm do **Handpainted 3D Farm Starter
+  Kit**, de **SerensonLu**. Dez modelos foram adaptados para GLB com as
+  texturas do autor. A licença do kit permite uso e modificações em jogos
+  gratuitos e comerciais e pede o crédito ao autor. [Kit e licença](https://serensonlu.itch.io/handpainted-farm)
+- A terra escurece depois da rega e volta ao aspecto seco após a colheita.
+  Os canteiros a leste têm abóboras maduras. Os demais têm cenouras maduras.
+  A interação de cultivo mantém o contador de colheita do protótipo.
+- O abrigo original do cercado tem beirais curvos, cumeeira arredondada,
+  pilares de madeira e sapatas de pedra. A casa principal usa a mesma
+  geometria e materiais da 0.6.
+
+Os scripts abaixo reproduzem os modelos a partir de `prototype-3d/`.
+
+```sh
+blender -b --python art/import_handpainted.py -- /caminho/FarmKit1_Free
+blender -b --python art/build_paddock_shelter.py
+```
+
+O modo `--export-scene --preview-crops` coloca cultivos demonstrativos na
+exportação glTF para a inspeção da arte. Na partida, a horta começa vazia.
 
 ### Reproduzir os materiais e a casa
 
@@ -120,9 +144,9 @@ godot --headless --path prototype-3d --editor --import --quit
 godot --headless --path prototype-3d -- --smoke-test
 ```
 
-25 testes smoke aprovados na Godot 4.4.1 e na 4.7.2, incluindo a casa, colisões, coleta,
+26 testes smoke aprovados na Godot 4.4.1 e na 4.7.2, incluindo a casa, colisões, coleta,
 cultivo, abertura da porteira, entrada do cercado, passeio e carinho dos
-animais e animação dos pivôs originais da fazendeira. A exportação glTF
+animais, terra regada, abóboras e animação dos pivôs originais da fazendeira. A exportação glTF
 permite inspecionar a geometria offline. A validação de desempenho em
 iPhone físico está pendente. O check e os testes npm da edição 2D dependem
 dos arquivos fora do checkout parcial.
