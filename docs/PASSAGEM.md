@@ -1,3 +1,13 @@
+# Passagem de trabalho — After Rain 3D 0.5
+
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto em `prototype-3d/`.
+- **Objetivo confirmado:** reconstruir o After Rain inteiro em 3D e atingir paridade com os sistemas da linha 2D. Usar Zelda como referência de acabamento visual. Produzir a arte a partir de modelos originais e bibliotecas com licença compatível.
+- **Nesta rodada:** 11 modelos glTF do Stylized Nature MegaKit (Quaternius, CC0) na propriedade. Árvores, arbustos, flores, samambaias, tufos e pedras são malhas 3D. Modelos fixos são agrupados por malha. Pedras coletáveis continuam independentes e somem após a coleta. Casa, terreno e posição dos pontos de interação foram preservados. As árvores procedurais periféricas ganharam nova distribuição.
+- **Validação:** 17/17 verificações da Godot na base e 19/19 ao final, usando Godot 4.7.2. Exportação glTF confirmada com instâncias da vegetação. O checkout parcial inclui a Godot, mas o check e os testes npm da linha 2D ficaram bloqueados pela ausência dos arquivos de código e do plugin local do Vite. Desempenho no iPhone físico pendente.
+- **Próximo passo:** migrar as regras existentes de calendário, vigor, mochila e cultivo para a Godot com testes de equivalência. Depois conectar save versionado, ferramentas, animais e NPCs antes de ampliar a migração para os outros mapas e o cooperativo. O `prototype-3d/README.md` registra as etapas de paridade.
+
+---
+
 # Passagem de trabalho — experimento 3D 0.4
 
 - **Atualizado em:** 2026-12-19

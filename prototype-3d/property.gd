@@ -4,6 +4,7 @@ const BOUNDS := Rect2(7, 5, 37, 33)
 const SPAWN := Vector3(24.5, 0.0, 20.0)
 const HOUSE := Vector3(24.5, 0, 13.2)
 const POND := Vector2(36.5, 30.5)
+const NatureLibrary := preload("res://nature_library.gd")
 var rng := RandomNumberGenerator.new()
 var materials := {}
 var colliders: Array[Rect2] = []
@@ -32,9 +33,9 @@ var message := ""
 var message_time := 0.0
 var zoom := 17.5
 var data: Dictionary
-var batched: Dictionary = {}
 var textured: Dictionary = {}
-var foliage_batches: Dictionary = {}
+var nature_library := NatureLibrary.new()
+var imported_nature: Node3D
 var pond_mesh: MeshInstance3D
 var terrain_mesh: MeshInstance3D
 var avatar_look: Node3D
@@ -46,8 +47,10 @@ func _ready() -> void:
 	terrain()
 	homestead()
 	nature()
-	flush_batches()
-	flush_foliage()
+	imported_nature = Node3D.new()
+	imported_nature.name = "ImportedNature"
+	add_child(imported_nature)
+	nature_library.build(imported_nature, "--export-scene" in OS.get_cmdline_user_args())
 	make_player()
 	make_hud()
 	update_hud()
@@ -297,86 +300,16 @@ func fence_segment(parent: Node3D, position_: Vector3, vertical: bool) -> void:
 	for y in [0.35,0.77]:
 		textured_box(n,Vector3(0,y,0),Vector3(0.95,0.12,0.09),"wood",Color("#d3b084"),Vector3(1,1,1))
 
-func foliage_piece(mesh: Mesh, mat: StandardMaterial3D, transform_: Transform3D) -> void:
-	var key := mat.get_instance_id()
-	if not foliage_batches.has(key):
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.set_material(mat)
-		foliage_batches[key] = st
-	var surface: SurfaceTool = foliage_batches[key]
-	surface.append_from(mesh,0,transform_)
-
-func flush_foliage() -> void:
-	for st in foliage_batches.values():
-		var n := MeshInstance3D.new()
-		n.name = "ForestBatch"
-		n.mesh = st.commit()
-		add_child(n)
-
-func tree_limb(base: Vector3, tip: Vector3, radius: float, mat: StandardMaterial3D) -> void:
-	var direction := tip-base
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius*0.47
-	mesh.bottom_radius = radius
-	mesh.height = direction.length()
-	mesh.radial_segments = 7
-	mesh.rings = 1
-	var rotation := Basis(Quaternion(Vector3.UP,direction.normalized()))
-	foliage_piece(mesh,mat,Transform3D(rotation,(tip+base)*0.5))
-
-func crown(pos: Vector3, dims: Vector3, mat: StandardMaterial3D, turn: float) -> void:
-	# Continuous, irregular crown volumes; normals are smoothed for a painted look.
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings := 8
-	var sectors := 12
-	for j in range(rings):
-		for i in range(sectors):
-			for corner in [Vector2i(i,j),Vector2i(i,j+1),Vector2i(i+1,j),Vector2i(i+1,j),Vector2i(i,j+1),Vector2i(i+1,j+1)]:
-				var theta := TAU*float(corner.x)/sectors
-				var phi := PI*float(corner.y)/rings
-				var normal := Vector3(cos(theta)*sin(phi),cos(phi),sin(theta)*sin(phi))
-				var radius := 0.5*(1.0+0.10*sin(theta*3.0+turn+phi*2.0)*sin(phi)+0.06*cos(theta*5.0-phi*3.0)*sin(phi))
-				st.set_uv(Vector2(float(corner.x)/sectors,float(corner.y)/rings))
-				st.set_normal(normal)
-				st.add_vertex(normal*radius)
-	foliage_piece(st.commit(),mat,Transform3D(Basis(Vector3.UP,turn).scaled(dims),pos))
-
 func tree(p: Vector3, pine: bool, size_: float) -> void:
-	var bark := texture_material("wood",Color("#dfc7a4"),Vector3(1,2,1))
-	var leaf := texture_material("pine" if pine else "leaves",Color("#f1f4dc"))
-	var shade := texture_material("pine" if pine else "leaves",Color("#9ab092"))
-	var height := (5.1 if pine else 4.4)*size_
-	tree_limb(p,p+Vector3(0,height*0.84,0),0.30*size_,bark)
-	# Knotted trunks and radial roots replace simple cylinders.
-	for i in range(5):
-		var a := TAU*i/5.0+0.17
-		tree_limb(p+Vector3(cos(a)*0.63,0.06,sin(a)*0.63)*size_,p+Vector3(0,0.62,0)*size_,0.13*size_,bark)
-	if pine:
-		for row in range(5):
-			var y := (1.36+row*0.67)*size_
-			var spread := (1.50-row*0.25)*size_
-			for i in range(6):
-				var a := TAU*i/6.0+row*0.45
-				var off := Vector3(cos(a)*spread*0.46,0,sin(a)*spread*0.46)
-				crown(p+Vector3(0,y,0)+off,Vector3(spread*0.98,0.95*size_,spread*0.93),leaf if i%3 else shade,a)
-		crown(p+Vector3(0,height*0.92,0),Vector3(0.66,1.21,0.66)*size_,leaf,0)
-	else:
-		for i in range(7):
-			var a := TAU*i/7.0
-			var point := p+Vector3(cos(a)*0.86,2.67+rng.randf_range(-0.2,0.3),sin(a)*0.86)*size_
-			tree_limb(p+Vector3(0,1.15,0)*size_,point,0.12*size_,bark)
-			crown(point+Vector3(0,0.37,0)*size_,Vector3(1.46,1.50,1.38)*size_,shade,a)
-			crown(point+Vector3(cos(a)*0.40,0.95,sin(a)*0.4)*size_,Vector3(1.26,1.10,1.26)*size_,leaf,a+0.6)
-		for i in range(3):
-			crown(p+Vector3(cos(i*2.1)*0.48,3.95,sin(i*2.1)*0.48)*size_,Vector3(1.36,1.12,1.37)*size_,leaf,i)
+	var variants := NatureLibrary.PINES if pine else NatureLibrary.OAKS
+	var index := posmod(roundi(p.x * 13 + p.z * 19), variants.size())
+	nature_library.add_static(variants[index], p, (5.1 if pine else 4.4) * size_, p.x + p.z * 2.0)
 	obstacle(Rect2(p.x-0.36,p.z-0.36,0.72,0.72))
 
 func rock(p: Vector3) -> void:
 	var n := pivot(self,p)
-	ellipsoid(n,Vector3(0,0.18,0),Vector3(0.73,0.55,0.61),Color("#8e9686"),7)
-	ellipsoid(n,Vector3(0.25,0.10,0.17),Vector3(0.40,0.29,0.36),Color("#6e7d70"),7)
+	var model: PackedScene = NatureLibrary.ROCKS[posmod(roundi(p.x + p.z), NatureLibrary.ROCKS.size())]
+	nature_library.add_resource(n, model, 0.42, p.z)
 	resources.append({"node":n,"kind":"stone","active":true})
 
 func branch_resource(p: Vector3) -> void:
@@ -384,27 +317,6 @@ func branch_resource(p: Vector3) -> void:
 	box(n,Vector3(0,0.09,0),Vector3(0.83,0.10,0.13),Color("#77583a"),Vector3(0,0.6,0))
 	box(n,Vector3(0.10,0.08,0.13),Vector3(0.57,0.09,0.11),Color("#a78254"),Vector3(0,-0.7,0))
 	resources.append({"node":n,"kind":"wood","active":true})
-
-func batch_box(pos: Vector3, dims: Vector3, color: Color, angle: float) -> void:
-	var key := color.to_html()
-	if not batched.has(key):
-		batched[key] = {"color": color, "transforms":[]}
-	var basis := Basis(Vector3.UP,angle).scaled(dims)
-	batched[key].transforms.append(Transform3D(basis,pos))
-
-func flush_batches() -> void:
-	for entry in batched.values():
-		var surface := SurfaceTool.new()
-		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var cube := BoxMesh.new()
-		cube.size = Vector3.ONE
-		for t in entry.transforms:
-			surface.append_from(cube,0,t)
-		var n := MeshInstance3D.new()
-		n.mesh=surface.commit()
-		n.material_override=material(entry.color)
-		n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(n)
 
 func grass_blade(st: SurfaceTool, base: Vector3, h: float, angle: float, color: Color) -> void:
 	var across := Vector3(cos(angle),0,sin(angle))*h*0.18
@@ -427,7 +339,7 @@ func nature() -> void:
 		if kind.begins_with("oak") or kind.begins_with("pine"):
 			tree(p,kind.begins_with("pine"),rng.randf_range(0.8,1.12))
 		elif kind.begins_with("lakeRock"):
-			ellipsoid(self,p+Vector3(0,0.18,0),Vector3(0.8,0.6,0.7),Color("#858b77"))
+			nature_library.add_static(NatureLibrary.ROCKS[0], p, 0.48, p.z)
 	# Supplement the sparse authored edits with a bounded forest perimeter.
 	for i in range(52):
 		var p := Vector3(rng.randf_range(8,43),0,rng.randf_range(6,37))
@@ -449,8 +361,8 @@ func nature() -> void:
 		var color := Color("#8bac5b").lerp(Color("#b4b86b"),rng.randf()*0.65)
 		for j in range(4):
 			grass_blade(blades,Vector3(p.x+j*0.033,0,p.y),height*rng.randf_range(0.65,1.2),i*0.23+j*1.75,color)
-		if i%47==0:
-			batch_box(Vector3(p.x,height,p.y),Vector3(0.10,0.04,0.10),Color("#e5d094"),i)
+		if i % 23 == 0:
+			nature_library.add_static(NatureLibrary.GRASS, Vector3(p.x, 0, p.y), height * 1.2, i)
 	var grass_mesh := MeshInstance3D.new()
 	grass_mesh.name="MeadowBlades"
 	grass_mesh.mesh=blades.commit()
@@ -460,24 +372,17 @@ func nature() -> void:
 		if can_walk(p):
 			tree(p,false,rng.randf_range(0.80,1.0))
 	for p in [Vector3(20.6,0,16.6),Vector3(30.5,0,16.2),Vector3(13.8,0,18.0),Vector3(28.8,0,24.4),Vector3(32,0,21.8),Vector3(22.0,0,27.2)]:
-		for i in range(5):
-			var offset:=Vector3(rng.randf_range(-0.48,0.48),0.23,rng.randf_range(-0.35,0.35))
-			ellipsoid(self,p+offset,Vector3(0.62,0.5,0.68),Color("#5b823f").lightened(i*0.025),7)
-			ellipsoid(self,p+offset+Vector3(0,0.23,0),Vector3(0.12,0.09,0.12),Color("#f1dec4") if i%2 else Color("#e2bc69"),6)
-	# Small pale/pink wildflower pockets resemble the original property sprite groups.
+		nature_library.add_static(NatureLibrary.BUSH, p, 0.62, p.z)
+		nature_library.add_static(NatureLibrary.FERN, p + Vector3(0.54, 0, -0.36), 0.34, p.x)
+	# Flores e samambaias em pequenos grupos, fora da trilha principal.
 	for center in [Vector2(20.5,17.6),Vector2(25.8,17.4),Vector2(30.6,15.8),Vector2(11.8,21.0),Vector2(19.9,24.3),Vector2(31.7,26.1),Vector2(32.5,17.3)]:
-		for j in range(11):
+		for j in range(5):
 			var offset := Vector2(rng.randf_range(-0.52,0.52),rng.randf_range(-0.46,0.46))
 			var pos: Vector2 = center+offset
 			if trail_distance(pos)<1.05: continue
-			var h := rng.randf_range(0.11,0.26)
-			batch_box(Vector3(pos.x,h/2,pos.y),Vector3(0.035,h,0.035),Color("#536e31"),j)
-			for side in [-1,1]:
-				batch_box(Vector3(pos.x+side*0.045,h,pos.y),Vector3(0.09,0.05,0.08),Color("#f3e6ba") if j%3 else Color("#d6a0aa"),j)
-			batch_box(Vector3(pos.x,h+0.016,pos.y),Vector3(0.055,0.048,0.05),Color("#d8b34f"),j)
-	# Stepping stones along the entrance path, not collision objects.
+			nature_library.add_static(NatureLibrary.FLOWERS, Vector3(pos.x, 0, pos.y), 0.22 + j * 0.035, j * 1.7)
 	for i in range(3):
-		box(self,Vector3(24.5+sin(i*0.6)*0.15,0.025,17.0+i*0.58),Vector3(0.67,0.08,0.41),Color("#aaa38d").darkened(i*0.025),Vector3(0,i*0.1,0))
+		nature_library.add_static(NatureLibrary.PEBBLE, Vector3(24.5+sin(i*0.6)*0.15,0,17.0+i*0.58), 0.12, i * 0.66)
 	for p in [Vector3(22,0,21.5),Vector3(18,0,19.8),Vector3(29,0,22),Vector3(31,0,26)]:
 		branch_resource(p)
 	for p in [Vector3(27,0,20.2),Vector3(21,0,24.5),Vector3(33,0,20),Vector3(31,0,33)]:
@@ -660,7 +565,7 @@ func make_hud() -> void:
 	title.add_theme_font_size_override("font_size",27)
 	lines.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text="Propriedade  ·  Protótipo 3D 0.3"
+	subtitle.text="Propriedade  ·  Protótipo 3D 0.5"
 	lines.add_child(subtitle)
 	clock=Label.new()
 	lines.add_child(clock)
@@ -741,6 +646,8 @@ func smoke_test() -> void:
 		["casa atual com telhado de palha",is_instance_valid(find_child("AuthoredCottage",true,false)) and is_instance_valid(find_child("SculptedCottage",true,false))],
 		["superfícies do terreno preservadas",terrain_mesh.mesh.get_surface_count() >= 4],
 		["textura contínua de terreno",preload("res://textures/ground-painted.jpg").get_width()==1536],
+		["vegetação 3D instanciada", imported_nature.get_child_count() >= 8
+			and imported_nature.get_children().all(func(n): return n.multimesh.instance_count > 0)],
 		["grama em malha",is_instance_valid(find_child("MeadowBlades",true,false))],
 		["casa em grupos de materiais",find_child("SculptedCottage",true,false).get_child_count()>=20],
 		["textura de água",water_material.get_shader_parameter("water_pixels") is Texture2D],
@@ -758,6 +665,10 @@ func smoke_test() -> void:
 	player.position=resources[0].node.position+Vector3(0,0,0.2)
 	interact()
 	checks.append(["recurso coletado",wood==1 and not resources[0].active])
+	var stone_resource := resources[4]
+	player.position = stone_resource.node.position + Vector3(0, 0, 0.2)
+	interact()
+	checks.append(["pedra 3D coletada e removida", stone == 1 and not stone_resource.active and not stone_resource.node.visible])
 	player.position=beds[0].node.position
 	interact()
 	interact()

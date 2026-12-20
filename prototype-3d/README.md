@@ -1,9 +1,9 @@
-# After Rain 3D — Protótipo 0.4
+# After Rain 3D — Protótipo 0.5
 
-Experimento independente, preservando a linha 2D e a identidade visual original.
-Não é uma conversão completa nem uma versão publicada para iPhone.
+Primeira propriedade jogável do projeto de reconstrução do After Rain em 3D.
+O objetivo é migrar os mapas e sistemas da edição 2D mantendo a identidade visual original.
 
-![Prévia da propriedade 0.4](previa-geometria.jpg)
+![Render histórico da propriedade 0.4](previa-geometria.jpg)
 
 A imagem é uma **renderização offline da geometria e texturas exportadas pelo
 próprio projeto Godot**, em enquadramento de inspeção. A iluminação offline
@@ -49,6 +49,19 @@ sem copiar modelos de terceiros. Ainda é um protótipo, não arte final.
   completas ainda provisórios. A geometria de cercas, poço e recursos
   ainda requer uma segunda rodada de acabamento.
 
+## Vegetação e pedras 0.5
+
+Onze modelos texturizados em glTF substituem as árvores, os arbustos, as
+flores e as pedras provisórias. Samambaias e tufos detalhados complementam
+a malha leve do gramado. As peças fixas compartilham a geometria por modelo
+via `MultiMesh`. As pedras coletáveis têm instâncias próprias para sumirem
+separadamente após a coleta. Os mapas procedurais de borda foram redistribuídos
+e a casa da 0.4 continua sendo usada.
+
+Os modelos vêm da edição Standard do **Stylized Nature MegaKit**, da
+Quaternius, sob **CC0 1.0**. As texturas compartilhadas foram redimensionadas
+para até 512 pixels por lado. [Biblioteca original](https://quaternius.com/packs/stylizednaturemegakit.html) · [Licença CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ### Reproduzir os materiais e a casa
 
 ```sh
@@ -82,17 +95,22 @@ godot --headless --path prototype-3d --editor --import --quit
 godot --headless --path prototype-3d -- --smoke-test
 ```
 
-17 testes smoke aprovados: casa atual e grupos de material, textura contínua, superfícies do terreno, grama em malha, textura de água, membros, pivôs,
-30 canteiros, spawn, casa, lago, porta fechada, abertura, coleta, ciclo
-plantar/regar/colher, movimento. Exportação GLTF aprovada. Comparação visual
-offline com 0.1 e arte 2D. Sem captura interativa ou teste físico de iPhone
-nesta rodada: display local indisponível. O checkout parcial do 2D ainda
-não contém os arquivos de execução necessários para npm ci/check/test.
-Nenhum asset, teste ou código existente do 2D foi modificado.
+19 testes smoke aprovados na Godot 4.7.2, incluindo a vegetação instanciada,
+a casa com telhado de palha, colisões, a coleta de pedras, o cultivo e os
+controles. A exportação glTF contém a vegetação. A validação de desempenho
+no iPhone físico está pendente. O check e os testes npm da edição 2D
+dependem dos arquivos fora do checkout parcial.
 
-## Próximo passo
+## Migração dos sistemas
 
-Ajustar a densidade de textura e geometria após validação interativa;
-animais e ferramentas 3D inspirados nos sprites, rig de personagem com
-animações mais completas, testes de exportação web e orçamento móvel.
-Migrar as regras puras progressivamente com testes de equivalência.
+1. Levar para a Godot as regras da edição 2D de calendário, vigor, mochila,
+   ferramentas, lavoura e produção. Usar os mesmos cenários de teste nas
+   duas versões para verificar as regras.
+2. Conectar o salvamento versionado, validar a migração em cópias de partidas
+   e completar animais, pesca, mina, combate e progressão.
+3. Reconstruir interiores e regiões 3D, com NPCs, diálogos, comércio, pedidos,
+   festivais, missões e Almanaque. Evoluir personagem e animais com rig e
+   animações próprios.
+4. Migrar o cooperativo e validar ações concorrentes, reconexão e retomada.
+   Medir tempo de quadro, memória, carregamento e controles por toque em
+   iPhone ao longo das etapas.
