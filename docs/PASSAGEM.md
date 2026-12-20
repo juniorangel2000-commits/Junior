@@ -1,3 +1,17 @@
+# Passagem de trabalho — experimento 3D
+
+- **Atualizado em:** 2026-12-19
+- **Por:** Codex
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto Godot em `prototype-3d/`.
+- **Base:** `86ae3f052b20ea399c453c3c5356c5cc56e54c0a` (2D publicado).
+- **Estado:** protótipo 3D isolado da propriedade inicial. Nenhuma mudança no código, assets, testes ou distribuição do 2D. Sem tag, release ou atualização de main.
+- **Validação:** Godot 4.8 headless, importação e 9 testes aprovados. Comparação com a captura histórica da propriedade e inspeção da geometria GLTF via render Blender. Sem validação visual interativa ou iPhone; servidor gráfico indisponível. Checkout completo do 2D permaneceu pendente; não foi possível repetir a suíte npm nessa rodada.
+- **Próximo passo:** abrir projeto Godot e validar visual/controles; evoluir os modelos e migrar as regras puras do 2D progressivamente, sem conectar saves até haver migração testada. Para retomar o 2D, continue no branch `release/v0.10.0-preview.59` e leia a passagem específica dele, que permanece inalterada.
+
+---
+
+## Histórico da linha 2D (base desta experiência)
+
 # Passagem de trabalho
 
 <!-- Reescreva este arquivo inteiro ao fim de cada rodada, mantendo as seções. -->
