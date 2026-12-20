@@ -1,14 +1,20 @@
-# After Rain 3D — Protótipo 0.1
+# After Rain 3D — Protótipo 0.2
 
-Experimento independente, sem alterar o jogo 2D, a Wiki, o launcher ou seus saves.
-A câmera é ortográfica inclinada; casa, árvores, personagem, horta, poço, pedras e
-lago são malhas 3D, não sprites dispostos em planos.
+Experimento independente, preservando a linha 2D e a identidade visual original.
+Não é uma conversão completa nem uma versão publicada para iPhone.
+
+![Prévia da propriedade 0.2](previa-geometria.jpg)
+
+A imagem é uma **renderização offline da geometria e texturas exportadas pelo
+próprio projeto Godot**, em enquadramento de inspeção. A iluminação offline
+não equivale ao shader e à HUD em execução. A versão 0.1 continua recuperável
+pelo commit `4fab9bda33fba3ca6fd53fe626b4494408d2102f`.
 
 ## Abrir
 
-1. Instale Godot 4.4 ou superior (o teste headless foi feito com 4.8).
-2. Importe `prototype-3d/project.godot` no Gerenciador de Projetos do Godot.
-3. Abra o projeto e pressione F6 na cena principal ou F5.
+1. Instale Godot 4.4 ou superior (validado em 4.8).
+2. Importe `prototype-3d/project.godot` no Gerenciador de Projetos.
+3. Pressione F5.
 
 | Tecla | Ação |
 | --- | --- |
@@ -18,26 +24,46 @@ lago são malhas 3D, não sprites dispostos em planos.
 | T | Alternar manhã/noite |
 | Q / R | Aproximar/afastar câmera |
 
-Também há direcionais e botões de ação na HUD provisória. Não é ainda um
-aplicativo iPhone; os controles por toque não foram validados em dispositivo.
+Também há direcionais e botões de ação na HUD provisória.
+
+## Direção artística 0.2
+
+- Sem fotorrealismo: malhas estilizadas, câmera superior ortográfica e
+  amostragem de textura pixelada com mipmaps para limitar cintilação.
+- Texturas locais derivadas dos **atlas originais do After Rain**:
+  `public/assets/visual/terrain/ground-materials.png`,
+  `public/assets/visual/architecture/starter-cottage.png`,
+  `public/assets/visual/nature/reference-trees.png` e
+  `public/assets/ui/toolbar-icons.png`. O script `rebuild-textures.sh`
+  permite refazer os recortes a partir da árvore original (ImageMagick).
+  O mapa usa materiais de 96px/3 tiles, como o jogo 2D.
+- Casa aproximada da sprite starter-cottage: reboco, telhas terracota, tábua
+  da porta, venezianas verdes, floreiras, dormer, trepadeira, lanterna e
+  fundação de pedra. A geometria 3D é nova, não uma projeção da fachada 2D.
+- Troncos ramificados, raízes e copas assimétricas com amostras da própria
+  vegetação original; a malha das árvores é agrupada por material.
+- Solo arado, margem orgânica com superfície alinhada à colisão, água
+  animada com a textura original e pequenos grupos de flores.
+- Personagem feminino 3D baseado na sprite
+  `public/assets/visual/characters/farmer-female/Idle/rotations/south.png`:
+  macacão jeans, camiseta creme, botas e cabelo castanho. Quatro membros
+  articulados, locomoção do protótipo anterior; ainda não é a rig final.
+- HUD com a paleta verde/madeira e o ícone original da mochila; é uma
+  adaptação experimental, não a migração do inventário e Almanaque 2D.
 
 ## Escopo e origem
 
-- Recorte de tiles X=7–44, Y=5–38 da propriedade atual, em unidades X/Z de Godot.
-- `layout.json` mantém as intervenções de terreno e objetos originais desse recorte,
-  as coordenadas da casa, horta, porteira e lago, extraídas dos catálogos
+- Recorte de tiles X=7–44, Y=5–38 da propriedade, em unidades X/Z de Godot.
+- `layout.json` preserva as intervenções de terreno e objetos originais desse
+  recorte, coordenadas da casa, horta, porteira e lago, extraídas de
   `src/data/maps/property.json`, `src/data/property-homestead.ts` e
-  `src/data/property-water.ts` da base 86ae3f0.
-- A distribuição da vegetação periférica, trilhas, materiais, poço, recursos de
-  coleta, alturas e forma exata dos modelos são adaptações artísticas do protótipo,
-  não uma conversão 1:1 do mapa. A fachada foi aproximada da captura histórica
-  `docs/capturas/terreno-propriedade.png`: telhas terracota, reboco claro, venezianas
-  verdes e floreiras.
-- Teste de coleta, porteira, cultivo acelerado para demonstrar a interação,
-  colisões horizontais e iluminação variável. Não usa o inventário, calendário,
-  receitas, sistema multiplayer ou saves reais do jogo 2D.
-- O perfil GL Compatibility evita exigir Vulkan. O desempenho real em iPhone
-  ainda precisa de exportação web, orçamento de memória e teste físico.
+  `src/data/property-water.ts` na base 86ae3f0.
+- Vegetação periférica, trilhas, poço, recursos de coleta, alturas e forma
+  dos modelos são adaptações artísticas; não uma conversão 1:1 do mapa.
+- Coleta, porteira, 30 canteiros, cultivo acelerado, colisão e iluminação
+  continuam independentes dos saves, calendário, receitas e multiplayer 2D.
+- Os materiais são pequenos e as árvores agrupadas, mas o consumo de memória
+  e FPS no iPhone ainda não foram medidos. Não houve exportação Web/iOS.
 
 ## Validação
 
@@ -46,16 +72,17 @@ godot --headless --path prototype-3d --editor --import --quit
 godot --headless --path prototype-3d -- --smoke-test
 ```
 
-Nove testes smoke aprovados (30 canteiros, spawn, casa, lago, porta fechada,
-abertura, coleta, ciclo plantar/regar/colher, movimento). Inspeção da geometria
-exportada para GLTF e renderizada offline em Blender; não equivale a captura
-do jogo em execução. Xorg não iniciou no ambiente, portanto o visual interativo
-em Godot permanece pendente. A suíte npm do 2D não foi repetida nesta rodada:
-checkout esparso dos assets permaneceu pendente; os arquivos 2D não foram alterados.
+12 testes smoke aprovados: materiais originais, textura de água, membros,
+30 canteiros, spawn, casa, lago, porta fechada, abertura, coleta, ciclo
+plantar/regar/colher, movimento. Exportação GLTF aprovada. Comparação visual
+offline com 0.1 e arte 2D. Sem captura interativa ou teste físico de iPhone
+nesta rodada: display local indisponível. O checkout parcial do 2D ainda
+não contém os arquivos de execução necessários para npm ci/check/test.
+Nenhum asset, teste ou código existente do 2D foi modificado.
 
-## Próxima etapa
+## Próximo passo
 
-Testar o enquadramento e jogabilidade em janela real. Refinar os modelos e
-materiais da propriedade, portar regras puras gradualmente (com testes de
-equivalência de cada sistema), depois exportar para desktop e avaliar web/iPhone.
-Sem vincular saves ou publicar uma nova release antes de autorização.
+Ajustar a densidade de textura e geometria após validação interativa;
+animais e ferramentas 3D inspirados nos sprites, rig de personagem com
+animações mais completas, testes de exportação web e orçamento móvel.
+Migrar as regras puras progressivamente com testes de equivalência.

@@ -33,6 +33,11 @@ var message_time := 0.0
 var zoom := 17.5
 var data: Dictionary
 var batched: Dictionary = {}
+var textured: Dictionary = {}
+var foliage_batches: Dictionary = {}
+var pond_mesh: MeshInstance3D
+var terrain_mesh: MeshInstance3D
+var avatar_look: Node3D
 
 func _ready() -> void:
 	rng.seed = 91342
@@ -42,6 +47,7 @@ func _ready() -> void:
 	homestead()
 	nature()
 	flush_batches()
+	flush_foliage()
 	make_player()
 	make_hud()
 	update_hud()
@@ -58,6 +64,23 @@ func material(color: Color) -> StandardMaterial3D:
 		m.roughness = 0.94
 		materials[key] = m
 	return materials[key]
+
+func texture_material(id: String, tint := Color.WHITE, repeat := Vector3.ONE) -> StandardMaterial3D:
+	var key := id + tint.to_html() + str(repeat)
+	if not textured.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://textures/" + id + ".png")
+		m.albedo_color = tint
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		m.roughness = 0.96
+		m.uv1_scale = repeat
+		textured[key] = m
+	return textured[key]
+
+func textured_box(parent: Node3D, pos: Vector3, dims: Vector3, id: String, tint := Color.WHITE, repeat := Vector3.ONE, rot := Vector3.ZERO) -> MeshInstance3D:
+	var n := box(parent,pos,dims,Color.WHITE,rot)
+	n.material_override = texture_material(id,tint,repeat)
+	return n
 
 func mesh_node(parent: Node3D, mesh: Mesh, color: Color, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
@@ -123,70 +146,102 @@ func pond_distance(p: Vector2) -> float:
 	return q.length() - (1.0 + 0.055*sin(atan2(q.y,q.x)*5.0))
 
 func trail_distance(p: Vector2) -> float:
-	var d := absf(p.x - (24.5 + sin((p.y-16.0)*0.31)*1.4))
-	if p.y >= 16 and p.y < 38:
-		return minf(d, absf(p.y - 19.0) if p.x >= 10 and p.x < 35 else 99.0)
-	return 99.0
+	var center := 24.5 + sin((p.y-16.0)*0.31)*1.4
+	var vertical := Vector2(p.x-center,p.y-clampf(p.y,16.0,38.0)).length()
+	var crossroad := p.distance_to(Vector2(clampf(p.x,10.0,35.0),19.0))
+	return minf(vertical,crossroad)
 
-func ground_color(p: Vector2) -> Color:
+func ground_kind(p: Vector2) -> String:
 	var shore := pond_distance(p)
-	if shore < 0.0:
-		return Color("#425a48")
-	if shore < 0.14:
-		return Color("#afa27a")
-	if trail_distance(p) < 1.02:
-		return Color("#b39a69")
+	if shore < 0.13:
+		return "shore"
+	if trail_distance(p) < 1.02 + 0.08*sin(p.y*4.3):
+		return "path"
+	if not BOUNDS.has_point(p):
+		return "forest"
 	var kind: String = data.terrain.get("%d,%d" % [floori(p.x),floori(p.y)], "grass")
 	match kind:
-		"forest", "moss": return Color("#526e45")
-		"meadow": return Color("#91a65e")
-		"path": return Color("#b39a69")
-		_: return Color("#78934e")
+		"forest", "moss", "meadow": return kind
+		"path": return "path"
+		_: return "grass"
+
+func mirrored_uv(p: Vector2, cell: Vector2) -> Vector2:
+	var uv := p / 3.0 - cell
+	if posmod(int(cell.x),2) == 1: uv.x = 1.0-uv.x
+	if posmod(int(cell.y),2) == 1: uv.y = 1.0-uv.y
+	return uv
 
 func terrain() -> void:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The same 96px original ground surfaces cover three world tiles, as in 2D.
+	# A single mesh has one surface for each material, not one node per tile.
+	var surfaces := {}
 	var step := 0.25
-	for z in range(20,152):
-		for x in range(28,176):
+	for z in range(12,160):
+		for x in range(20,184):
 			var p := Vector2(x*step,z*step)
-			var shade := rng.randf_range(-0.036,0.036)
+			var mid := p + Vector2(0.125,0.125)
+			var kind := ground_kind(mid)
+			if not surfaces.has(kind):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				surfaces[kind] = st
+			var surface: SurfaceTool = surfaces[kind]
+			var cell := (mid/3.0).floor()
+			var shade := 0.95 + 0.05*sin(mid.x*0.51+cos(mid.y*0.43))
 			var corners := [p,p+Vector2(step,0),p+Vector2(0,step),p+Vector2(step,step)]
 			for idx in [0,1,2,1,3,2]:
 				var v: Vector2 = corners[idx]
-				surface.set_color(ground_color(v).darkened(shade))
+				surface.set_uv(mirrored_uv(v,cell))
+				surface.set_color(Color(shade,shade,shade))
 				surface.set_normal(Vector3.UP)
-				surface.add_vertex(Vector3(v.x, -0.32 if pond_distance(v)<0 else -0.035, v.y))
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = surface.commit()
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh.material_override = m
-	add_child(mesh)
-	var water := CylinderMesh.new()
-	water.top_radius = 1
-	water.bottom_radius = 1
-	water.height = 0.035
-	water.radial_segments = 48
-	var n := MeshInstance3D.new()
-	n.name = "PondWater"
-	n.mesh = water
-	add_child(n)
-	n.position = Vector3(POND.x,-0.14,POND.y)
-	n.scale = Vector3(sqrt(33.0)*0.98,1,sqrt(15.0)*0.98)
+				surface.add_vertex(Vector3(v.x,-0.32 if pond_distance(v)<0 else -0.035,v.y))
+	var ground := ArrayMesh.new()
+	for kind in surfaces:
+		var surface: SurfaceTool = surfaces[kind]
+		var m := texture_material(kind,Color("#dedcc7") if kind=="grass" else Color("#f2e9d8"))
+		m.vertex_color_use_as_albedo = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		surface.set_material(m)
+		surface.commit(ground)
+	terrain_mesh = MeshInstance3D.new()
+	terrain_mesh.name = "OriginalGroundMaterials"
+	terrain_mesh.mesh = ground
+	add_child(terrain_mesh)
+	# Organic lake outline follows the very same mathematical shape as collision.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var radius := Vector2(sqrt(33.0),sqrt(15.0))
+	for i in range(96):
+		var vertices := [Vector2.ZERO]
+		for j in [i,i+1]:
+			var a := TAU*float(j)/96.0
+			var r := 0.985*(1.0+0.055*sin(a*5.0))
+			vertices.append(Vector2(cos(a),sin(a))*radius*r)
+		for v in vertices:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(v.x/(radius.x*2)+0.5,v.y/(radius.y*2)+0.5))
+			st.add_vertex(Vector3(v.x,0,v.y))
+	pond_mesh = MeshInstance3D.new()
+	pond_mesh.name = "PondWater"
+	pond_mesh.mesh = st.commit()
+	add_child(pond_mesh)
+	pond_mesh.position = Vector3(POND.x,-0.14,POND.y)
 	water_material = ShaderMaterial.new()
 	water_material.shader = load("res://water.gdshader")
-	n.material_override = water_material
-	for i in range(24):
-		var a := TAU*i/24
-		var p := POND + Vector2(cos(a)*6.15,sin(a)*4.15)
-		if i % 3 == 0:
-			ellipsoid(self,Vector3(p.x,0.05,p.y),Vector3(0.65,0.38,0.50),Color("#747d70"))
+	water_material.set_shader_parameter("water_pixels",load("res://textures/water.png"))
+	pond_mesh.material_override = water_material
+	for i in range(30):
+		var a := TAU*i/30
+		var r := 1.08*(1.0+0.055*sin(a*5.0))
+		var p := POND + Vector2(cos(a),sin(a))*radius*r
+		if i % 4 == 0:
+			ellipsoid(self,Vector3(p.x,0.05,p.y),Vector3(0.75,0.45,0.56),Color("#858b7a"),7)
 		else:
-			for j in range(3):
-				var h := rng.randf_range(0.28,0.55)
-				box(self,Vector3(p.x+j*0.09,h/2,p.y),Vector3(0.04,h,0.04),Color("#677a39"),Vector3(0,0,j*0.10))
+			for j in range(4):
+				var h := rng.randf_range(0.30,0.67)
+				box(self,Vector3(p.x+j*0.07,h/2,p.y),Vector3(0.045,h,0.065),Color("#67843b"),Vector3(0,0,j*0.12))
+				if j%2==0:
+					box(self,Vector3(p.x+j*0.07,h*0.9,p.y),Vector3(0.09,0.16,0.08),Color("#87603d"))
 
 func roof(parent: Node3D, width: float, depth: float) -> void:
 	var angle := atan2(1.6,depth/2)
@@ -195,12 +250,12 @@ func roof(parent: Node3D, width: float, depth: float) -> void:
 		var sign_f := float(sign_value)
 		var roof_panel := pivot(parent,Vector3(0,3.05+0.8,sign_f*depth/4))
 		roof_panel.rotation.x = sign_f*angle
-		box(roof_panel,Vector3.ZERO,Vector3(width+0.6,0.16,slope+0.4),Color("#694b3e"))
-		for row in range(7):
-			for col in range(10):
-				var tint := Color("#b66c41").darkened(rng.randf_range(-0.12,0.18))
-				box(roof_panel,Vector3(-width/2+col*(width/9),0.12,-slope/2+row*slope/6),Vector3(width/9+0.05,0.09,slope/6+0.06),tint)
-	box(parent,Vector3(0,4.72,0),Vector3(width+0.72,0.22,0.28),Color("#5b4438"))
+		textured_box(roof_panel,Vector3.ZERO,Vector3(width+0.6,0.18,slope+0.4),"roof",Color("#f4e2cc"),Vector3(9.0,4.5,1))
+		# A continuous clay lip and dark fascia ground the textured roof plane.
+		box(roof_panel,Vector3(0,-0.055,sign_f*(slope/2+0.18)),Vector3(width+0.62,0.13,0.13),Color("#75452d"))
+	for i in range(13):
+		var cap := cylinder(parent,Vector3(-width/2+i*width/12,4.72,0),0.19,0.19,0.49,Color("#b8683b"),10)
+		cap.rotation.z=PI/2
 	for side in [-1,1]:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -215,7 +270,7 @@ func roof(parent: Node3D, width: float, depth: float) -> void:
 func homestead() -> void:
 	var home := pivot(self,HOUSE)
 	box(home,Vector3(0,0.17,0),Vector3(6.1,0.35,5.0),Color("#77776b"))
-	box(home,Vector3(0,1.66,0),Vector3(5.7,2.85,4.65),Color("#d6bf96"))
+	textured_box(home,Vector3(0,1.66,0),Vector3(5.7,2.85,4.65),"plaster",Color("#f5e4c4"),Vector3(5.0,3.0,1))
 	# Worn pale plaster, olive shutters and terracotta recall the original facade.
 	for i in range(42):
 		var x := rng.randf_range(-2.65,2.65)
@@ -228,7 +283,7 @@ func homestead() -> void:
 			box(home,Vector3(x,1.7,z),Vector3(0.21,2.9,0.21),Color("#694b35"))
 	box(home,Vector3(0,1.16,2.4),Vector3(1.18,2.15,0.17),Color("#57402d"))
 	for x in range(5):
-		box(home,Vector3(-0.46+x*0.23,1.16,2.51),Vector3(0.20,1.98,0.05),Color("#795535"))
+		textured_box(home,Vector3(-0.46+x*0.23,1.16,2.51),Vector3(0.20,1.98,0.05),"wood",Color("#dfbc93"),Vector3(1,2,1))
 	ellipsoid(home,Vector3(0.38,1.1,2.57),Vector3(0.1,0.1,0.1),Color("#e1c37b"))
 	for x in [-1.86,1.86]:
 		box(home,Vector3(x,1.75,2.42),Vector3(1.3,1.22,0.15),Color("#664b37"))
@@ -246,6 +301,35 @@ func homestead() -> void:
 	roof(home,5.9,4.8)
 	box(home,Vector3(1.85,4.35,-0.85),Vector3(0.65,1.8,0.72),Color("#7b756d"))
 	box(home,Vector3(1.85,5.25,-0.85),Vector3(0.85,0.2,0.86),Color("#5c5c53"))
+	# Original cottage details: beams, ivy, lantern and small tiled entrance canopy.
+	for x in [-2.64,-1.32,0.0,1.32,2.64]:
+		box(home,Vector3(x,2.87,2.49),Vector3(0.15,0.28,0.37),Color("#765033"))
+	for x in [-1.85,1.85]:
+		for side in [-1,1]:
+			for slat in range(4):
+				box(home,Vector3(x+side*0.81+(slat-1.5)*0.087,1.75,2.55),Vector3(0.026,1.00,0.045),Color("#275a55"))
+	textured_box(home,Vector3(0,2.48,2.77),Vector3(1.68,0.16,0.94),"roof",Color.WHITE,Vector3(1,1,1),Vector3(0.29,0,0))
+	for x in [-0.72,0.72]:
+		box(home,Vector3(x,2.18,2.65),Vector3(0.13,0.52,0.14),Color("#64462d"))
+	box(home,Vector3(-0.90,1.75,2.55),Vector3(0.13,0.23,0.15),Color("#f5c969"))
+	box(home,Vector3(-0.90,1.92,2.55),Vector3(0.17,0.08,0.19),Color("#5a4937"))
+	box(home,Vector3(-0.90,1.59,2.55),Vector3(0.17,0.08,0.19),Color("#5a4937"))
+	for i in range(16):
+		var x := 2.71+sin(i*0.6)*0.13
+		var y := 0.18+i*0.17
+		ellipsoid(home,Vector3(x,y,2.47),Vector3(0.27,0.21,0.13),Color("#4a793d").lightened(0.09*(i%3)),7)
+	# Dormer has an independent triangular roof and real inset window.
+	var dormer := pivot(home,Vector3(0,3.42,1.05))
+	box(dormer,Vector3(0,0.40,0),Vector3(1.30,0.88,1.02),Color("#d9bf94"))
+	box(dormer,Vector3(0,0.46,0.56),Vector3(0.80,0.64,0.08),Color("#353e3c"))
+	box(dormer,Vector3(0,0.46,0.62),Vector3(0.06,0.66,0.08),Color("#a68450"))
+	box(dormer,Vector3(0,0.46,0.63),Vector3(0.82,0.06,0.08),Color("#a68450"))
+	for side in [-1,1]:
+		box(dormer,Vector3(side*0.53,0.44,0.58),Vector3(0.24,0.70,0.11),Color("#39766b"))
+		textured_box(dormer,Vector3(side*0.36,1.02,0),Vector3(0.91,0.14,1.22),"roof",Color.WHITE,Vector3(1,1,1),Vector3(0,0,-side*0.48))
+	# Segmented foundation stones, like the source sprite.
+	for x in range(12):
+		box(home,Vector3(-2.72+x*0.49,0.20,2.48),Vector3(0.46,0.34,0.14),Color("#a19b87").darkened(float(x%4)*0.045))
 	obstacle(Rect2(HOUSE.x-3,HOUSE.z-2.5,6,5))
 	# Original garden bounds, 30 starter beds and the south-facing gate.
 	for z in range(10,17):
@@ -260,16 +344,23 @@ func homestead() -> void:
 					obstacle(Rect2(x+0.25,z+0.05,0.5,0.90) if vertical else Rect2(x+0.05,z+0.33,0.9,0.34))
 			else:
 				var b := pivot(self,Vector3(x+0.5,0,z+0.5))
-				box(b,Vector3(0,0.045,0),Vector3(0.91,0.12,0.94),Color("#735034"))
+				textured_box(b,Vector3(0,0.045,0),Vector3(0.91,0.12,0.94),"soil",Color("#e2d6c6"))
 				for row in [-1,0,1]:
-					box(b,Vector3(row*0.27,0.108,0),Vector3(0.15,0.055,0.80),Color("#9c7049"))
+					textured_box(b,Vector3(row*0.27,0.108,0),Vector3(0.15,0.055,0.80),"soil",Color("#ead2b2"),Vector3(1,1,1))
 				beds.append({"node":b,"state":0,"plant":null})
 	# A small stone well and water bucket for the visual comparison.
 	var well := pivot(self,Vector3(28.8,0,18.0))
-	for i in range(12):
-		var a := TAU*i/12
-		box(well,Vector3(cos(a)*0.61,0.32,sin(a)*0.61),Vector3(0.40,0.62,0.36),Color("#8d8a76"),Vector3(0,-a,0))
-	cylinder(well,Vector3(0,0.1,0),0.45,0.45,0.14,Color("#527e80"))
+	for row in range(2):
+		for i in range(12):
+			var a := TAU*(i+row*0.5)/12.0
+			box(well,Vector3(cos(a)*0.61,0.18+row*0.31,sin(a)*0.61),Vector3(0.32,0.30,0.33),Color("#989583").darkened(0.05*(i%3)),Vector3(0,-a+PI/2,0))
+	var rim := TorusMesh.new()
+	rim.inner_radius=0.43
+	rim.outer_radius=0.77
+	rim.rings=12
+	rim.ring_segments=8
+	mesh_node(well,rim,Color("#b0aa95"),Vector3(0,0.62,0))
+	cylinder(well,Vector3(0,0.16,0),0.45,0.45,0.15,Color("#527e80"))
 	for x in [-0.76,0.76]:
 		box(well,Vector3(x,1.1,0),Vector3(0.13,2.2,0.13),Color("#73533c"))
 	box(well,Vector3(0,2.14,0),Vector3(1.8,0.16,0.16),Color("#73533c"))
@@ -283,20 +374,70 @@ func fence_segment(parent: Node3D, position_: Vector3, vertical: bool) -> void:
 	for x in [-0.46,0.46]:
 		box(n,Vector3(x,0.57,0),Vector3(0.13,1.14,0.13),Color("#6c4c34"))
 	for y in [0.35,0.77]:
-		box(n,Vector3(0,y,0),Vector3(0.95,0.12,0.09),Color("#987148"))
+		textured_box(n,Vector3(0,y,0),Vector3(0.95,0.12,0.09),"wood",Color("#d3b084"),Vector3(1,1,1))
+
+func foliage_piece(mesh: Mesh, mat: StandardMaterial3D, transform_: Transform3D) -> void:
+	var key := mat.get_instance_id()
+	if not foliage_batches.has(key):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_material(mat)
+		foliage_batches[key] = st
+	var surface: SurfaceTool = foliage_batches[key]
+	surface.append_from(mesh,0,transform_)
+
+func flush_foliage() -> void:
+	for st in foliage_batches.values():
+		var n := MeshInstance3D.new()
+		n.name = "ForestBatch"
+		n.mesh = st.commit()
+		add_child(n)
+
+func tree_limb(base: Vector3, tip: Vector3, radius: float, mat: StandardMaterial3D) -> void:
+	var direction := tip-base
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius*0.47
+	mesh.bottom_radius = radius
+	mesh.height = direction.length()
+	mesh.radial_segments = 7
+	mesh.rings = 1
+	var rotation := Basis(Quaternion(Vector3.UP,direction.normalized()))
+	foliage_piece(mesh,mat,Transform3D(rotation,(tip+base)*0.5))
+
+func crown(pos: Vector3, dims: Vector3, mat: StandardMaterial3D, turn: float) -> void:
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 9
+	mesh.rings = 5
+	foliage_piece(mesh,mat,Transform3D(Basis(Vector3.UP,turn).scaled(dims),pos))
 
 func tree(p: Vector3, pine: bool, size_: float) -> void:
-	var n := pivot(self,p)
-	n.scale = Vector3.ONE*size_
-	cylinder(n,Vector3(0,1.15,0),0.15,0.30,2.3,Color("#73533a"))
+	var bark := texture_material("wood",Color("#ad8456"),Vector3(1,2,1))
+	var leaf := texture_material("pine" if pine else "leaves",Color("#d8e5a6"))
+	var shade := texture_material("pine" if pine else "leaves",Color("#99b68b"))
+	var height := (5.1 if pine else 4.4)*size_
+	tree_limb(p,p+Vector3(0,height*0.84,0),0.30*size_,bark)
+	# Knotted trunks and radial roots replace simple cylinders.
+	for i in range(5):
+		var a := TAU*i/5.0+0.17
+		tree_limb(p+Vector3(cos(a)*0.63,0.06,sin(a)*0.63)*size_,p+Vector3(0,0.62,0)*size_,0.13*size_,bark)
 	if pine:
-		for i in range(3):
-			cylinder(n,Vector3(0,1.8+i*0.79,0),0.10,1.45-i*0.28,1.73,Color("#3f6949").lightened(i*0.085),10)
+		for row in range(5):
+			var y := (1.36+row*0.67)*size_
+			var spread := (1.50-row*0.25)*size_
+			for i in range(6):
+				var a := TAU*i/6.0+row*0.45
+				var off := Vector3(cos(a)*spread*0.46,0,sin(a)*spread*0.46)
+				crown(p+Vector3(0,y,0)+off,Vector3(spread*0.98,0.95*size_,spread*0.93),leaf if i%3 else shade,a)
+		crown(p+Vector3(0,height*0.92,0),Vector3(0.66,1.21,0.66)*size_,leaf,0)
 	else:
 		for i in range(7):
-			var a := TAU*i/6
-			var pos := Vector3(cos(a)*0.78,2.85+rng.randf_range(-0.2,0.5),sin(a)*0.78) if i<6 else Vector3(0,3.65,0)
-			ellipsoid(n,pos,Vector3(1.7,1.50,1.65),Color("#567a42").lightened(rng.randf_range(0.0,0.16)))
+			var a := TAU*i/7.0
+			var point := p+Vector3(cos(a)*0.86,2.67+rng.randf_range(-0.2,0.3),sin(a)*0.86)*size_
+			tree_limb(p+Vector3(0,1.15,0)*size_,point,0.12*size_,bark)
+			crown(point+Vector3(0,0.37,0)*size_,Vector3(1.46,1.50,1.38)*size_,shade,a)
+			crown(point+Vector3(cos(a)*0.40,0.95,sin(a)*0.4)*size_,Vector3(1.26,1.10,1.26)*size_,leaf,a+0.6)
+		for i in range(3):
+			crown(p+Vector3(cos(i*2.1)*0.48,3.95,sin(i*2.1)*0.48)*size_,Vector3(1.36,1.12,1.37)*size_,leaf,i)
 	obstacle(Rect2(p.x-0.36,p.z-0.36,0.72,0.72))
 
 func rock(p: Vector3) -> void:
@@ -367,6 +508,20 @@ func nature() -> void:
 			var offset:=Vector3(rng.randf_range(-0.48,0.48),0.23,rng.randf_range(-0.35,0.35))
 			ellipsoid(self,p+offset,Vector3(0.62,0.5,0.68),Color("#5b823f").lightened(i*0.025),7)
 			ellipsoid(self,p+offset+Vector3(0,0.23,0),Vector3(0.12,0.09,0.12),Color("#f1dec4") if i%2 else Color("#e2bc69"),6)
+	# Small pale/pink wildflower pockets resemble the original property sprite groups.
+	for center in [Vector2(20.5,17.6),Vector2(25.8,17.4),Vector2(30.6,15.8),Vector2(11.8,21.0),Vector2(19.9,24.3),Vector2(31.7,26.1),Vector2(32.5,17.3)]:
+		for j in range(11):
+			var offset := Vector2(rng.randf_range(-0.52,0.52),rng.randf_range(-0.46,0.46))
+			var pos: Vector2 = center+offset
+			if trail_distance(pos)<1.05: continue
+			var h := rng.randf_range(0.11,0.26)
+			batch_box(Vector3(pos.x,h/2,pos.y),Vector3(0.035,h,0.035),Color("#536e31"),j)
+			for side in [-1,1]:
+				batch_box(Vector3(pos.x+side*0.045,h,pos.y),Vector3(0.09,0.05,0.08),Color("#f3e6ba") if j%3 else Color("#d6a0aa"),j)
+			batch_box(Vector3(pos.x,h+0.016,pos.y),Vector3(0.055,0.048,0.05),Color("#d8b34f"),j)
+	# Stepping stones along the entrance path, not collision objects.
+	for i in range(3):
+		box(self,Vector3(24.5+sin(i*0.6)*0.15,0.025,17.0+i*0.58),Vector3(0.67,0.08,0.41),Color("#aaa38d").darkened(i*0.025),Vector3(0,i*0.1,0))
 	for p in [Vector3(22,0,21.5),Vector3(18,0,19.8),Vector3(29,0,22),Vector3(31,0,26)]:
 		branch_resource(p)
 	for p in [Vector3(27,0,20.2),Vector3(21,0,24.5),Vector3(33,0,20),Vector3(31,0,33)]:
@@ -386,21 +541,41 @@ func make_player() -> void:
 	add_child(player)
 	player.position = SPAWN
 	avatar = pivot(player,Vector3.ZERO)
-	var coat := Color("#576e59")
-	var skin := Color("#c99c73")
-	var pants := Color("#454d50")
-	ellipsoid(avatar,Vector3(0,0.94,0),Vector3(0.65,0.80,0.45),coat)
-	ellipsoid(avatar,Vector3(0,1.48,0),Vector3(0.49,0.52,0.46),skin)
-	ellipsoid(avatar,Vector3(0,1.62,-0.05),Vector3(0.52,0.31,0.49),Color("#503f2f"))
-	box(avatar,Vector3(0,0.99,0.28),Vector3(0.49,0.55,0.28),Color("#a47747"))
+	avatar_look = avatar
+	avatar.name = "Farmer"
+	var denim := Color("#3d6073")
+	var shirt := Color("#efe2c7")
+	var skin := Color("#dca477")
+	var hair := Color("#684128")
+	var pants := Color("#3a5669")
+	# Same outfit and silhouette as the original female farmer sprite.
+	ellipsoid(avatar,Vector3(0,0.98,0),Vector3(0.55,0.66,0.36),shirt)
+	ellipsoid(avatar,Vector3(0,0.78,-0.02),Vector3(0.55,0.48,0.37),denim)
+	box(avatar,Vector3(0,1.00,-0.18),Vector3(0.30,0.38,0.10),denim)
+	box(avatar,Vector3(0,1.03,-0.24),Vector3(0.17,0.15,0.04),Color("#587b91"))
 	for side in [-1,1]:
-		var leg := pivot(avatar,Vector3(side*0.17,0.72,0))
-		box(leg,Vector3(0,-0.26,0),Vector3(0.21,0.52,0.24),pants)
-		box(leg,Vector3(0,-0.59,-0.07),Vector3(0.24,0.20,0.36),Color("#644b36"))
+		box(avatar,Vector3(side*0.14,1.16,-0.18),Vector3(0.085,0.30,0.06),denim)
+		box(avatar,Vector3(side*0.14,1.10,-0.22),Vector3(0.055,0.065,0.025),Color("#d9ae58"))
+	ellipsoid(avatar,Vector3(0,1.52,-0.035),Vector3(0.58,0.60,0.51),skin,12)
+	ellipsoid(avatar,Vector3(0,1.70,0.04),Vector3(0.62,0.42,0.53),hair,12)
+	ellipsoid(avatar,Vector3(0,1.48,0.15),Vector3(0.60,0.52,0.37),hair,12)
+	ellipsoid(avatar,Vector3(0.25,1.42,0.17),Vector3(0.28,0.30,0.29),hair,9)
+	# Sculpted fringe and rectangular eyes are deliberately stylized, not realistic.
+	var fringe := ellipsoid(avatar,Vector3(-0.15,1.66,-0.235),Vector3(0.39,0.19,0.10),hair,10)
+	fringe.rotation.z=0.45
+	for side in [-1,1]:
+		box(avatar,Vector3(side*0.115,1.52,-0.274),Vector3(0.068,0.09,0.018),Color("#372b26"))
+		box(avatar,Vector3(side*0.115+0.012,1.55,-0.286),Vector3(0.022,0.022,0.009),Color("#fff3d9"))
+	box(avatar,Vector3(0,1.40,-0.263),Vector3(0.058,0.023,0.018),Color("#a66849"))
+	for side in [-1,1]:
+		var leg := pivot(avatar,Vector3(side*0.145,0.66,0))
+		box(leg,Vector3(0,-0.22,0),Vector3(0.23,0.44,0.25),pants)
+		box(leg,Vector3(0,-0.44,0),Vector3(0.235,0.10,0.26),Color("#63849a"))
+		box(leg,Vector3(0,-0.55,-0.05),Vector3(0.25,0.19,0.35),Color("#754828"))
 		limbs.append(leg)
-		var arm := pivot(avatar,Vector3(side*0.36,1.17,0))
-		box(arm,Vector3(0,-0.21,0),Vector3(0.20,0.42,0.20),coat)
-		ellipsoid(arm,Vector3(0,-0.45,0),Vector3(0.18,0.20,0.18),skin)
+		var arm := pivot(avatar,Vector3(side*0.31,1.17,0))
+		ellipsoid(arm,Vector3(0,-0.13,0),Vector3(0.20,0.30,0.22),shirt)
+		ellipsoid(arm,Vector3(0,-0.33,0),Vector3(0.17,0.22,0.17),skin)
 		limbs.append(arm)
 	camera = Camera3D.new()
 	add_child(camera)
@@ -542,14 +717,14 @@ func make_hud() -> void:
 	theme_.default_font_size=18
 	theme_.set_color("font_color","Label",Color("#f5e9c9"))
 	theme_.set_color("font_color","Button",Color("#fff1cc"))
-	theme_.set_stylebox("normal","Button",panel_style(Color("#4f3828"),Color("#b28a58")))
-	theme_.set_stylebox("pressed","Button",panel_style(Color("#806141"),Color("#e0c089")))
-	theme_.set_stylebox("hover","Button",panel_style(Color("#69513a"),Color("#e0c089")))
+	theme_.set_stylebox("normal","Button",panel_style(Color("#455b3b"),Color("#b28a58")))
+	theme_.set_stylebox("pressed","Button",panel_style(Color("#84673d"),Color("#e0c089")))
+	theme_.set_stylebox("hover","Button",panel_style(Color("#59704b"),Color("#e0c089")))
 	root.theme=theme_
 	var top := PanelContainer.new()
 	root.add_child(top)
 	top.position=Vector2(16,16)
-	top.add_theme_stylebox_override("panel",panel_style(Color("#513d2de8"),Color("#b68c58")))
+	top.add_theme_stylebox_override("panel",panel_style(Color("#314b35ed"),Color("#ad8b55")))
 	var lines := VBoxContainer.new()
 	top.add_child(lines)
 	var title := Label.new()
@@ -557,7 +732,7 @@ func make_hud() -> void:
 	title.add_theme_font_size_override("font_size",27)
 	lines.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text="Propriedade  ·  Protótipo 3D 0.1"
+	subtitle.text="Propriedade  ·  Protótipo 3D 0.2"
 	lines.add_child(subtitle)
 	clock=Label.new()
 	lines.add_child(clock)
@@ -567,9 +742,17 @@ func make_hud() -> void:
 	inventory.offset_left=-238
 	inventory.offset_right=-16
 	inventory.offset_top=16
-	inventory.add_theme_stylebox_override("panel",panel_style(Color("#513d2de8"),Color("#b68c58")))
+	inventory.add_theme_stylebox_override("panel",panel_style(Color("#314b35ed"),Color("#ad8b55")))
+	var inv_row := HBoxContainer.new()
+	inventory.add_child(inv_row)
+	var bag_icon := TextureRect.new()
+	bag_icon.texture = load("res://textures/bag-icon.png")
+	bag_icon.custom_minimum_size = Vector2(44,44)
+	bag_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bag_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	inv_row.add_child(bag_icon)
 	status=Label.new()
-	inventory.add_child(status)
+	inv_row.add_child(status)
 	var actions:=VBoxContainer.new()
 	root.add_child(actions)
 	actions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -627,6 +810,9 @@ func smoke_test() -> void:
 	await get_tree().physics_frame
 	var failures:=0
 	var checks:=[
+		["materiais originais do terreno",terrain_mesh.mesh.get_surface_count() >= 4],
+		["textura de água",water_material.get_shader_parameter("water_pixels") is Texture2D],
+		["membros articulados",limbs.size()==4],
 		["30 canteiros",beds.size()==30],
 		["nascimento livre",can_walk(SPAWN)],
 		["casa bloqueada",not can_walk(HOUSE)],
@@ -654,6 +840,9 @@ func smoke_test() -> void:
 
 func export_scene() -> void:
 	# Offline geometry inspection; the game itself uses the live Godot renderer.
+	var preview_water := texture_material("water",Color("#b5d7c4"),Vector3(3,2,1))
+	preview_water.cull_mode = BaseMaterial3D.CULL_DISABLED
+	pond_mesh.material_override = preview_water
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var err := doc.append_from_scene(self,state)

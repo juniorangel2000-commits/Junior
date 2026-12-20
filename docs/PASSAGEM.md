@@ -1,3 +1,17 @@
+# Passagem de trabalho — experimento 3D 0.2
+
+- **Atualizado em:** 2026-12-19
+- **Por:** Codex
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto Godot em `prototype-3d/`, agora versão 0.2.
+- **Base desta rodada:** `4fab9bda33fba3ca6fd53fe626b4494408d2102f` (protótipo 0.1).
+- **Estado:** refinamento visual estilizado, sem fotorrealismo. Materiais recortados dos atlas originais, casa com telhado terracota e detalhes da sprite, copas e troncos agrupados, lago orgânico texturizado, personagem de macacão inspirado na sprite feminina, HUD verde/madeira com ícone original. Mantidas as interações da 0.1. Sem alterações na linha 2D, sem tag, sem release e sem atualização de main.
+- **Validação:** baseline 9/9 e final 12/12 smoke tests Godot 4.8 aprovados; importação e exportação GLTF aprovadas. Inspeção de dois enquadramentos Blender, comparados com a 0.1 e a arte original; corrigida face da água, telhas, borda da trilha e aro do poço. O render não é gravação da execução do jogo. Sem teste em janela real ou iPhone. Checkout parcial do 2D segue incompleto; não foi possível repetir npm ci/check/test, nenhum arquivo de execução 2D tocado.
+- **Próximo passo:** Junior deseja acompanhar a criação dos modelos por etapas com prévias frequentes. Validar janela real, refinar modelo sem textura → aplicação de material → composição no cenário, começar animais/ferramentas, rig e exportação Web. Não migrar saves ou anunciar publicação sem autorização.
+
+---
+
+## Histórico do protótipo 0.1
+
 # Passagem de trabalho — experimento 3D
 
 - **Atualizado em:** 2026-12-19
