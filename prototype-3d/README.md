@@ -1,20 +1,14 @@
-# After Rain 3D — Protótipo 0.3
+# After Rain 3D — Protótipo 0.4
 
 Experimento independente, preservando a linha 2D e a identidade visual original.
 Não é uma conversão completa nem uma versão publicada para iPhone.
 
-![Prévia da propriedade 0.3](previa-geometria.jpg)
+![Prévia da propriedade 0.4](previa-geometria.jpg)
 
 A imagem é uma **renderização offline da geometria e texturas exportadas pelo
 próprio projeto Godot**, em enquadramento de inspeção. A iluminação offline
 não equivale ao shader e à HUD em execução. A versão 0.1 continua recuperável
 pelo commit `4fab9bda33fba3ca6fd53fe626b4494408d2102f`.
-
-## Comparação da casa
-
-À esquerda a sprite ativa do jogo 2D, à direita o modelo experimental corrigido.
-
-![Comparação 2D e 3D](comparacao-casa.jpg)
 
 ## Abrir
 
@@ -32,36 +26,40 @@ pelo commit `4fab9bda33fba3ca6fd53fe626b4494408d2102f`.
 
 Também há direcionais e botões de ação na HUD provisória.
 
-## Direção artística 0.3
+## Direção artística 0.4
 
-- Sem fotorrealismo: malhas estilizadas, câmera superior ortográfica e
-  amostragem de textura pixelada com mipmaps para limitar cintilação.
-- Texturas locais derivadas dos **atlas originais do After Rain**:
-  `public/assets/visual/terrain/ground-materials.png`,
-  `public/assets/visual/architecture/authored-cottage.png` (casa atual),
-  `public/assets/visual/architecture/starter-cottage.png` (materiais auxiliares),
-  `public/assets/visual/nature/reference-trees.png` e
-  `public/assets/ui/toolbar-icons.png`. O script `rebuild-textures.sh`
-  permite refazer os recortes a partir da árvore original (ImageMagick).
-  O mapa usa materiais de 96px/3 tiles, como o jogo 2D.
-- Casa baseada em `authored-cottage.png`, usada em `src/house-sprites.ts`:
-  telhado dourado de palha em duas águas, estrutura de madeira, duas janelas
-  de quatro folhas, porta central, degraus e chaminé de pedra. As fachadas
-  laterais/traseira são interpretações tridimensionais.
-- Troncos ramificados, raízes e copas assimétricas com amostras da própria
-  vegetação original; a malha das árvores é agrupada por material.
-- Solo arado, margem orgânica com superfície alinhada à colisão, água
-  animada com a textura original e pequenos grupos de flores.
-- Personagem feminino 3D baseado na sprite
-  `public/assets/visual/characters/farmer-female/Idle/rotations/south.png`:
-  macacão jeans, camiseta creme, botas, franja e coque castanhos. Modelo GLB
-  construído pelo script Blender `character/build_farmer.py`. Pivôs de
-  quadris, ombros, joelhos e cotovelos; caminhada animada por rotação de
-  quadris e ombros. Animações completas ainda pendentes.
-  
-  ![Estudo de modelagem do personagem](character/etapas.jpg)
-- HUD com a paleta verde/madeira e o ícone original da mochila; é uma
-  adaptação experimental, não a migração do inventário e Almanaque 2D.
+Refinamento estilizado, inspirado no acabamento de jogos de aventura em 3D
+sem copiar modelos de terceiros. Ainda é um protótipo, não arte final.
+
+- Dezessete materiais ambientais novos e originais de 256×256, pintados
+  proceduralmente com fibras, grãos, pinceladas e níveis de cor; paleta
+  baseada nos sprites ativos. Filtragem linear com mipmaps, sem ampliação
+  dos antigos recortes de pixel art. Ícone original da mochila preservado.
+- Terreno contínuo de 1536×1536, com transições suaves ao longo da trilha,
+  floresta e margem do lago, seguindo as equações e coordenadas de jogo.
+- Casa reconstruída por meio de malhas chanfradas de pedra e madeira,
+  casementos com reflexos, telhado curvo com cursos e pontas de palha,
+  chaminé com abertura e hera volumétrica. Baseada em
+  `public/assets/visual/architecture/authored-cottage.png`. As laterais
+  são uma interpretação. 26 grupos de material no GLB.
+- Copas assimétricas e suaves, grama modelada em lâminas triangulares
+  agrupadas, paleta de vegetação recalibrada, materiais de madeira,
+  solo, água e pedra substituídos.
+- Modelo feminino articulado da 0.3 permanece funcional; HUD e animações
+  completas ainda provisórios. A geometria de cercas, poço e recursos
+  ainda requer uma segunda rodada de acabamento.
+
+### Reproduzir os materiais e a casa
+
+```sh
+python prototype-3d/art/paint_materials.py  # Pillow + NumPy
+blender -b -P prototype-3d/art/build_cottage.py
+godot --headless --path prototype-3d --editor --import --quit
+```
+
+`rebuild-textures.sh` mantém o processo histórico da 0.3; não executá-lo
+sobre a 0.4 sem regerar a arte nova. As imagens de inspeção são renders
+offline da cena exportada, não gameplay.
 
 ## Escopo e origem
 
@@ -84,7 +82,7 @@ godot --headless --path prototype-3d --editor --import --quit
 godot --headless --path prototype-3d -- --smoke-test
 ```
 
-14 testes smoke aprovados: casa atual, materiais originais, textura de água, membros, pivôs,
+17 testes smoke aprovados: casa atual e grupos de material, textura contínua, superfícies do terreno, grama em malha, textura de água, membros, pivôs,
 30 canteiros, spawn, casa, lago, porta fechada, abertura, coleta, ciclo
 plantar/regar/colher, movimento. Exportação GLTF aprovada. Comparação visual
 offline com 0.1 e arte 2D. Sem captura interativa ou teste físico de iPhone

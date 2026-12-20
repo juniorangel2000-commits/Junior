@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
-uniform sampler2D water_pixels : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D water_pixels : source_color, filter_linear_mipmap, repeat_enable;
 void fragment() {
 	vec2 p = UV * vec2(3.0, 2.0);
 	vec2 drift = vec2(TIME * 0.018, TIME * 0.008);

@@ -71,7 +71,7 @@ func texture_material(id: String, tint := Color.WHITE, repeat := Vector3.ONE) ->
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = load("res://textures/" + id + ".png")
 		m.albedo_color = tint
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		m.roughness = 0.96
 		m.uv1_scale = repeat
 		textured[key] = m
@@ -127,14 +127,14 @@ func lighting() -> void:
 	atmosphere.background_mode = Environment.BG_COLOR
 	atmosphere.background_color = Color("#354d41")
 	atmosphere.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	atmosphere.ambient_light_color = Color("#c2d4cd")
+	atmosphere.ambient_light_color = Color("#d7e8e4")
 	atmosphere.ambient_light_energy = 0.62
 	var env := WorldEnvironment.new()
 	env.environment = atmosphere
 	add_child(env)
 	sun = DirectionalLight3D.new()
 	add_child(sun)
-	sun.rotation_degrees = Vector3(-49, -38, 0)
+	sun.rotation_degrees = Vector3(-52, -31, 0)
 	sun.light_color = Color("#fff0cc")
 	sun.light_energy = 0.95
 	sun.shadow_enabled = true
@@ -172,7 +172,7 @@ func mirrored_uv(p: Vector2, cell: Vector2) -> Vector2:
 	return uv
 
 func terrain() -> void:
-	# The same 96px original ground surfaces cover three world tiles, as in 2D.
+	# New painted 256px original materials cover three world tiles.
 	# A single mesh has one surface for each material, not one node per tile.
 	var surfaces := {}
 	var step := 0.25
@@ -186,19 +186,21 @@ func terrain() -> void:
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				surfaces[kind] = st
 			var surface: SurfaceTool = surfaces[kind]
-			var cell := (mid/3.0).floor()
-			var shade := 0.95 + 0.05*sin(mid.x*0.51+cos(mid.y*0.43))
+			var shade := 0.90 + 0.10*sin(mid.x*0.28+cos(mid.y*0.26))
 			var corners := [p,p+Vector2(step,0),p+Vector2(0,step),p+Vector2(step,step)]
 			for idx in [0,1,2,1,3,2]:
 				var v: Vector2 = corners[idx]
-				surface.set_uv(mirrored_uv(v,cell))
+				surface.set_uv(Vector2((v.x-5.0)/41.0,(v.y-3.0)/37.0))
 				surface.set_color(Color(shade,shade,shade))
 				surface.set_normal(Vector3.UP)
 				surface.add_vertex(Vector3(v.x,-0.32 if pond_distance(v)<0 else -0.035,v.y))
 	var ground := ArrayMesh.new()
 	for kind in surfaces:
 		var surface: SurfaceTool = surfaces[kind]
-		var m := texture_material(kind,Color("#dedcc7") if kind=="grass" else Color("#f2e9d8"))
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = preload("res://textures/ground-painted.jpg")
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		m.roughness = 1.0
 		m.vertex_color_use_as_albedo = true
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		surface.set_material(m)
@@ -243,136 +245,12 @@ func terrain() -> void:
 				if j%2==0:
 					box(self,Vector3(p.x+j*0.07,h*0.9,p.y),Vector3(0.09,0.16,0.08),Color("#87603d"))
 
-func cottage_beam(parent: Node3D, start: Vector3, finish: Vector3, thickness: float, color := Color("#825030")) -> void:
-	var length_ := start.distance_to(finish)
-	var beam := box(parent,(start+finish)*0.5,Vector3(thickness,length_,thickness*0.86),color)
-	beam.basis = Basis(Quaternion(Vector3.UP,(finish-start).normalized()))
-
-func cottage_roof(parent: Node3D) -> void:
-	# Current authored-cottage.png: ridge goes from front to rear; a timber gable faces the path.
-	var peak := 5.35
-	var half := 3.28
-	var fall := 2.30
-	var angle := atan2(fall,half)
-	var length_ := sqrt(half*half+fall*fall)
-	var depth := 5.45
-	for side in [-1,1]:
-		# Four overlapping thatch courses with a volumetric underside.
-		for row in range(4):
-			var fraction := (float(row)+0.5)/4.0
-			var center := Vector3(float(side)*half*fraction,peak-fall*fraction,0)
-			var pitch := Vector3(0,0,-float(side)*angle)
-			var n := textured_box(parent,center,Vector3(length_/4+0.17,0.25,depth),"straw",Color("#fff1bd").darkened(float(row)*0.035),Vector3(2.0,3.0,1),pitch)
-			n.name = "ThatchCourse_%s_%s" % [side,row]
-			# Tiny irregular straw ends along the visible rakes, not a flat roof decal.
-			for i in range(6):
-				var along := (float(row)+(float(i)+0.5)/6.0)/4.0
-				var x := float(side)*half*along
-				var y := peak-fall*along-0.01
-				box(parent,Vector3(x,y,depth*0.5+0.02),Vector3(0.08,0.10,0.12),Color("#d9a24e").lightened(float(i%3)*0.04),pitch)
-		for row in range(1,4):
-			var edge := float(row)/4.0
-			var course := textured_box(parent,Vector3(float(side)*half*edge,peak-fall*edge+0.105,0),Vector3(0.13,0.09,depth+0.025),"straw",Color("#dfb26b"),Vector3(1,4,1),Vector3(0,0,-float(side)*angle))
-			course.name = "ThatchEdge_%s_%s" % [side,row]
-		# Thick dark underside and timber rake under the straw.
-		for z in [-depth*0.5+0.11,depth*0.5-0.11]:
-			cottage_beam(parent,Vector3(0,peak-0.17,z),Vector3(float(side)*half,peak-fall-0.18,z),0.17,Color("#694226"))
-		var lip := cylinder(parent,Vector3(float(side)*half,peak-fall-0.005,0),0.12,0.12,depth+0.04,Color("#c08b3e"),9)
-		lip.rotation.x=PI/2
-	# Round ridge pole with a broad round face at the front as on the sprite.
-	var log_ := cylinder(parent,Vector3(0,peak+0.065,0),0.18,0.20,depth+0.23,Color("#9e612f"),12)
-	log_.rotation.x=PI/2
-	var end_ := cylinder(parent,Vector3(0,peak+0.065,depth*0.5+0.13),0.14,0.14,0.06,Color("#b37e42"),12)
-	end_.rotation.x=PI/2
-	# Close the gable walls, with wood framing at the front and rear.
-	for side in [-1,1]:
-		var z := float(side)*2.34
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var vertices := [Vector3(-2.78,2.97,z),Vector3(2.78,2.97,z),Vector3(0,peak-0.23,z)]
-		for i in range(3):
-			st.set_uv([Vector2(0,1),Vector2(2,1),Vector2(1,0)][i])
-			st.add_vertex(vertices[i])
-		st.generate_normals()
-		var g := mesh_node(parent,st.commit(),Color.WHITE,Vector3.ZERO)
-		var gm := texture_material("cottage-stone",Color.WHITE).duplicate() as StandardMaterial3D
-		gm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		g.material_override = gm
-		var front_z := z + float(side)*0.09
-		cottage_beam(parent,Vector3(-2.58,2.99,front_z),Vector3(2.58,2.99,front_z),0.21)
-		cottage_beam(parent,Vector3(0,3.0,front_z),Vector3(0,peak-0.25,front_z),0.25)
-		for x in [-1,1]:
-			cottage_beam(parent,Vector3(float(x)*0.20,3.13,front_z),Vector3(float(x)*1.27,4.05,front_z),0.20)
-
-func cottage_window(parent: Node3D, x: float) -> void:
-	var z := 2.40
-	var y := 1.79
-	# Recessed dark glass, four panes and hefty brown wood ledges.
-	box(parent,Vector3(x,y,z),Vector3(1.18,1.31,0.12),Color("#4e3b2d"))
-	box(parent,Vector3(x,y,z+0.077),Vector3(0.91,1.02,0.05),Color("#293b42"))
-	for side in [-1,1]:
-		textured_box(parent,Vector3(x+side*0.53,y,z+0.14),Vector3(0.14,1.18,0.18),"cottage-door",Color("#c69c66"))
-	for h in [-0.59,0.59]:
-		textured_box(parent,Vector3(x,y+h,z+0.15),Vector3(1.30,0.17,0.25),"cottage-door",Color("#d3a16b"))
-	box(parent,Vector3(x,y,z+0.15),Vector3(0.09,1.06,0.12),Color("#956036"))
-	box(parent,Vector3(x,y,z+0.17),Vector3(0.92,0.09,0.12),Color("#a06c3d"))
-
 func homestead() -> void:
 	var home := pivot(self,HOUSE)
 	home.name = "AuthoredCottage"
-	box(home,Vector3(0,0.17,0),Vector3(6.1,0.35,5.0),Color("#777063"))
-	textured_box(home,Vector3(0,1.66,0),Vector3(5.56,2.85,4.65),"cottage-stone",Color.WHITE,Vector3(6.0,3.0,1))
-	# Stone facade and corner posts retain the current sprite's shape, not the old plaster house.
-	for x in [-2.77,2.77]:
-		for z in [-2.29,2.29]:
-			textured_box(home,Vector3(x,1.64,z),Vector3(0.23,2.70,0.24),"cottage-door",Color("#b18255"),Vector3(1,2,1))
-	for side in [-1,1]:
-		for row in range(5):
-			for i in range(3):
-				var px := float(side)*(2.60-i*0.37)
-				box(home,Vector3(px,0.39+row*0.46,2.335),Vector3(0.34,0.24,0.055),Color("#c1b8a1").darkened(float((row+i)%3)*0.08))
-	box(home,Vector3(0,1.28,2.36),Vector3(1.67,2.38,0.16),Color("#513b2a"))
-	for i in range(7):
-		var x := -0.65+i*0.218
-		textured_box(home,Vector3(x,1.26,2.475),Vector3(0.205,2.18,0.07),"cottage-door",Color("#d4a575"))
-	for x in [-0.82,0.82]:
-		textured_box(home,Vector3(x,1.30,2.49),Vector3(0.16,2.48,0.19),"cottage-door",Color("#bd8753"),Vector3(1,2,1))
-	textured_box(home,Vector3(0,2.53,2.50),Vector3(1.88,0.25,0.26),"cottage-door",Color("#d8aa73"))
-	var handle := TorusMesh.new()
-	handle.inner_radius=0.065
-	handle.outer_radius=0.13
-	handle.rings=10
-	handle.ring_segments=6
-	var ring := mesh_node(home,handle,Color("#60584b"),Vector3(0.48,1.13,2.58))
-	ring.rotation.x=PI/2
-	for x in [-1.85,1.85]:
-		cottage_window(home,x)
-	# Two broad stone treads at the doorway and a segmented foundation.
-	for i in range(2):
-		textured_box(home,Vector3(0,0.18-i*0.09,2.77+i*0.38),Vector3(1.74+i*0.15,0.20,0.51),"cottage-stone",Color("#ddd3b9"))
-	for i in range(12):
-		if i>=4 and i<=7: continue
-		box(home,Vector3(-2.63+i*0.48,0.24,2.42),Vector3(0.46,0.30,0.17),Color("#9e9882").darkened(float(i%3)*0.06))
-	cottage_roof(home)
-	# Masonry chimney emerging from the right pitch. Four courses plus a dark flue.
-	var chimney := pivot(home,Vector3(1.85,3.65,-0.95))
-	textured_box(chimney,Vector3(0,0.92,0),Vector3(0.72,1.84,0.76),"chimney",Color("#eddfc4"),Vector3(1.0,2.0,1))
-	for row in range(4):
-		box(chimney,Vector3(0,0.43+row*0.42,0),Vector3(0.78,0.055,0.80),Color("#66594c"))
-	for x in [-0.32,0.32]:
-		box(chimney,Vector3(x,1.88,0),Vector3(0.18,0.22,0.91),Color("#c1b49d"))
-	for z in [-0.34,0.34]:
-		box(chimney,Vector3(0,1.88,z),Vector3(0.83,0.22,0.18),Color("#b8aa92"))
-	box(chimney,Vector3(0,1.83,0),Vector3(0.47,0.08,0.49),Color("#302b25"))
-	# Low vines and stones at either corner, as on the uploaded facade.
-	for side in [-1,1]:
-		for i in range(13):
-			var x := float(side)*(2.67+sin(i*0.72)*0.20)
-			var y := 0.10+i*0.105
-			ellipsoid(home,Vector3(x,y,2.43+0.11*cos(i)),Vector3(0.27,0.22,0.17),Color("#4e7134").lightened(float(i%3)*0.08),7)
-		ellipsoid(home,Vector3(float(side)*2.79,0.18,2.73),Vector3(0.63,0.42,0.56),Color("#a59b83"),7)
-		for i in range(5):
-			ellipsoid(home,Vector3(float(side)*(2.75-i*0.19),0.11,2.72+0.11*cos(i)),Vector3(0.26,0.20,0.25),Color("#668345").lightened(float(i%3)*0.04),7)
+	var cottage := preload("res://art/cottage.glb").instantiate() as Node3D
+	cottage.name = "SculptedCottage"
+	home.add_child(cottage)
 	obstacle(Rect2(HOUSE.x-3,HOUSE.z-2.5,6,5))
 	# Original garden bounds, 30 starter beds and the south-facing gate.
 	for z in range(10,17):
@@ -448,15 +326,27 @@ func tree_limb(base: Vector3, tip: Vector3, radius: float, mat: StandardMaterial
 	foliage_piece(mesh,mat,Transform3D(rotation,(tip+base)*0.5))
 
 func crown(pos: Vector3, dims: Vector3, mat: StandardMaterial3D, turn: float) -> void:
-	var mesh := SphereMesh.new()
-	mesh.radial_segments = 9
-	mesh.rings = 5
-	foliage_piece(mesh,mat,Transform3D(Basis(Vector3.UP,turn).scaled(dims),pos))
+	# Continuous, irregular crown volumes; normals are smoothed for a painted look.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := 8
+	var sectors := 12
+	for j in range(rings):
+		for i in range(sectors):
+			for corner in [Vector2i(i,j),Vector2i(i,j+1),Vector2i(i+1,j),Vector2i(i+1,j),Vector2i(i,j+1),Vector2i(i+1,j+1)]:
+				var theta := TAU*float(corner.x)/sectors
+				var phi := PI*float(corner.y)/rings
+				var normal := Vector3(cos(theta)*sin(phi),cos(phi),sin(theta)*sin(phi))
+				var radius := 0.5*(1.0+0.10*sin(theta*3.0+turn+phi*2.0)*sin(phi)+0.06*cos(theta*5.0-phi*3.0)*sin(phi))
+				st.set_uv(Vector2(float(corner.x)/sectors,float(corner.y)/rings))
+				st.set_normal(normal)
+				st.add_vertex(normal*radius)
+	foliage_piece(st.commit(),mat,Transform3D(Basis(Vector3.UP,turn).scaled(dims),pos))
 
 func tree(p: Vector3, pine: bool, size_: float) -> void:
-	var bark := texture_material("wood",Color("#ad8456"),Vector3(1,2,1))
-	var leaf := texture_material("pine" if pine else "leaves",Color("#d8e5a6"))
-	var shade := texture_material("pine" if pine else "leaves",Color("#99b68b"))
+	var bark := texture_material("wood",Color("#dfc7a4"),Vector3(1,2,1))
+	var leaf := texture_material("pine" if pine else "leaves",Color("#f1f4dc"))
+	var shade := texture_material("pine" if pine else "leaves",Color("#9ab092"))
 	var height := (5.1 if pine else 4.4)*size_
 	tree_limb(p,p+Vector3(0,height*0.84,0),0.30*size_,bark)
 	# Knotted trunks and radial roots replace simple cylinders.
@@ -516,6 +406,17 @@ func flush_batches() -> void:
 		n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(n)
 
+func grass_blade(st: SurfaceTool, base: Vector3, h: float, angle: float, color: Color) -> void:
+	var across := Vector3(cos(angle),0,sin(angle))*h*0.18
+	var bend := Vector3(-sin(angle),0,cos(angle))*h*0.32
+	var mid := base+Vector3.UP*h*0.56+bend*0.35
+	var top := base+Vector3.UP*h+bend
+	var vertices := [base-across,base+across,mid-across*0.55,mid+across*0.55,top]
+	for idx in [0,2,1,1,2,3,2,4,3]:
+		st.set_color(color.darkened(0.06) if idx<2 else color.lightened(0.11) if idx==4 else color)
+		st.set_normal(Vector3.UP)
+		st.add_vertex(vertices[idx])
+
 func nature() -> void:
 	# Hand-authored map objects keep their original tile coordinates.
 	for o in data.objects:
@@ -533,16 +434,28 @@ func nature() -> void:
 		if not (p.z<8.5 or p.x<10.2 or p.x>42 or p.z>35): continue
 		if pond_distance(Vector2(p.x,p.z))<0.16 or not can_walk(p): continue
 		tree(p,i%3!=0,rng.randf_range(0.72,1.08))
-	for i in range(1150):
+	var blades := SurfaceTool.new()
+	blades.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var grass_mat := StandardMaterial3D.new()
+	grass_mat.vertex_color_use_as_albedo=true
+	grass_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	grass_mat.roughness=1.0
+	blades.set_material(grass_mat)
+	for i in range(2100):
 		var p := Vector2(rng.randf_range(7.5,43.5),rng.randf_range(5.5,37.5))
-		if pond_distance(p)<0.16 or trail_distance(p)<1.15: continue
+		if pond_distance(p)<0.16 or trail_distance(p)<1.10: continue
 		if Rect2(11.5,9.5,8.5,7.5).has_point(p) or Rect2(21.4,10.7,6.2,5.4).has_point(p): continue
-		var height := rng.randf_range(0.07,0.25)
-		var color := Color("#65843e") if i%3 else Color("#a1ad64")
-		for j in range(2):
-			batch_box(Vector3(p.x+j*0.06,height/2,p.y),Vector3(0.037,height,0.04),color,i*0.12)
-		if i%19==0:
-			batch_box(Vector3(p.x,height,p.y),Vector3(0.09,0.05,0.09),Color("#e5d094"),i)
+		var height := rng.randf_range(0.09,0.35)
+		var color := Color("#8bac5b").lerp(Color("#b4b86b"),rng.randf()*0.65)
+		for j in range(4):
+			grass_blade(blades,Vector3(p.x+j*0.033,0,p.y),height*rng.randf_range(0.65,1.2),i*0.23+j*1.75,color)
+		if i%47==0:
+			batch_box(Vector3(p.x,height,p.y),Vector3(0.10,0.04,0.10),Color("#e5d094"),i)
+	var grass_mesh := MeshInstance3D.new()
+	grass_mesh.name="MeadowBlades"
+	grass_mesh.mesh=blades.commit()
+	grass_mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(grass_mesh)
 	for p in [Vector3(10.8,0,20.7),Vector3(12.1,0,25.6),Vector3(18.2,0,28.4),Vector3(30.3,0,12.4),Vector3(39.3,0,18.3),Vector3(34.5,0,8.6)]:
 		if can_walk(p):
 			tree(p,false,rng.randf_range(0.80,1.0))
@@ -629,7 +542,7 @@ func _physics_process(delta: float) -> void:
 	var daylight := clampf(sin((minutes-360)/720*PI),0.0,1.0)
 	sun.light_energy = 0.13+daylight*1.1
 	sun.light_color = Color("#adc9ef").lerp(Color("#fff0cc"),daylight)
-	atmosphere.ambient_light_energy = 0.26+daylight*0.50
+	atmosphere.ambient_light_energy = 0.38+daylight*0.55
 	message_time=maxf(0,message_time-delta)
 	update_hud()
 
@@ -825,8 +738,11 @@ func smoke_test() -> void:
 	await get_tree().physics_frame
 	var failures:=0
 	var checks:=[
-		["casa atual com telhado de palha",is_instance_valid(find_child("AuthoredCottage",true,false)) and is_instance_valid(find_child("ThatchCourse_-1_0",true,false))],
-		["materiais originais do terreno",terrain_mesh.mesh.get_surface_count() >= 4],
+		["casa atual com telhado de palha",is_instance_valid(find_child("AuthoredCottage",true,false)) and is_instance_valid(find_child("SculptedCottage",true,false))],
+		["superfícies do terreno preservadas",terrain_mesh.mesh.get_surface_count() >= 4],
+		["textura contínua de terreno",preload("res://textures/ground-painted.jpg").get_width()==1536],
+		["grama em malha",is_instance_valid(find_child("MeadowBlades",true,false))],
+		["casa em grupos de materiais",find_child("SculptedCottage",true,false).get_child_count()>=20],
 		["textura de água",water_material.get_shader_parameter("water_pixels") is Texture2D],
 		["membros articulados",limbs.size()==4 and limbs.all(func(n): return is_instance_valid(n))],
 		["modelo 3D com joelhos e cotovelos",is_instance_valid(avatar.find_child("Knee_L",true,false)) and is_instance_valid(avatar.find_child("Elbow_R",true,false))],

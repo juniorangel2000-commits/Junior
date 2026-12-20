@@ -1,3 +1,14 @@
+# Passagem de trabalho — experimento 3D 0.4
+
+- **Atualizado em:** 2026-12-19
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto Godot em `prototype-3d/`, versão 0.4.
+- **Pedido de Junior:** substituir o acabamento amador por arte 3D estilizada profissional, com jogos como Zelda como referência de qualidade, preservando a identidade original sem copiar modelos de terceiros.
+- **Estado:** casa reconstruída com 26 grupos de material, madeira chanfrada, alvenaria individual, telhado de palha curvo, chaminé, portas/janelas detalhadas e hera, com base na sprite ativa. 17 materiais ambientais novos de 256×256 procedurais, terreno pintado contínuo de 1536×1536, grama em geometria, copas irregulares e iluminação recalibrada. O ícone original e personagem articulado 0.3 foram preservados. Ainda não é acabamento final de produção: cercas/poço/recursos, personagens, animações, animais e demais mapas precisam de novas etapas.
+- **Validação:** 17 smoke tests Godot 4.8, importação e exportação GLTF; comparação de render offline 0.3/0.4. O checkout parcial do 2D não tem os arquivos de execução necessários para npm ci/check/test. Main e arquivos 2D preservados. Não houve teste físico iPhone, benchmark de GPU nem release.
+- **Próximo passo:** aprovar a direção artística; refinar elementos secundários, diversidade de vegetação, sombras e água no motor real, depois personagem/animais, rig, animações e performance. Não anunciar acabamento profissional completo nem publicação sem validação.
+
+---
+
 # Passagem de trabalho — experimento 3D 0.3
 
 - **Atualizado em:** 2026-12-19
