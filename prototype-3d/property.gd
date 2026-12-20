@@ -5,6 +5,7 @@ const SPAWN := Vector3(24.5, 0.0, 20.0)
 const HOUSE := Vector3(24.5, 0, 13.2)
 const POND := Vector2(36.5, 30.5)
 const NatureLibrary := preload("res://nature_library.gd")
+const VillageScenery := preload("res://village_scenery.gd")
 const FarmerMotion := preload("res://farmer_motion.gd")
 const PaddockAnimal := preload("res://paddock_animal.gd")
 const PADDOCK := Rect2(31, 9.5, 8, 7)
@@ -57,6 +58,8 @@ var zoom := 17.5
 var data: Dictionary
 var textured: Dictionary = {}
 var nature_library := NatureLibrary.new()
+var village := VillageScenery.new()
+var village_active := false
 var imported_nature: Node3D
 var pond_mesh: MeshInstance3D
 var terrain_mesh: MeshInstance3D
@@ -65,10 +68,13 @@ var avatar_look: Node3D
 func _ready() -> void:
 	rng.seed = 91342
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
+	village_active = village.load_assets()
 	lighting()
 	terrain()
 	homestead()
 	build_paddock()
+	if village_active:
+		village.village_corner(self)
 	nature()
 	imported_nature = Node3D.new()
 	imported_nature.name = "ImportedNature"
@@ -169,7 +175,9 @@ func pond_distance(p: Vector2) -> float:
 func trail_distance(p: Vector2) -> float:
 	var center := 24.5 + sin((p.y-16.0)*0.31)*1.4
 	var vertical := Vector2(p.x-center,p.y-clampf(p.y,16.0,38.0)).length()
-	var crossroad := p.distance_to(Vector2(clampf(p.x,10.0,35.0),19.0))
+	var east := 40.0 if village_active else 35.0
+	var crossroad_z := 19.0 + maxf(p.x - 34.0, 0.0) * 0.4 if village_active else 19.0
+	var crossroad := p.distance_to(Vector2(clampf(p.x,10.0,east),crossroad_z))
 	return minf(vertical,crossroad)
 
 func ground_kind(p: Vector2) -> String:
@@ -219,7 +227,7 @@ func terrain() -> void:
 	for kind in surfaces:
 		var surface: SurfaceTool = surfaces[kind]
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = preload("res://textures/ground-painted.jpg")
+		m.albedo_texture = village.ground if village_active else preload("res://textures/ground-painted.jpg")
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		m.roughness = 1.0
 		m.vertex_color_use_as_albedo = true
@@ -227,7 +235,7 @@ func terrain() -> void:
 		surface.set_material(m)
 		surface.commit(ground)
 	terrain_mesh = MeshInstance3D.new()
-	terrain_mesh.name = "OriginalGroundMaterials"
+	terrain_mesh.name = "VillageGround" if village_active else "OriginalGroundMaterials"
 	terrain_mesh.mesh = ground
 	add_child(terrain_mesh)
 	# Organic lake outline follows the very same mathematical shape as collision.
@@ -250,9 +258,12 @@ func terrain() -> void:
 	add_child(pond_mesh)
 	pond_mesh.position = Vector3(POND.x,-0.14,POND.y)
 	water_material = ShaderMaterial.new()
-	water_material.shader = load("res://water.gdshader")
-	water_material.set_shader_parameter("water_pixels",load("res://textures/water.png"))
+	water_material.shader = VillageScenery.WATER if village_active else preload("res://water.gdshader")
 	pond_mesh.material_override = water_material
+	if village_active:
+		village.lake_edge(self, POND)
+		return
+	water_material.set_shader_parameter("water_pixels",preload("res://textures/water.png"))
 	for i in range(30):
 		var a := TAU*i/30
 		var r := 1.08*(1.0+0.055*sin(a*5.0))
@@ -269,9 +280,12 @@ func terrain() -> void:
 func homestead() -> void:
 	var home := pivot(self,HOUSE)
 	home.name = "AuthoredCottage"
-	var cottage := preload("res://art/cottage.glb").instantiate() as Node3D
-	cottage.name = "SculptedCottage"
-	home.add_child(cottage)
+	if village_active:
+		village.house(self, home)
+	else:
+		var cottage := preload("res://art/cottage.glb").instantiate() as Node3D
+		cottage.name = "SculptedCottage"
+		home.add_child(cottage)
 	obstacle(Rect2(HOUSE.x-3,HOUSE.z-2.5,6,5))
 	# Original garden bounds, 30 starter beds and the south-facing gate.
 	for z in range(10,17):
@@ -290,8 +304,16 @@ func homestead() -> void:
 				for row in [-1, 0, 1]:
 					furrows.append(prop_node(b, DRY_SOIL, Vector3(row*0.27,-0.025,0), Vector3(0.95,0.115,0.35), PI/2))
 				beds.append({"node": b, "state": 0, "plant": null, "furrows": furrows, "pumpkin": x >= 17})
-	# A small stone well and water bucket for the visual comparison.
 	var well := pivot(self,Vector3(28.8,0,18.0))
+	well.name = "FarmWell"
+	if village_active:
+		village.well(self, well)
+	else:
+		build_original_well(well)
+	place_well_props(well)
+	obstacle(Rect2(28.0,17.2,1.6,1.6))
+
+func build_original_well(well: Node3D) -> void:
 	for row in range(2):
 		for i in range(12):
 			var a := TAU*(i+row*0.5)/12.0
@@ -307,8 +329,6 @@ func homestead() -> void:
 		box(well,Vector3(x,1.1,0),Vector3(0.13,2.2,0.13),Color("#73533c"))
 	box(well,Vector3(0,2.14,0),Vector3(1.8,0.16,0.16),Color("#73533c"))
 	box(well,Vector3(0,1.45,0),Vector3(0.035,1.3,0.035),Color("#c2aa7a"))
-	place_well_props(well)
-	obstacle(Rect2(28.0,17.2,1.6,1.6))
 
 func asset_pose(asset: PackedScene, pos: Vector3, dims: Vector3, yaw: float) -> Transform3D:
 	var bounds := nature_library.mesh_for(asset).get_aabb()
@@ -329,10 +349,13 @@ func prop_node(parent: Node3D, asset: PackedScene, pos: Vector3, dims: Vector3, 
 	return instance
 
 func place_well_props(well: Node3D) -> void:
-	prop_node(well, BUCKET, Vector3(0, 0.73, 0), Vector3(0.44, 0.31, 0.39))
-	static_prop(BENCH, Vector3(30.1, 0, 14.9), Vector3(1.5, 0.53, 0.43), -0.30)
-	obstacle(Rect2(29.38, 14.55, 1.44, 0.70))
-	static_prop(CRATE, Vector3(19.7, 0, 15.1), Vector3(0.70, 0.40, 0.54), 0.18)
+	if village_active:
+		static_prop(village.asset("planter"), Vector3(19.7, 0, 15.1), Vector3(0.61, 0.43, 0.53), 0.18)
+	else:
+		prop_node(well, BUCKET, Vector3(0, 0.73, 0), Vector3(0.44, 0.31, 0.39))
+		static_prop(BENCH, Vector3(30.1, 0, 14.9), Vector3(1.5, 0.53, 0.43), -0.30)
+		obstacle(Rect2(29.38, 14.55, 1.44, 0.70))
+		static_prop(CRATE, Vector3(19.7, 0, 15.1), Vector3(0.70, 0.40, 0.54), 0.18)
 	obstacle(Rect2(19.34, 14.81, 0.72, 0.58))
 	static_prop(CART, Vector3(18.75, 0, 17.45), Vector3(0.83, 0.68, 1.38), -0.35)
 	obstacle(Rect2(18.18, 16.84, 1.14, 1.18))
@@ -343,19 +366,25 @@ func place_well_props(well: Node3D) -> void:
 func fence_segment(parent: Node3D, position_: Vector3, vertical: bool) -> void:
 	const DIMS := Vector3(1.04, 0.93, 0.19)
 	var angle := PI / 2 if vertical else 0.0
+	var model := FENCE
+	if village_active:
+		model = village.asset("fence" if parent == self else "gate")
 	if parent == self:
-		static_prop(FENCE, position_, DIMS, angle)
+		static_prop(model, position_, DIMS, angle)
 	else:
-		prop_node(parent, FENCE, position_, DIMS, angle)
+		prop_node(parent, model, position_, DIMS, angle)
 
 func build_paddock() -> void:
 	var shelter := pivot(self, Vector3(34.0, 0, 10.9))
 	shelter.name = "PaddockShelter"
-	var sculpted := SHELTER.instantiate() as Node3D
-	sculpted.name = "CurvedThatchShelter"
-	shelter.add_child(sculpted)
-	prop_node(shelter, BARREL, Vector3(1.10, 0, 0.55), Vector3(0.59, 0.73, 0.59))
-	prop_node(shelter, LANTERN, Vector3(1.42, 1.29, 0.98), Vector3(0.31, 0.47, 0.31))
+	if village_active:
+		village.shelter(self, shelter)
+	else:
+		var sculpted := SHELTER.instantiate() as Node3D
+		sculpted.name = "CurvedThatchShelter"
+		shelter.add_child(sculpted)
+		prop_node(shelter, BARREL, Vector3(1.10, 0, 0.55), Vector3(0.59, 0.73, 0.59))
+		prop_node(shelter, LANTERN, Vector3(1.42, 1.29, 0.98), Vector3(0.31, 0.47, 0.31))
 	shed_light = OmniLight3D.new()
 	shed_light.position = Vector3(1.42, 1.54, 1.13)
 	shed_light.light_color = Color("#ffb472")
@@ -394,21 +423,31 @@ func add_paddock_animal(label: String, asset: PackedScene, route: PackedVector3A
 	paddock_animals.append(animal)
 
 func tree(p: Vector3, pine: bool, size_: float) -> void:
-	var variants := NatureLibrary.PINES if pine else NatureLibrary.OAKS
-	var index := posmod(roundi(p.x * 13 + p.z * 19), variants.size())
-	nature_library.add_static(variants[index], p, (5.1 if pine else 4.4) * size_, p.x + p.z * 2.0)
+	var model: PackedScene
+	if village_active:
+		model = village.asset("tree-edge" if pine else "tree")
+	else:
+		var variants := NatureLibrary.PINES if pine else NatureLibrary.OAKS
+		model = variants[posmod(roundi(p.x * 13 + p.z * 19), variants.size())]
+	nature_library.add_static(model, p, (5.1 if pine else 4.4) * size_, p.x + p.z * 2.0)
 	obstacle(Rect2(p.x-0.36,p.z-0.36,0.72,0.72))
 
 func rock(p: Vector3) -> void:
 	var n := pivot(self,p)
-	var model: PackedScene = NatureLibrary.ROCKS[posmod(roundi(p.x + p.z), NatureLibrary.ROCKS.size())]
-	nature_library.add_resource(n, model, 0.42, p.z)
+	if village_active:
+		prop_node(n, village.asset("stone"), Vector3.ZERO, Vector3(0.68,0.29,0.64), p.z)
+	else:
+		var model: PackedScene = NatureLibrary.ROCKS[posmod(roundi(p.x + p.z), NatureLibrary.ROCKS.size())]
+		nature_library.add_resource(n, model, 0.42, p.z)
 	resources.append({"node":n,"kind":"stone","active":true})
 
 func branch_resource(p: Vector3) -> void:
 	var n := pivot(self,p)
-	box(n,Vector3(0,0.09,0),Vector3(0.83,0.10,0.13),Color("#77583a"),Vector3(0,0.6,0))
-	box(n,Vector3(0.10,0.08,0.13),Vector3(0.57,0.09,0.11),Color("#a78254"),Vector3(0,-0.7,0))
+	if village_active:
+		prop_node(n, village.asset("firewood"), Vector3.ZERO, Vector3(0.74,0.24,0.50), p.z)
+	else:
+		box(n,Vector3(0,0.09,0),Vector3(0.83,0.10,0.13),Color("#77583a"),Vector3(0,0.6,0))
+		box(n,Vector3(0.10,0.08,0.13),Vector3(0.57,0.09,0.11),Color("#a78254"),Vector3(0,-0.7,0))
 	resources.append({"node":n,"kind":"wood","active":true})
 
 func grass_blade(st: SurfaceTool, base: Vector3, h: float, angle: float, color: Color) -> void:
@@ -423,6 +462,16 @@ func grass_blade(st: SurfaceTool, base: Vector3, h: float, angle: float, color: 
 		st.add_vertex(vertices[idx])
 
 func nature() -> void:
+	if village_active:
+		village.vegetation(self)
+	else:
+		original_vegetation()
+	for p in [Vector3(22,0,21.5),Vector3(18,0,19.8),Vector3(29,0,22),Vector3(31,0,26)]:
+		branch_resource(p)
+	for p in [Vector3(27,0,20.2),Vector3(21,0,24.5),Vector3(33,0,20),Vector3(31,0,33)]:
+		rock(p)
+
+func original_vegetation() -> void:
 	# Hand-authored map objects keep their original tile coordinates.
 	for o in data.objects:
 		var p := Vector3(o.x+0.5,0,o.y+0.5)
@@ -476,10 +525,6 @@ func nature() -> void:
 			nature_library.add_static(NatureLibrary.FLOWERS, Vector3(pos.x, 0, pos.y), 0.22 + j * 0.035, j * 1.7)
 	for i in range(3):
 		nature_library.add_static(NatureLibrary.PEBBLE, Vector3(24.5+sin(i*0.6)*0.15,0,17.0+i*0.58), 0.12, i * 0.66)
-	for p in [Vector3(22,0,21.5),Vector3(18,0,19.8),Vector3(29,0,22),Vector3(31,0,26)]:
-		branch_resource(p)
-	for p in [Vector3(27,0,20.2),Vector3(21,0,24.5),Vector3(33,0,20),Vector3(31,0,33)]:
-		rock(p)
 
 func can_walk(p: Vector3) -> bool:
 	var v := Vector2(p.x,p.z)
@@ -683,7 +728,7 @@ func make_hud() -> void:
 	title.add_theme_font_size_override("font_size",27)
 	lines.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text="Propriedade  ·  Protótipo 3D 0.7"
+	subtitle.text="Propriedade  ·  Vila 3D 0.8" if village_active else "Propriedade  ·  Protótipo 3D 0.7"
 	lines.add_child(subtitle)
 	clock=Label.new()
 	lines.add_child(clock)
@@ -761,19 +806,22 @@ func smoke_test() -> void:
 	await get_tree().physics_frame
 	var failures:=0
 	var checks:=[
-		["casa atual com telhado de palha",is_instance_valid(find_child("AuthoredCottage",true,false)) and is_instance_valid(find_child("SculptedCottage",true,false))],
+		["casa principal no lote original", is_instance_valid(find_child("AuthoredCottage", true, false))
+			and (village_active or is_instance_valid(find_child("SculptedCottage", true, false)))],
 		["superfícies do terreno preservadas",terrain_mesh.mesh.get_surface_count() >= 4],
-		["textura contínua de terreno",preload("res://textures/ground-painted.jpg").get_width()==1536],
+		["textura contínua de terreno", terrain_mesh.mesh.surface_get_material(0).albedo_texture.get_width() == 1536],
 		["vegetação 3D instanciada", imported_nature.get_child_count() >= 8
 			and imported_nature.get_children().all(func(n): return n.multimesh.instance_count > 0)],
-		["grama em malha",is_instance_valid(find_child("MeadowBlades",true,false))],
-		["casa em grupos de materiais",find_child("SculptedCottage",true,false).get_child_count()>=20],
-		["textura de água",water_material.get_shader_parameter("water_pixels") is Texture2D],
+		["grama em malha", is_instance_valid(find_child("grass" if village_active else "MeadowBlades", true, false))],
+		["casa em grupos de materiais", find_child("AuthoredCottage", true, false).get_child_count() >= 1
+			and (village_active or find_child("SculptedCottage", true, false).get_child_count() >= 20)],
+		["material de água", water_material.shader == VillageScenery.WATER if village_active
+			else water_material.get_shader_parameter("water_pixels") is Texture2D],
 		["três clipes com oito pivôs", farmer_motion.get_animation_list().size() == 3
 			and farmer_motion.get_animation("walk").get_track_count() == 8],
 		["modelo 3D com joelhos e cotovelos",is_instance_valid(avatar.find_child("Knee_L",true,false)) and is_instance_valid(avatar.find_child("Elbow_R",true,false))],
 		["30 canteiros",beds.size()==30],
-		["cercado modular e entrada livre",is_instance_valid(find_child("CurvedThatchShelter",true,false))
+		["cercado modular e entrada livre",is_instance_valid(find_child("VillageShelter" if village_active else "CurvedThatchShelter",true,false))
 			and not can_walk(Vector3(32.5,0,PADDOCK.end.y)) and can_walk(Vector3(35.5,0,PADDOCK.end.y))],
 		["dois animais com clipes", paddock_animals.size() == 2 and paddock_animals.all(
 			func(animal): return animal.animation.has_animation("Walk") and animal.animation.has_animation("Eating")
@@ -783,6 +831,12 @@ func smoke_test() -> void:
 		["lago bloqueado",not can_walk(Vector3(POND.x,0,POND.y))],
 		["porteira fechada",not can_walk(Vector3(16.5,0,16.5))],
 	]
+	if "--require-village" in OS.get_cmdline_user_args():
+		checks.append(["catálogo local da vila ativado", village_active])
+	if village_active:
+		checks.append(["cenário usa exclusivamente os dois novos pacotes", village_provenance_ok()])
+		checks.append(["trilha dá acesso ao mercado da vila", can_walk(Vector3(35.75,0,20.55))
+			and not can_walk(Vector3(34.9,0,23.1))])
 	player.position=Vector3(16.5,0,17.4)
 	interact()
 	checks.append(["porteira abre",gate_open and can_walk(Vector3(16.5,0,16.5))])
@@ -832,6 +886,24 @@ func smoke_test() -> void:
 		if not check[1]: failures+=1
 	get_tree().quit(failures)
 
+func village_provenance_ok() -> bool:
+	if terrain_mesh.mesh.surface_get_material(0).albedo_texture != village.ground:
+		return false
+	for asset: PackedScene in nature_library.meshes:
+		var path := asset.resource_path
+		if not path.begins_with(VillageScenery.ROOT) and not path.begins_with("res://packs/handpainted/"):
+			return false
+	var approved_meshes := nature_library.meshes.values()
+	for node in find_children("*", "MeshInstance3D", true, false):
+		if node in [terrain_mesh, pond_mesh] or player.is_ancestor_of(node):
+			continue
+		if paddock_animals.any(func(animal): return animal.is_ancestor_of(node)):
+			continue
+		if node.mesh not in approved_meshes:
+			return false
+	return imported_nature.get_children().all(func(node): return node.multimesh.mesh in approved_meshes)
+
+
 func export_scene() -> void:
 	# Offline geometry inspection; the game itself uses the live Godot renderer.
 	if "--preview-crops" in OS.get_cmdline_user_args():
@@ -839,13 +911,17 @@ func export_scene() -> void:
 			var bed: Dictionary = beds[i]
 			bed.state = 2 if i % 7 != 3 else 1
 			refresh_bed_visual(bed)
-	var preview_water := texture_material("water",Color("#b5d7c4"),Vector3(3,2,1))
+	var preview_water: StandardMaterial3D
+	if village_active:
+		preview_water = village.lake_preview_material()
+	else:
+		preview_water = texture_material("water",Color("#b5d7c4"),Vector3(3,2,1))
 	preview_water.cull_mode = BaseMaterial3D.CULL_DISABLED
 	pond_mesh.material_override = preview_water
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var err := doc.append_from_scene(self,state)
 	if err==OK:
-		err=doc.write_to_filesystem(state,"/tmp/after-rain3d.glb")
+		err=doc.write_to_filesystem(state,"/tmp/after-rain-village.glb" if village_active else "/tmp/after-rain3d.glb")
 	print("GLTF export: ",err)
 	get_tree().quit(err)

@@ -1,3 +1,14 @@
+# Passagem de trabalho — After Rain 3D, edição Vila 0.8
+
+- **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto público em `prototype-3d/`. Cópia local jogável com os modelos licenciados em `/workspace/After-Rain-Vila-3D/project.godot`.
+- **Pedido do Junior:** refazer todo o cenário jogável com os modelos novos.
+- **Entrega:** casa reconstruída no lote original com fundação de pedra, porta central, duas janelas, chaminé e telhado dourado. Cercados, poço, abrigo, mercado, lanternas, passarela, vegetação e recursos usam o FANTASTIC Village. Regador, carrinho, terra e cultivos usam o Handpainted Farm Starter Kit. A fazendeira e os animais são tratados como atores. O mercado compõe a arte da nova área.
+- **Distribuição:** a licença Fab Standard restringe os arquivos-fonte ao uso local ou privado. O branch fornece os scripts de composição e importação. O catálogo fica em `packs/fantastic-local/` e é ignorado pelo Git.
+- **Validação:** 29 testes aprovados com o catálogo local na Godot 4.4.1 e 4.7.2, incluindo procedência das malhas, acesso ao mercado, cultivo e coleta. O checkout público passou nas 26 verificações da edição 0.7. A suíte npm depende da parte 2D, ausente no checkout parcial. Desempenho em iPhone físico ainda pendente.
+- **Próxima etapa:** usar a nova propriedade para o ciclo completo de um dia jogável, com vigor, calendário, mochila e salvamento.
+
+---
+
 # Passagem de trabalho — After Rain 3D 0.7
 
 - **Continuar a partir de:** `experiment/after-rain-3d-0.1`, projeto em `prototype-3d/`.

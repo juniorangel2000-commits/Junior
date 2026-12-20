@@ -1,2 +1,5 @@
 .godot/
 *.tmp
+
+# Fontes do marketplace geradas localmente, sob Fab Standard.
+/packs/fantastic-local/

@@ -1,4 +1,4 @@
-# After Rain 3D — Protótipo 0.7
+# After Rain 3D — Propriedade e edição Vila
 
 Primeira propriedade jogável do projeto de reconstrução do After Rain em 3D.
 O objetivo é migrar os mapas e sistemas da edição 2D mantendo a identidade visual original.
@@ -111,6 +111,40 @@ blender -b --python art/build_paddock_shelter.py
 O modo `--export-scene --preview-crops` coloca cultivos demonstrativos na
 exportação glTF para a inspeção da arte. Na partida, a horta começa vazia.
 
+## Edição Vila 0.8
+
+A edição Vila remonta a propriedade inteira com malhas do **FANTASTIC Village
+Pack**, de Tidal Flask Studios, e do **Handpainted 3D Farm Starter Kit**, de
+SerensonLu. A casa é montada no lote original com fundação de pedra, porta
+central, duas janelas, chaminé e telhado dourado. O novo cenário inclui
+cercas e porteira, abrigo, poço, mercado, lanternas, passarela, mata, margens e
+objetos coletáveis. Os canteiros continuam usando os modelos pintados à mão.
+O terreno e a água usam as formas do mapa e materiais da edição Vila.
+
+O teste de procedência confere todas as malhas do cenário em execução.
+Ele cobre as superfícies do terreno e da água separadamente e trata a
+fazendeira e os animais como atores. O mercado é um ponto do cenário.
+
+### Montagem local na Godot
+
+A Fab Standard License permite trabalhar com os modelos-fonte em um projeto
+privado. Os arquivos locais ficam em `packs/fantastic-local/`, pasta ignorada
+pelo Git. Use uma cópia do projeto com o arquivo Blender baixado pelo titular
+da licença. [Pacote na Fab](https://www.fab.com/listings/52529a12-e88e-41a0-8834-b87306f20c24) · [Licença](https://www.fab.com/eula)
+
+Execute na pasta do projeto, com Blender 4.3 ou superior e Python com Pillow e NumPy.
+
+```sh
+blender -b --disable-autoexec /caminho/fantastic_village_pack_blend.blend \
+  --python-exit-code 1 --python art/export_village_assets.py -- "$PWD/packs/fantastic-local"
+python3 art/paint_village_ground.py /caminho/FarmKit1_Free/Textures "$PWD/packs/fantastic-local"
+godot --headless --editor --import --quit
+godot --headless -- --smoke-test --require-village
+```
+
+Abra `project.godot` e execute com F5. A Godot usa a edição Vila quando o
+catálogo local completo foi gerado. O checkout público abre a edição 0.7.
+
 ### Reproduzir os materiais e a casa
 
 ```sh
@@ -150,6 +184,9 @@ animais, terra regada, abóboras e animação dos pivôs originais da fazendeira
 permite inspecionar a geometria offline. A validação de desempenho em
 iPhone físico está pendente. O check e os testes npm da edição 2D dependem
 dos arquivos fora do checkout parcial.
+
+Na edição Vila, `--require-village` também verifica a ativação do catálogo
+local, a procedência das malhas e o acesso pela trilha ao mercado.
 
 ## Migração dos sistemas
 

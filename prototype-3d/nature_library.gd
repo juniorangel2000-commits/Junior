@@ -62,7 +62,7 @@ func build(parent: Node3D, for_export: bool) -> void:
 		var transforms: Array[Transform3D] = batches[model]
 		var mesh := mesh_for(model)
 		var name_prefix := model.resource_path.get_file().get_basename()
-		var ground_cover := model in [GRASS, FLOWERS, FERN]
+		var ground_cover := model in [GRASS, FLOWERS, FERN] or name_prefix in ["grass", "leaves"]
 		if for_export:
 			# O renderizador headless não devolve os transforms do MultiMesh ao exportador.
 			for i in transforms.size():
